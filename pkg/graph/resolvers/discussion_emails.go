@@ -92,6 +92,9 @@ func sendDiscussionReplyEmails(ctx context.Context,
 	if err != nil {
 		return err
 	}
+	if !discUser.CanReceiveEmail() {
+		return nil
+	}
 	// Get the email details from the db
 	replyDetails, err := storage.GetDiscussionReplyDetailsForEmail(store, discussion.ID)
 	if err != nil {
