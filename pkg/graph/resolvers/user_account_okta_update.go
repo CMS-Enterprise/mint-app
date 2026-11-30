@@ -56,9 +56,9 @@ func UpdateUserAccountFromOkta[T logging.ChainableErrorOrWarnLogger[T]](
 	if userInfo.LastName != "" {
 		existingUser.FamilyName = userInfo.LastName
 	}
-	if userInfo.Status == models.OktaDeactivatedStatus {
-		existingUser.IsDeactivated = true
-	}
+
+	// deactivate user when status is `models.OktaDeactivatedStatus`, but we can allow for reactivation here too
+	existingUser.IsDeactivated = userInfo.Status == models.OktaDeactivatedStatus
 
 	_, err = storage.UserAccountUpdateByUserName(store, existingUser)
 	if err != nil {

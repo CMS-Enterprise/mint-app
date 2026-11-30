@@ -142,7 +142,7 @@ func TestUpdateUserAccountFromOkta_BlankOktaFieldsPreserveExisting(t *testing.T)
 	require.Equal(t, "User", updated.FamilyName)
 }
 
-func TestUpdateUserAccountFromOkta_PreservesIsDeactivated(t *testing.T) {
+func TestUpdateUserAccountFromOkta_ReactivatesUser(t *testing.T) {
 	ctx := context.Background()
 
 	dbConfig, ldClient, logger, _, _ := getTestDependencies()
@@ -178,7 +178,7 @@ func TestUpdateUserAccountFromOkta_PreservesIsDeactivated(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, deactivated.IsDeactivated)
 
-	// A profile refresh from Okta must not reset the deactivated flag
+	// An active Okta status reactivates a previously deactivated account.
 	fakeOkta := fakeOktaClient{
 		userInfo: &models.UserInfo{
 			DisplayName: "Updated Test User",
@@ -186,6 +186,7 @@ func TestUpdateUserAccountFromOkta_PreservesIsDeactivated(t *testing.T) {
 			FirstName:   "Updated",
 			LastName:    "User",
 			Username:    username,
+			Status:      "ACTIVE",
 		},
 	}
 
@@ -196,7 +197,7 @@ func TestUpdateUserAccountFromOkta_PreservesIsDeactivated(t *testing.T) {
 	updated, err := storage.UserAccountGetByUsername(store, username)
 	require.NoError(t, err)
 	require.NotNil(t, updated)
-	require.True(t, updated.IsDeactivated)
+	require.False(t, updated.IsDeactivated)
 	require.Equal(t, "Updated Test User", updated.CommonName)
 }
 
