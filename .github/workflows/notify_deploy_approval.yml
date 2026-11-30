@@ -1,0 +1,40 @@
+name: Notify Deploy Approval
+
+# DMs the people whose merges are in the calling deploy pipeline run that the given environment's
+# gate is waiting for approval. Never fails: a Slack problem shouldn't fail the pipeline.
+# See scripts/deploy_approval_slack.cjs.
+
+on:
+  workflow_call:
+    inputs:
+      env:
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/deploy_approval_slack.cjs
+          sparse-checkout-cone-mode: false
+      - name: DM the people whose merges are waiting on approval
+        continue-on-error: true
+        uses: actions/github-script@v9
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_USER_IDS: ${{ vars.SLACK_USER_IDS }}
+          DEPLOY_ENV: ${{ inputs.env }}
+        with:
+          script: |
+            const { notifyAwaitingApproval } = require(`${process.env.GITHUB_WORKSPACE}/scripts/deploy_approval_slack.cjs`);
+            await notifyAwaitingApproval({ github, context, core, env: process.env.DEPLOY_ENV });

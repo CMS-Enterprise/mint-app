@@ -47,3 +47,20 @@ jobs:
     with:
       env: prod
     secrets: inherit
+
+  # DM the people whose merges are in this run as soon as a gate starts waiting for approval. Each
+  # job needs the same stage as the gated deploy, so it starts when that deploy's gate does.
+  # Hourly reminders after that: deploy_approval_reminders.yml
+  notify_impl_approval:
+    needs: deploy_test
+    uses: ./.github/workflows/notify_deploy_approval.yml
+    with:
+      env: impl
+    secrets: inherit
+
+  notify_prod_approval:
+    needs: deploy_impl
+    uses: ./.github/workflows/notify_deploy_approval.yml
+    with:
+      env: prod
+    secrets: inherit

@@ -1,0 +1,40 @@
+name: Deploy Approval Reminders
+
+# DMs the people whose merges are in a deploy pipeline run that is still waiting on an approval
+# gate, once per hour it keeps waiting (weekdays 8am-6pm ET). The first DM is sent by
+# deploy_to_environment.yml when the gate starts waiting. See scripts/deploy_approval_slack.cjs.
+
+on:
+  schedule:
+    # GitHub may start scheduled runs late; the script compares against the previous run's start
+    # time, so late or uneven runs still send one reminder per hour crossed.
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: deploy-approval-reminders
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/deploy_approval_slack.cjs
+          sparse-checkout-cone-mode: false
+      - name: DM about gates still waiting for approval
+        uses: actions/github-script@v9
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_USER_IDS: ${{ vars.SLACK_USER_IDS }}
+        with:
+          script: |
+            const { sendReminders } = require(`${process.env.GITHUB_WORKSPACE}/scripts/deploy_approval_slack.cjs`);
+            await sendReminders({ github, context, core });
