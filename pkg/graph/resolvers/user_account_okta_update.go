@@ -8,6 +8,7 @@ import (
 
 	"github.com/cms-enterprise/mint-app/pkg/logfields"
 	"github.com/cms-enterprise/mint-app/pkg/logging"
+	"github.com/cms-enterprise/mint-app/pkg/models"
 	"github.com/cms-enterprise/mint-app/pkg/oktaapi"
 	"github.com/cms-enterprise/mint-app/pkg/storage"
 )
@@ -54,6 +55,9 @@ func UpdateUserAccountFromOkta[T logging.ChainableErrorOrWarnLogger[T]](
 	}
 	if userInfo.LastName != "" {
 		existingUser.FamilyName = userInfo.LastName
+	}
+	if userInfo.Status == models.OktaDeactivatedStatus {
+		existingUser.IsDeactivated = true
 	}
 
 	_, err = storage.UserAccountUpdateByUserName(store, existingUser)

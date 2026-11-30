@@ -65,6 +65,7 @@ func TestUpdateUserAccountFromOkta_Success(t *testing.T) {
 			FirstName:   "Updated",
 			LastName:    "User",
 			Username:    username,
+			Status:      "ACTIVE",
 		},
 	}
 
@@ -80,6 +81,7 @@ func TestUpdateUserAccountFromOkta_Success(t *testing.T) {
 	require.Equal(t, "updated@test.com", updated.Email)
 	require.Equal(t, "Updated", updated.GivenName)
 	require.Equal(t, "User", updated.FamilyName)
+	require.False(t, updated.IsDeactivated)
 }
 
 func TestUpdateUserAccountFromOkta_BlankOktaFieldsPreserveExisting(t *testing.T) {
@@ -196,6 +198,49 @@ func TestUpdateUserAccountFromOkta_PreservesIsDeactivated(t *testing.T) {
 	require.NotNil(t, updated)
 	require.True(t, updated.IsDeactivated)
 	require.Equal(t, "Updated Test User", updated.CommonName)
+}
+
+func TestUpdateUserAccountFromOkta_DeprovisionedUser(t *testing.T) {
+	ctx := context.Background()
+
+	dbConfig, ldClient, logger, _, _ := getTestDependencies()
+	store, err := storage.NewStore(dbConfig, ldClient)
+	require.NoError(t, err)
+	require.NoError(t, store.TruncateAllTablesDANGEROUS(logger))
+
+	username := "TEST"
+	getUserInfo := func(context.Context, string) (*models.UserInfo, error) {
+		return &models.UserInfo{
+			DisplayName: "Test User",
+			Email:       "test@test.com",
+			FirstName:   "Test",
+			LastName:    "User",
+			Username:    username,
+		}, nil
+	}
+	account, err := userhelpers.GetOrCreateUserAccount(
+		ctx, store, store, username, true, false,
+		userhelpers.GetUserInfoAccountInfoWrapperFunc(getUserInfo),
+	)
+	require.NoError(t, err)
+	require.False(t, account.IsDeactivated)
+
+	fakeOkta := fakeOktaClient{userInfo: &models.UserInfo{
+		DisplayName: "Test User",
+		Email:       "test@test.com",
+		FirstName:   "Test",
+		LastName:    "User",
+		Username:    username,
+		Status:      "DEPROVISIONED",
+	}}
+
+	err = UpdateUserAccountFromOkta(ctx, store, fakeOkta, logging.NewZapLogger(logger), username)
+	require.NoError(t, err)
+
+	updated, err := storage.UserAccountGetByUsername(store, username)
+	require.NoError(t, err)
+	require.NotNil(t, updated)
+	require.True(t, updated.IsDeactivated)
 }
 
 func TestUpdateUserAccountFromOkta_UserAccountMissing(t *testing.T) {
