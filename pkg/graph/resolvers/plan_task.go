@@ -321,8 +321,9 @@ func trySendPlanTaskNewAvailableNotificationsParts(
 		return
 	}
 
+	// leads skip FilterNotificationPreferences (they can't opt out), so check they can receive email here
 	leadEmails := lo.FilterMap(leadRecipients, func(recipient *models.UserAccountAndNotificationPreferences, _ int) (string, bool) {
-		return recipient.Email, recipient.Email != ""
+		return recipient.Email, recipient.CanReceiveEmail()
 	})
 
 	nonLeadEmails := lo.FilterMap(nonLeadEmailRecipients, func(recipient *models.UserAccountAndNotificationPreferences, _ int) (string, bool) {
@@ -467,8 +468,9 @@ func trySendPlanTaskCompletedNotificationsParts(
 		return
 	}
 
+	// leads skip FilterNotificationPreferences (they can't opt out), so check they can receive email here
 	leadEmails := lo.FilterMap(leadRecipients, func(recipient *models.UserAccountAndNotificationPreferences, _ int) (string, bool) {
-		return recipient.Email, recipient.Email != ""
+		return recipient.Email, recipient.CanReceiveEmail()
 	})
 
 	nonLeadEmails := lo.FilterMap(nonLeadEmailRecipients, func(recipient *models.UserAccountAndNotificationPreferences, _ int) (string, bool) {

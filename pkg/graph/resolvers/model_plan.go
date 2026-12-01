@@ -551,7 +551,7 @@ func ModelPlanShare(
 
 		receiverIDs = append(receiverIDs, collabAccount.ID)
 
-		if userPrefs.ModelPlanShared.SendEmail() {
+		if userPrefs.ModelPlanShared.SendEmail() && collabAccount.CanReceiveEmail() {
 			receiverEmails = append(receiverEmails, collabAccount.Email)
 		}
 	}

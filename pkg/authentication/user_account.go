@@ -40,5 +40,13 @@ type GetUserAccountFromDBFunc func(ctx context.Context, id uuid.UUID) (*UserAcco
 // 	return context.WithValue(ctx, userAccountServiceKey, accountFunction)
 // }
 
+// CanReceiveEmail reports whether automatic emails may be sent to this account. It is the single
+// check every email send to a user account should go through, so new account states (beyond
+// deactivation) only need to be added here. It does not affect in-app notifications, which are
+// still created for deactivated accounts in case they regain access.
+func (u *UserAccount) CanReceiveEmail() bool {
+	return u != nil && !u.IsDeactivated && u.Email != ""
+}
+
 // IsTaggedEntity is a method to satisfy the IsTaggedEntity interface for UserAccount.
 func (UserAccount) IsTaggedEntity() {}
