@@ -23,7 +23,7 @@ func TestPlanTaskKeyIsManuallyMarkable(t *testing.T) {
 func TestPlanTaskKeyActivationTarget(t *testing.T) {
 	target, ok := PlanTaskKeyTwoPager.ActivationTargets()
 	assert.True(t, ok)
-	assert.Equal(t, []PlanTaskKey{PlanTaskKeySixPager}, target)
+	assert.Equal(t, []PlanTaskKey{PlanTaskKeyBsgModel, PlanTaskKeySixPager}, target)
 
 	target, ok = PlanTaskKeySixPager.ActivationTargets()
 	assert.True(t, ok)
