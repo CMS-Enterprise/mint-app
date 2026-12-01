@@ -59,6 +59,7 @@ const PrepareForClearanceTriggerDays = 20
 // plan_task_status_updates.go or reuse of PlanTaskMarkComplete.
 var manuallyMarkablePlanTaskKeys = map[PlanTaskKey]bool{
 	PlanTaskKeyTwoPager:       true,
+	PlanTaskKeyBsgModel:       true,
 	PlanTaskKeySixPager:       true,
 	PlanTaskKeyDraftIcip:      true,
 	PlanTaskKeyOaPresentation: true,
@@ -133,6 +134,7 @@ func (k PlanTaskKey) ActivationTrigger() PlanTaskKey {
 var planTaskKeyDisplayNames = map[PlanTaskKey]string{
 	PlanTaskKeyModelPlan:              "Model Plan",
 	PlanTaskKeyTwoPager:               "Prepare for your 2-page review meeting with CMMI Front Office",
+	PlanTaskKeyBsgModel:               "BSG model Kickoff meeting",
 	PlanTaskKeySixPager:               "Prepare for your 6-page review meeting with CMMI Front Office",
 	PlanTaskKeyDataExchange:           "Data exchange approach",
 	PlanTaskKeyWaiverAssessmentSurvey: "Complete your waiver assessment survey",

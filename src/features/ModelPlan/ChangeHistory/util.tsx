@@ -126,6 +126,7 @@ export const isTableWithStatus = (
 // models.manuallyMarkablePlanTaskKeys in pkg/models/plan_task.go — keep in sync.
 const manuallyMarkablePlanTaskKeys: PlanTaskKey[] = [
   PlanTaskKey.TWO_PAGER,
+  PlanTaskKey.BSG_MODEL,
   PlanTaskKey.SIX_PAGER,
   PlanTaskKey.DRAFT_ICIP,
   PlanTaskKey.OA_PRESENTATION,
