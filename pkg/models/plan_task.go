@@ -34,6 +34,7 @@ const (
 	PlanTaskKeyWaiverAssessmentSurvey PlanTaskKey = "WAIVER_ASSESSMENT_SURVEY"
 	PlanTaskKeyDraftIcip              PlanTaskKey = "DRAFT_ICIP"
 	PlanTaskKeyMto                    PlanTaskKey = "MTO"
+	PlanTaskKeyCRAndTDLs              PlanTaskKey = "CR_AND_TDLS"
 	PlanTaskKeyPrepareForClearance    PlanTaskKey = "PREPARE_FOR_CLEARANCE"
 	PlanTaskKeyApprovedIcip           PlanTaskKey = "APPROVED_ICIP"
 	PlanTaskKeyOaPresentation         PlanTaskKey = "OA_PRESENTATION"
@@ -62,6 +63,7 @@ var manuallyMarkablePlanTaskKeys = map[PlanTaskKey]bool{
 	PlanTaskKeyDraftIcip:      true,
 	PlanTaskKeyOaPresentation: true,
 	PlanTaskKeyApprovedIcip:   true,
+	PlanTaskKeyCRAndTDLs:      true,
 }
 
 // PlanTaskDefault pairs a PlanTaskKey with the PlanTaskState it should start at when a model plan
@@ -136,6 +138,7 @@ var planTaskKeyDisplayNames = map[PlanTaskKey]string{
 	PlanTaskKeyWaiverAssessmentSurvey: "Complete your waiver assessment survey",
 	PlanTaskKeyDraftIcip:              "Start your ICIP",
 	PlanTaskKeyMto:                    "Model-to-operations matrix (MTO)",
+	PlanTaskKeyCRAndTDLs:              "Add your Original Medicare CRs and TDLs",
 	PlanTaskKeyPrepareForClearance:    "Prepare for clearance",
 	PlanTaskKeyOaPresentation:         "Office of the Administrator (OA) presentation",
 	PlanTaskKeyApprovedIcip:           "Add approved ICIP",
