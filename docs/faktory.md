@@ -158,12 +158,17 @@ Avoid doing this in `prod`.
      --ip-permissions "IpProtocol=tcp,FromPort=7419,ToPort=7419,PrefixListIds=[{PrefixListId=$VPN_PL,Description=\"TEMP faktory push from VPN\"}]" \
      --query 'SecurityGroupRules[0].SecurityGroupRuleId' --output text) && echo "added $RULE"
    ```
-3. Push the job, using the job type name and its arguments:
+3. Push the job:
    ```sh
-   FAKTORY_URL="tcp://:$FAKTORY_PASSWORD@$HOST:7419" scripts/dev faktory:push_job UpdateUserAccountJob <username>
-   # or a cron entry point, which enqueues its own follow-up jobs
-   FAKTORY_URL="tcp://:$FAKTORY_PASSWORD@$HOST:7419" scripts/dev faktory:push_job UpdateUserAccountCronJob
+   FAKTORY_URL="tcp://:$FAKTORY_PASSWORD@$HOST:7419" scripts/dev faktory:push_job <job_name> [job args...]
    ```
+   - **Job names:** a job can be pushed if it's registered in `Work()` in `pkg/worker/worker.go`. Each `Name` there is a `...JobName` constant defined next to the job's function in `pkg/worker`, and its string value is what you pass as `<job_name>`. To list them:
+     ```sh
+     grep -rhoE 'JobName[[:space:]]+(string[[:space:]]+)?=[[:space:]]+"[A-Za-z]+"' pkg/worker | sed -E 's/.*"(.*)"/\1/' | sort
+     ```
+     Skip the `...BatchJobSuccess` callbacks; Faktory runs those when a batch finishes.
+   - **Job arguments:** the job function's comment lists its arguments, e.g. `UpdateUserAccountJob` takes a username. A `...CronJob` (the same names as the Cron page in the web UI) takes no arguments and queues its own follow-up jobs, the same as when it runs on schedule.
+
    If it worked, it prints `pushed job ... to critical queue`. Watch the job in the web UI at `http://$HOST:7420`. A job that failed shows up under Retries or Dead.
 4. **Always** remove the rule, even if the push failed:
    ```sh
