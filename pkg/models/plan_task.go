@@ -88,6 +88,7 @@ var DefaultPlanTasks = []PlanTaskDefault{
 	{PlanTaskKeyDataExchange, PlanTaskStateToDo},
 	{PlanTaskKeyWaiverAssessmentSurvey, PlanTaskStateToDo},
 	{PlanTaskKeyDraftIcip, PlanTaskStateUpcoming},
+	{PlanTaskKeyCRAndTDLs, PlanTaskStateNotNeeded},
 	{PlanTaskKeyMto, PlanTaskStateToDo},
 	{PlanTaskKeyPrepareForClearance, PlanTaskStateUpcoming},
 	{PlanTaskKeyApprovedIcip, PlanTaskStateUpcoming},
