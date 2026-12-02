@@ -106,7 +106,7 @@ func (k PlanTaskKey) IsManuallyMarkable() bool {
 // one-way transition: the target task is never moved back to UPCOMING, even if the triggering task
 // is later marked incomplete again (see PlanTaskMarkComplete in pkg/graph/resolvers/plan_task.go).
 var planTaskActivationTriggers = map[PlanTaskKey][]PlanTaskKey{
-	PlanTaskKeyTwoPager: {PlanTaskKeySixPager},
+	PlanTaskKeyTwoPager: {PlanTaskKeyBsgModel, PlanTaskKeySixPager},
 	PlanTaskKeySixPager: {PlanTaskKeyDraftIcip, PlanTaskKeyOaPresentation},
 }
 
