@@ -54,6 +54,25 @@ func updatePlanTaskStateByKey(
 	emailService oddmail.EmailService,
 	addressBook email.AddressBook,
 ) (*models.PlanTaskWithPreviousState, error) {
+	return updatePlanTaskStateByKeyOpt(ctx, np, logger, modelPlanID, key, newState, principal, attributedTo, emailService, addressBook, false)
+}
+
+// updatePlanTaskStateByKeyOpt is updatePlanTaskStateByKey with preserveComplete: when true, a
+// COMPLETE task is never overwritten, even if it was completed after the caller's own read. The
+// check is part of the write itself, so it cannot race with a concurrent completion.
+func updatePlanTaskStateByKeyOpt(
+	ctx context.Context,
+	np sqlutils.NamedPreparer,
+	logger *zap.Logger,
+	modelPlanID uuid.UUID,
+	key models.PlanTaskKey,
+	newState models.PlanTaskState,
+	principal authentication.Principal,
+	attributedTo uuid.UUID,
+	emailService oddmail.EmailService,
+	addressBook email.AddressBook,
+	preserveComplete bool,
+) (*models.PlanTaskWithPreviousState, error) {
 	if err := accesscontrol.ErrorIfNotCollaborator(models.NewModelPlanRelation(modelPlanID), logger, principal, np); err != nil {
 		return nil, err
 	}
@@ -65,7 +84,7 @@ func updatePlanTaskStateByKey(
 		completedDts = helpers.PointerTo(time.Now().UTC())
 	}
 
-	result, err := storage.PlanTaskUpdateStateByKey(np, logger, modelPlanID, key, newState, completedBy, completedDts, attributedTo)
+	result, err := storage.PlanTaskUpdateStateByKey(np, logger, modelPlanID, key, newState, completedBy, completedDts, attributedTo, preserveComplete)
 	if err != nil {
 		return nil, err
 	}
@@ -130,14 +149,46 @@ func PrepareForClearanceActivateIfDue(
 	)
 }
 
-// PlanTaskMarkComplete directly sets a manually-markable plan task's status to COMPLETE or TO_DO.
+func getPlanTaskNewState(tx *sqlx.Tx, logger *zap.Logger,
+	modelPlan *models.ModelPlan, key models.PlanTaskKey, isComplete bool) (models.PlanTaskState, error) {
+	if isComplete {
+		return models.PlanTaskStateComplete, nil
+	}
+
+	if key == models.PlanTaskKeyApprovedIcip {
+		// PAUSED / CANCELED don't record whether clearance had started, so unmarking defaults to
+		// UPCOMING rather than putting a plan paused before clearance under Current. Known trade-off:
+		// a plan paused after clearance began also lands in UPCOMING until its status changes.
+		if state, ok := models.ApprovedIcipStateForModelStatus(modelPlan.Status); ok {
+			return state, nil
+		}
+		return models.PlanTaskStateUpcoming, nil
+	}
+
+	if triggerKey := key.ActivationTrigger(); triggerKey != "" {
+		task, err := storage.PlanTaskGetByModelPlanIDAndKey(tx, logger, modelPlan.ID, triggerKey)
+		if err != nil {
+			return "", err
+		}
+
+		if task.State != models.PlanTaskStateComplete {
+			return models.PlanTaskStateUpcoming, nil
+		}
+
+	}
+
+	return models.PlanTaskStateToDo, nil
+}
+
+// PlanTaskMarkComplete directly sets a manually-markable plan task's status to COMPLETE or TO_DO/UPCOMING.
 // Unlike the calculated task keys (MODEL_PLAN, MTO, DATA_EXCHANGE), which are derived from other
 // model state and updated via updatePlanTaskStateByKey's other callers, manually-markable keys
 // (see models.PlanTaskKey.IsManuallyMarkable) have no calculated status and are only ever changed
 // by direct user action, so a key is rejected here if it isn't on that allow-list.
 //
 // Marking a key complete may also activate another task (see models.PlanTaskKey.ActivationTargets),
-// moving it from UPCOMING to TO_DO.
+// moving it from UPCOMING to TO_DO. Marking APPROVED_ICIP incomplete restores the state implied by
+// the model status (UPCOMING before clearance, TO_DO after) rather than always TO_DO.
 func PlanTaskMarkComplete(
 	ctx context.Context,
 	logger *zap.Logger,
@@ -153,12 +204,23 @@ func PlanTaskMarkComplete(
 		return nil, fmt.Errorf("plan task key %s can not be manually marked complete", key)
 	}
 
-	newState := models.PlanTaskStateToDo
-	if isComplete {
-		newState = models.PlanTaskStateComplete
-	}
-
 	return sqlutils.WithTransaction[models.PlanTask](store, func(tx *sqlx.Tx) (*models.PlanTask, error) {
+		// Authorize before any data access, including the plan-row lock taken below, so a
+		// non-collaborator can't take (or queue behind) that lock before being rejected.
+		if err := accesscontrol.ErrorIfNotCollaborator(models.NewModelPlanRelation(modelPlanID), logger, principal, tx); err != nil {
+			return nil, err
+		}
+
+		modelPlan, err := storage.ModelPlanGetByIDForUpdate(tx, modelPlanID)
+		if err != nil {
+			return nil, err
+		}
+
+		newState, err := getPlanTaskNewState(tx, logger, modelPlan, key, isComplete)
+		if err != nil {
+			return nil, err
+		}
+
 		result, err := updatePlanTaskStateByKey(ctx, tx, logger, modelPlanID, key, newState, principal, principal.Account().ID, emailService, addressBook)
 		if err != nil {
 			return nil, err
@@ -168,6 +230,14 @@ func PlanTaskMarkComplete(
 			if targetKeys, ok := key.ActivationTargets(); ok {
 				for _, targetKey := range targetKeys {
 					if err := activateUpcomingPlanTask(ctx, tx, logger, modelPlanID, targetKey, principal, emailService, addressBook); err != nil {
+						return nil, err
+					}
+				}
+			}
+		} else {
+			if targetKeys, ok := key.ActivationTargets(); ok {
+				for _, targetKey := range targetKeys {
+					if err := deactivateToDoPlanTask(ctx, tx, logger, modelPlanID, targetKey, principal, emailService, addressBook); err != nil {
 						return nil, err
 					}
 				}
@@ -204,6 +274,33 @@ func activateUpcomingPlanTask(
 
 	trySendPlanTaskNewAvailableNotifications(ctx, np, logger, modelPlanID, task, principal.Account().ID, emailService, addressBook)
 	return nil
+}
+
+// deactivateToDoPlanTask moves a plan task from TO_DO to UPCOMING via a single conditional
+func deactivateToDoPlanTask(
+	ctx context.Context,
+	tx *sqlx.Tx,
+	logger *zap.Logger,
+	modelPlanID uuid.UUID,
+	key models.PlanTaskKey,
+	principal authentication.Principal,
+	emailService oddmail.EmailService,
+	addressBook email.AddressBook,
+) error {
+	_, err := updatePlanTaskStateByKeyOpt(
+		ctx,
+		tx,
+		logger,
+		modelPlanID,
+		key,
+		models.PlanTaskStateUpcoming,
+		principal,
+		constants.GetSystemAccountUUID(),
+		emailService,
+		addressBook,
+		true,
+	)
+	return err
 }
 
 // planTaskNotificationRecipientsByRole gets lists of both all model leads (regardless of settings) and non-model-leads (respecting settings) for notification purposes
