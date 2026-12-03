@@ -46,7 +46,8 @@ const UserTargetingWrapper = ({ children }: WrapperProps) => {
             mintAnalyticsEnabled: true,
             sandbox: true,
             waiverAssessmentSurveyEnabled: false,
-            ctatEnabled: false
+            ctatEnabled: false,
+            echimpTdlIntegration: false
           }
         });
 

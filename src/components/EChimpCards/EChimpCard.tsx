@@ -8,6 +8,7 @@ import {
   CardHeader,
   Icon
 } from '@trussworks/react-uswds';
+import { useFlags } from 'launchdarkly-react-client-sdk';
 
 import ExternalLink from 'components/ExternalLink';
 import { ECHIMP_URL_SSO } from 'constants/echimp';
@@ -30,13 +31,24 @@ export type EChimpCardProps = {
 };
 
 // Configures the URL for the ECHIMP page based on the type and id
-export const echimpUrl = (type?: 'ffs' | 'tdl', id?: string) => {
+export const echimpUrl = (
+  type?: 'ffs' | 'tdl',
+  id?: string,
+  isEchimpFlagEnabled?: boolean
+) => {
   if (type === 'ffs') {
     return id
       ? `${import.meta.env.VITE_ECHIMP_URL}/ffs-ui/${id}/cr-summary`
       : ECHIMP_URL_SSO;
   }
-  if (type === 'tdl') {
+  // TODO Remove flag check once ECHIMP TDL integration is finished
+  if (type === 'tdl' && isEchimpFlagEnabled) {
+    return id
+      ? `${import.meta.env.VITE_ECHIMP_URL}/tdl-ui/${id}`
+      : ECHIMP_URL_SSO;
+  }
+  // TODO Remove the legacy TDL URL once the ECHIMP TDL integration is finished
+  if (type === 'tdl' && !isEchimpFlagEnabled) {
     return id ? `${ECHIMP_URL_SSO}?sysSelect=TDL&crNum=${id}` : ECHIMP_URL_SSO;
   }
   return ECHIMP_URL_SSO;
@@ -67,6 +79,8 @@ const EChimpCard = ({
   isCR
 }: EChimpCardProps) => {
   const { t: crtdlsT } = useTranslation('crtdlsMisc');
+
+  const flags = useFlags();
 
   return (
     <Card
@@ -136,7 +150,7 @@ const EChimpCard = ({
           {crtdlsT('echimpCard.viewMore')}
         </Button>
         <ExternalLink
-          href={echimpUrl(isCR ? 'ffs' : 'tdl', id)}
+          href={echimpUrl(isCR ? 'ffs' : 'tdl', id, flags.echimpTdlIntegration)}
           className="margin-right-0"
           toEchimp
         >
