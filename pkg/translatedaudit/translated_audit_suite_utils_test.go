@@ -17,7 +17,7 @@ import (
 // any other relevant tables like the resolver does. It is just for testing
 func (suite *TAuditSuite) createModelPlan(planName string) *models.ModelPlan {
 	planToCreate := models.NewModelPlan(suite.testConfigs.Principal.UserAccount.ID, planName)
-	retMP, err := suite.testConfigs.Store.ModelPlanCreate(
+	retMP, err := storage.ModelPlanCreate(
 		suite.testConfigs.Store,
 		suite.testConfigs.Logger,
 		planToCreate,
@@ -38,19 +38,30 @@ func (suite *TAuditSuite) createPlanDocument(modelPlanID uuid.UUID, fileName str
 		3,
 		models.DocumentTypeOther,
 		false,
+		nil,
 		zero.StringFrom("test doc"),
 		zero.StringFrom(""),
 		false,
 		zero.String{})
 
-	retDocument, err := suite.testConfigs.Store.PlanDocumentCreate(suite.testConfigs.Logger, suite.testConfigs.Principal.UserAccount.ID.String(), document)
+	retDocument, err := sqlutils.WithTransaction(suite.testConfigs.Store, func(tx *sqlx.Tx) (*models.PlanDocument, error) {
+		retDocument, err := storage.PlanDocumentCreate(tx, suite.testConfigs.Logger, suite.testConfigs.Principal.UserAccount.ID.String(), document)
+		suite.NoError(err)
+		return retDocument, nil
+	})
 	suite.NoError(err)
+
 	return retDocument
 
 }
 
 func (suite *TAuditSuite) deleteDocument(documentID uuid.UUID) {
-	_, err := suite.testConfigs.Store.PlanDocumentDelete(suite.testConfigs.Logger, documentID, suite.testConfigs.Principal.UserAccount.ID)
+	err := sqlutils.WithTransactionNoReturn(suite.testConfigs.Store, func(tx *sqlx.Tx) error {
+		_, err := storage.PlanDocumentDelete(tx, suite.testConfigs.Logger, documentID, suite.testConfigs.Principal.UserAccount.ID)
+		suite.NoError(err)
+		return nil
+	})
+
 	suite.NoError(err)
 }
 
@@ -63,12 +74,13 @@ func (suite *TAuditSuite) createPlanDiscussion(modelPlanID uuid.UUID, content st
 
 	discussion := models.NewPlanDiscussion(suite.testConfigs.Principal.UserAccount.ID,
 		false, modelPlanID,
+		models.DiscussionTopicTypeOther,
 		models.TaggedHTML(taggedContent),
 		&discussionUserRole,
 		nil,
 	)
 
-	retDisc, err := suite.testConfigs.Store.PlanDiscussionCreate(suite.testConfigs.Logger, discussion, suite.testConfigs.Store)
+	retDisc, err := storage.PlanDiscussionCreate(suite.testConfigs.Logger, discussion, suite.testConfigs.Store)
 
 	suite.NoError(err)
 	return retDisc
@@ -110,7 +122,7 @@ func (suite *TAuditSuite) createPlanCR(modelPlanID uuid.UUID, idNumber string, p
 		preHook(planCR)
 	}
 
-	cr, err := suite.testConfigs.Store.PlanCRCreate(suite.testConfigs.Logger, planCR)
+	cr, err := storage.PlanCRCreate(suite.testConfigs.Store, suite.testConfigs.Logger, planCR)
 	suite.NoError(err)
 
 	return cr
@@ -130,7 +142,7 @@ func (suite *TAuditSuite) createPlanTDL(modelPlanID uuid.UUID, idNumber string, 
 		preHook(planTDL)
 	}
 
-	tdl, err := suite.testConfigs.Store.PlanTDLCreate(suite.testConfigs.Logger, planTDL)
+	tdl, err := storage.PlanTDLCreate(suite.testConfigs.Store, suite.testConfigs.Logger, planTDL)
 	suite.NoError(err)
 
 	return tdl
@@ -138,13 +150,24 @@ func (suite *TAuditSuite) createPlanTDL(modelPlanID uuid.UUID, idNumber string, 
 }
 
 func (suite *TAuditSuite) deletePlanTDL(id uuid.UUID) *models.PlanTDL {
-	tdl, err := suite.testConfigs.Store.PlanTDLDelete(suite.testConfigs.Logger, id, suite.testConfigs.Principal.UserAccount.ID)
+	tdl, err := sqlutils.WithTransaction(suite.testConfigs.Store, func(tx *sqlx.Tx) (*models.PlanTDL, error) {
+		tdl, err := storage.PlanTDLDelete(tx, suite.testConfigs.Logger, id, suite.testConfigs.Principal.UserAccount.ID)
+		suite.NoError(err)
+		return tdl, nil
+	})
 	suite.NoError(err)
 	return tdl
 }
 func (suite *TAuditSuite) deletePlanCR(id uuid.UUID) *models.PlanCR {
-	cr, err := suite.testConfigs.Store.PlanCRDelete(suite.testConfigs.Logger, id, suite.testConfigs.Principal.UserAccount.ID)
+	cr, err := sqlutils.WithTransaction(suite.testConfigs.Store, func(tx *sqlx.Tx) (*models.PlanCR, error) {
+		cr, err := storage.PlanCRDelete(tx, suite.testConfigs.Logger, id, suite.testConfigs.Principal.UserAccount.ID)
+		suite.NoError(err)
+
+		return cr, nil
+	})
+
 	suite.NoError(err)
+
 	return cr
 }
 
@@ -156,7 +179,7 @@ func (suite *TAuditSuite) createPlanCollaborator(modelPlanID uuid.UUID, userName
 	roles := []models.TeamRole{models.TeamRoleModelLead, models.TeamRoleCOR}
 	collaborator := models.NewPlanCollaborator(suite.testConfigs.Principal.UserAccount.ID, modelPlanID, collabPrinc.UserAccount.ID, roles)
 
-	retCollaborator, err := suite.testConfigs.Store.PlanCollaboratorCreate(suite.testConfigs.Store, suite.testConfigs.Logger, collaborator)
+	retCollaborator, err := storage.PlanCollaboratorCreate(suite.testConfigs.Store, suite.testConfigs.Logger, collaborator)
 	suite.NoError(err)
 	return retCollaborator
 }

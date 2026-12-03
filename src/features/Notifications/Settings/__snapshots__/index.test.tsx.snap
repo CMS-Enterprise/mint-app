@@ -209,6 +209,68 @@ exports[`Notification Settings Page > matches snapshot 1`] = `
                     <p
                       class="text-wrap margin-y-105"
                     >
+                      When a model I follow sends an update message
+                    </p>
+                  </div>
+                  <div
+                    class="mobile:grid-col-3"
+                    data-testid="grid"
+                  >
+                    <div
+                      class="usa-checkbox padding-left-2"
+                      data-testid="checkbox"
+                    >
+                      <input
+                        class="usa-checkbox__input"
+                        data-testid="notification-setting-email-modelFollowerUpdate"
+                        id="notification-setting-email-modelFollowerUpdate"
+                        name="modelFollowerUpdate"
+                        type="checkbox"
+                        value="EMAIL"
+                      />
+                      <label
+                        class="usa-checkbox__label"
+                        for="notification-setting-email-modelFollowerUpdate"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="mobile:grid-col-3"
+                    data-testid="grid"
+                  >
+                    <div
+                      class="usa-checkbox padding-left-2"
+                      data-testid="checkbox"
+                    >
+                      <input
+                        class="usa-checkbox__input"
+                        data-testid="notification-setting-in-app-modelFollowerUpdate"
+                        disabled=""
+                        id="notification-setting-in-app-modelFollowerUpdate"
+                        name="modelFollowerUpdate"
+                        type="checkbox"
+                        value="IN_APP"
+                      />
+                      <label
+                        class="usa-checkbox__label"
+                        for="notification-setting-in-app-modelFollowerUpdate"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div
+                  class="grid-row flex-align-start"
+                  data-testid="grid"
+                >
+                  <div
+                    class="mobile:grid-col-6"
+                    data-testid="grid"
+                  >
+                    <p
+                      class="text-wrap margin-y-105"
+                    >
                       When I’m added as a collaborator to a Model Plan
                     </p>
                   </div>
@@ -548,6 +610,128 @@ exports[`Notification Settings Page > matches snapshot 1`] = `
                       <label
                         class="usa-checkbox__label"
                         for="notification-setting-in-app-incorrectModelStatus"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div
+                  class="grid-row flex-align-start"
+                  data-testid="grid"
+                >
+                  <div
+                    class="mobile:grid-col-6"
+                    data-testid="grid"
+                  >
+                    <p
+                      class="text-wrap margin-y-105"
+                    >
+                      When there is a new task for your model
+                    </p>
+                  </div>
+                  <div
+                    class="mobile:grid-col-3"
+                    data-testid="grid"
+                  >
+                    <div
+                      class="usa-checkbox padding-left-2"
+                      data-testid="checkbox"
+                    >
+                      <input
+                        class="usa-checkbox__input"
+                        data-testid="notification-setting-email-newTaskAdded"
+                        id="notification-setting-email-newTaskAdded"
+                        name="newTaskAdded"
+                        type="checkbox"
+                        value="EMAIL"
+                      />
+                      <label
+                        class="usa-checkbox__label"
+                        for="notification-setting-email-newTaskAdded"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="mobile:grid-col-3"
+                    data-testid="grid"
+                  >
+                    <div
+                      class="usa-checkbox padding-left-2"
+                      data-testid="checkbox"
+                    >
+                      <input
+                        class="usa-checkbox__input"
+                        data-testid="notification-setting-in-app-newTaskAdded"
+                        id="notification-setting-in-app-newTaskAdded"
+                        name="newTaskAdded"
+                        type="checkbox"
+                        value="IN_APP"
+                      />
+                      <label
+                        class="usa-checkbox__label"
+                        for="notification-setting-in-app-newTaskAdded"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div
+                  class="grid-row flex-align-start"
+                  data-testid="grid"
+                >
+                  <div
+                    class="mobile:grid-col-6"
+                    data-testid="grid"
+                  >
+                    <p
+                      class="text-wrap margin-y-105"
+                    >
+                      When a task has been completed for your model
+                    </p>
+                  </div>
+                  <div
+                    class="mobile:grid-col-3"
+                    data-testid="grid"
+                  >
+                    <div
+                      class="usa-checkbox padding-left-2"
+                      data-testid="checkbox"
+                    >
+                      <input
+                        class="usa-checkbox__input"
+                        data-testid="notification-setting-email-taskCompleted"
+                        id="notification-setting-email-taskCompleted"
+                        name="taskCompleted"
+                        type="checkbox"
+                        value="EMAIL"
+                      />
+                      <label
+                        class="usa-checkbox__label"
+                        for="notification-setting-email-taskCompleted"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="mobile:grid-col-3"
+                    data-testid="grid"
+                  >
+                    <div
+                      class="usa-checkbox padding-left-2"
+                      data-testid="checkbox"
+                    >
+                      <input
+                        class="usa-checkbox__input"
+                        data-testid="notification-setting-in-app-taskCompleted"
+                        id="notification-setting-in-app-taskCompleted"
+                        name="taskCompleted"
+                        type="checkbox"
+                        value="IN_APP"
+                      />
+                      <label
+                        class="usa-checkbox__label"
+                        for="notification-setting-in-app-taskCompleted"
                       />
                     </div>
                   </div>
@@ -1010,6 +1194,107 @@ exports[`Notification Settings Page > matches snapshot 1`] = `
                       data-testid="notification-setting-whichModel-iddocQuestionnaireComplete"
                       id="notification-setting-whichModel"
                       name="iddocQuestionnaireCompletedNotificationType"
+                    >
+                      <option
+                        value="ALL_MODELS"
+                      >
+                        All models
+                      </option>
+                      <option
+                        value="FOLLOWED_MODELS"
+                      >
+                        Models I’m following
+                      </option>
+                      <option
+                        value="MY_MODELS"
+                      >
+                        My Model Plans
+                      </option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div
+                  class="grid-row flex-align-start"
+                  data-testid="grid"
+                >
+                  <div
+                    class="mobile:grid-col-6"
+                    data-testid="grid"
+                  >
+                    <p
+                      class="text-wrap margin-y-105"
+                    >
+                      When a waiver assessment survey is completed
+                    </p>
+                  </div>
+                  <div
+                    class="mobile:grid-col-3"
+                    data-testid="grid"
+                  >
+                    <div
+                      class="usa-checkbox padding-left-2"
+                      data-testid="checkbox"
+                    >
+                      <input
+                        class="usa-checkbox__input"
+                        data-testid="notification-setting-email-waiverAssessmentSurveyMarkedComplete"
+                        id="notification-setting-email-waiverAssessmentSurveyMarkedComplete"
+                        name="waiverAssessmentSurveyMarkedComplete"
+                        type="checkbox"
+                        value="EMAIL"
+                      />
+                      <label
+                        class="usa-checkbox__label"
+                        for="notification-setting-email-waiverAssessmentSurveyMarkedComplete"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="mobile:grid-col-3"
+                    data-testid="grid"
+                  >
+                    <div
+                      class="usa-checkbox padding-left-2"
+                      data-testid="checkbox"
+                    >
+                      <input
+                        class="usa-checkbox__input"
+                        data-testid="notification-setting-in-app-waiverAssessmentSurveyMarkedComplete"
+                        id="notification-setting-in-app-waiverAssessmentSurveyMarkedComplete"
+                        name="waiverAssessmentSurveyMarkedComplete"
+                        type="checkbox"
+                        value="IN_APP"
+                      />
+                      <label
+                        class="usa-checkbox__label"
+                        for="notification-setting-in-app-waiverAssessmentSurveyMarkedComplete"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="grid-row"
+                  data-testid="grid"
+                >
+                  <div
+                    class="tablet:grid-col-6 tablet:padding-left-3"
+                    data-testid="grid"
+                  >
+                    <label
+                      class="usa-label text-normal margin-top-0"
+                      data-testid="label"
+                      for="notification-setting-whichModel"
+                    >
+                      Which models?
+                    </label>
+                    <select
+                      class="usa-select"
+                      data-testid="notification-setting-whichModel-waiverAssessmentSurveyMarkedComplete"
+                      disabled=""
+                      id="notification-setting-whichModel"
+                      name="waiverAssessmentSurveyMarkedCompleteNotificationType"
                     >
                       <option
                         value="ALL_MODELS"

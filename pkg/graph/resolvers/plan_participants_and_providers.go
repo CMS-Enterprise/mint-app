@@ -7,6 +7,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/cms-enterprise/mint-app/pkg/authentication"
+	"github.com/cms-enterprise/mint-app/pkg/email"
 	"github.com/cms-enterprise/mint-app/pkg/models"
 	"github.com/cms-enterprise/mint-app/pkg/storage"
 	"github.com/cms-enterprise/mint-app/pkg/storage/loaders"
@@ -35,7 +36,7 @@ func PlanParticipantsAndProvidersGetByModelPlanIDLOADER(ctx context.Context, mod
 // PlanParticipantsAndProvidersUpdate updates a plan ProvidersAndParticipants buisness object
 func PlanParticipantsAndProvidersUpdate(logger *zap.Logger, id uuid.UUID, changes map[string]interface{}, principal authentication.Principal, store *storage.Store) (*models.PlanParticipantsAndProviders, error) {
 	//Get existing plan ProvidersAndParticipants
-	existing, err := store.PlanParticipantsAndProvidersGetByID(logger, id)
+	existing, err := storage.PlanParticipantsAndProvidersGetByID(store, logger, id)
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +46,22 @@ func PlanParticipantsAndProvidersUpdate(logger *zap.Logger, id uuid.UUID, change
 		return nil, err
 	}
 
-	retProvidersAndParticipants, err := store.PlanParticipantsAndProvidersUpdate(logger, existing)
-	return retProvidersAndParticipants, err
+	retProvidersAndParticipants, err := storage.PlanParticipantsAndProvidersUpdate(store, logger, existing)
+	if err != nil {
+		return nil, err
+	}
 
+	if err := BaseTaskListSectionAfterUpdate(
+		context.Background(),
+		store,
+		logger,
+		existing.ModelPlanID,
+		principal,
+		nil,
+		email.AddressBook{},
+	); err != nil {
+		return nil, err
+	}
+
+	return retProvidersAndParticipants, nil
 }

@@ -32,6 +32,7 @@ func (s *Store) TruncateAllTablesDANGEROUS(logger *zap.Logger) error {
 		string(models.TNOperationalNeed),
 
 		// Plan related tables
+		string(models.TNPlanTaskDocumentLink),
 		string(models.TNPlanTask),
 		string(models.TNPlanDocumentSolutionLink),
 		string(models.TNPlanDocument),
@@ -53,6 +54,7 @@ func (s *Store) TruncateAllTablesDANGEROUS(logger *zap.Logger) error {
 		string(models.TNPlanTdl),
 
 		// CTAT tables
+		string(models.TNCTATDiscussion),
 		string(models.TNCTATRequestDocument),
 		string(models.TNCTATRequestModelPlanLink),
 		string(models.TNCTATRequest),
@@ -72,6 +74,12 @@ func (s *Store) TruncateAllTablesDANGEROUS(logger *zap.Logger) error {
 		string(models.TNTranslatedAudit),
 		string(models.TNKeyContact),
 		string(models.TNKeyContactCategory),
+
+		// Waiver tables (suggested_waiver and waiver before waiver_assessment_survey;
+		// common_waiver is seed/reference data and is not truncated)
+		string(models.TNSuggestedWaiver),
+		string(models.TNWaiver),
+		"waiver_assessment_survey",
 
 		"audit.change",
 	}

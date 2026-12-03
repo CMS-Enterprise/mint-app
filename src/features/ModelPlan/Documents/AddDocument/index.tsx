@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Button,
   ButtonGroup,
@@ -8,6 +8,7 @@ import {
   GridContainer,
   Icon
 } from '@trussworks/react-uswds';
+import { DocumentType } from 'gql/generated/graphql';
 
 import Breadcrumbs, { BreadcrumbItemOptions } from 'components/Breadcrumbs';
 import MainContent from 'components/MainContent';
@@ -17,18 +18,22 @@ import RequiredAsterisk from 'components/RequiredAsterisk';
 import DocumentUpload from './documentUpload';
 import LinkDocument from './LinkDocument';
 
+type AddDocumentLocationState = {
+  fromCollaborationArea?: boolean;
+  documentType?: DocumentType;
+};
+
 const AddDocument = () => {
   const { t } = useTranslation('documentsMisc');
 
   const [formState, setFormState] = useState<'upload' | 'link'>('upload');
+  const [searchParams] = useSearchParams();
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const state = location.state as AddDocumentLocationState | null;
 
-  const { state } = useLocation() as {
-    state?: {
-      fromCollaborationArea?: boolean;
-    };
-  };
+  const planTaskID = searchParams.get('planTaskID') ?? undefined;
 
   const breadcrumbs = [
     BreadcrumbItemOptions.HOME,
@@ -83,7 +88,17 @@ const AddDocument = () => {
             </Button>
           </ButtonGroup>
 
-          {formState === 'upload' ? <DocumentUpload /> : <LinkDocument />}
+          {formState === 'upload' ? (
+            <DocumentUpload
+              planTaskID={planTaskID}
+              documentType={state?.documentType}
+            />
+          ) : (
+            <LinkDocument
+              planTaskID={planTaskID}
+              documentType={state?.documentType}
+            />
+          )}
 
           <div className="display-block">
             <Button

@@ -7,6 +7,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/cms-enterprise/mint-app/pkg/authentication"
+	"github.com/cms-enterprise/mint-app/pkg/email"
 	"github.com/cms-enterprise/mint-app/pkg/models"
 	"github.com/cms-enterprise/mint-app/pkg/storage"
 	"github.com/cms-enterprise/mint-app/pkg/storage/loaders"
@@ -19,7 +20,7 @@ func PlanPaymentsRead(
 	id uuid.UUID,
 ) (*models.PlanPayments, error) {
 
-	return store.PlanPaymentsRead(logger, id)
+	return storage.PlanPaymentsRead(store, logger, id)
 }
 
 // PlanPaymentsGetByModelPlanIDLOADER implements resolver logic to get Plan Payments by a model plan ID using a data loader
@@ -51,7 +52,7 @@ func PlanPaymentsUpdate(
 	principal authentication.Principal,
 ) (*models.PlanPayments, error) {
 
-	payments, err := store.PlanPaymentsRead(logger, id)
+	payments, err := storage.PlanPaymentsRead(store, logger, id)
 	if err != nil {
 		return nil, err
 	}
@@ -60,5 +61,22 @@ func PlanPaymentsUpdate(
 	if err != nil {
 		return nil, err
 	}
-	return store.PlanPaymentsUpdate(logger, payments)
+	retPayments, err := storage.PlanPaymentsUpdate(store, logger, payments)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := BaseTaskListSectionAfterUpdate(
+		context.Background(),
+		store,
+		logger,
+		payments.ModelPlanID,
+		principal,
+		nil,
+		email.AddressBook{},
+	); err != nil {
+		return nil, err
+	}
+
+	return retPayments, nil
 }

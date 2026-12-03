@@ -15,10 +15,13 @@ import {
   NewDiscussionAddedActivityMeta,
   NewDiscussionRepliedActivityMeta,
   NewModelPlanActivityMeta,
+  NewTaskAddedActivityMeta,
   PlanDataExchangeApproachMarkedCompleteActivityMeta,
   TaggedInDiscussionReplyActivityMeta,
   TaggedInPlanDiscussionActivityMeta,
-  UserNotificationPreferenceFlag
+  TaskCompletedActivityMeta,
+  UserNotificationPreferenceFlag,
+  WaiverAssessmentSurveyMarkedCompleteActivityMeta
 } from 'gql/generated/graphql';
 
 // Type guard to check union type
@@ -108,11 +111,32 @@ export const isIDDOCQuestionnaireCompleted = (
   return data.__typename === 'IddocQuestionnaireCompletedActivityMeta';
 };
 
+export const isWaiverAssessmentSurveyMarkedComplete = (
+  data: ActivityMetaData
+): data is WaiverAssessmentSurveyMarkedCompleteActivityMeta => {
+  /* eslint no-underscore-dangle: 0 */
+  return data.__typename === 'WaiverAssessmentSurveyMarkedCompleteActivityMeta';
+};
+
 export const isMTOReadyForReview = (
   data: ActivityMetaData
 ): data is MtoReadyForReviewActivityMeta => {
   /* eslint no-underscore-dangle: 0 */
   return data.__typename === 'MTOReadyForReviewActivityMeta';
+};
+
+export const isTaskCompleted = (
+  data: ActivityMetaData
+): data is TaskCompletedActivityMeta => {
+  /* eslint no-underscore-dangle: 0 */
+  return data.__typename === 'TaskCompletedActivityMeta';
+};
+
+export const isNewTaskAdded = (
+  data: ActivityMetaData
+): data is NewTaskAddedActivityMeta => {
+  /* eslint no-underscore-dangle: 0 */
+  return data.__typename === 'NewTaskAddedActivityMeta';
 };
 
 export const getNavUrl = (metaData: ActivityMetaData) => {
@@ -131,8 +155,17 @@ export const getNavUrl = (metaData: ActivityMetaData) => {
       // TODO: Add the route for the iddoc questionnaire completed activity
       return `/models/${metaData.modelPlanID}/read-view/iddoc-questionnaire`;
 
+    case 'WaiverAssessmentSurveyMarkedCompleteActivityMeta':
+      return `/models/${metaData.modelPlanID}/read-view/waiver-assessment-survey`;
+
     case 'MTOReadyForReviewActivityMeta':
       return `/models/${metaData.modelPlanID}/read-view/milestones`;
+
+    case 'NewTaskAddedActivityMeta':
+      return `/models/${metaData.modelPlanID}/collaboration-area/tasks?tab=current`;
+
+    case 'TaskCompletedActivityMeta':
+      return `/models/${metaData.modelPlanID}/collaboration-area/tasks?tab=completed`;
 
     case 'TaggedInPlanDiscussionActivityMeta':
     case 'TaggedInDiscussionReplyActivityMeta':
@@ -149,10 +182,14 @@ export const UnsubscribableActivities = {
   DATA_EXCHANGE_APPROACH_MARKED_COMPLETE: 'dataExchangeApproachMarkedComplete',
   DATES_CHANGED: 'datesChanged',
   IDDOC_QUESTIONNAIRE_COMPLETED: 'iddocQuestionnaireComplete',
+  WAIVER_ASSESSMENT_SURVEY_MARKED_COMPLETE:
+    'waiverAssessmentSurveyMarkedComplete',
   INCORRECT_MODEL_STATUS: 'incorrectModelStatus',
   MTO_READY_FOR_REVIEW: 'mtoReadyForReview',
   NEW_DISCUSSION_ADDED: 'newDiscussionAdded',
-  NEW_MODEL_PLAN: 'newModelPlan'
+  NEW_MODEL_PLAN: 'newModelPlan',
+  NEW_TASK_ADDED: 'newTaskAdded',
+  TASK_COMPLETED: 'taskCompleted'
 } as const;
 
 export type UnsubscribableActivityType = keyof typeof UnsubscribableActivities;
@@ -190,7 +227,13 @@ const activityI18nKeybases = {
   IddocQuestionnaireCompletedActivityMeta:
     'notifications:index.activityType.IDDOC_QUESTIONNAIRE_COMPLETED',
   MTOReadyForReviewActivityMeta:
-    'notifications:index.activityType.MTO_READY_FOR_REVIEW'
+    'notifications:index.activityType.MTO_READY_FOR_REVIEW',
+  WaiverAssessmentSurveyMarkedCompleteActivityMeta:
+    'notifications:index.activityType.WAIVER_ASSESSMENT_SURVEY_MARKED_COMPLETE',
+  NewTaskAddedActivityMeta: 'notifications:index.activityType.NEW_TASK_ADDED',
+  TaskCompletedActivityMeta: 'notifications:index.activityType.TASK_COMPLETED',
+  ModelFollowerUpdateActivityMeta:
+    'notifications:index.activityType.MODEL_FOLLOWER_UPDATE'
 };
 
 export const activityText = (data: ActivityMetaData) => {
@@ -201,6 +244,15 @@ export const activityText = (data: ActivityMetaData) => {
       break;
     case 'NewDiscussionAddedActivityMeta':
       additionalProps = { values: { modelName: data.modelPlanName } };
+      break;
+    case 'ModelFollowerUpdateActivityMeta':
+      additionalProps = {
+        values: {
+          modelName: data.modelPlan.abbreviation
+            ? `${data.modelPlan.modelName} (${data.modelPlan.abbreviation})`
+            : data.modelPlan.modelName
+        }
+      };
       break;
     default:
       additionalProps = { values: { modelName: data.modelPlan?.modelName } };
@@ -225,27 +277,20 @@ export const ActivityCTA = ({
     case 'DailyDigestCompleteActivityMeta':
     case 'DatesChangedActivityMeta':
     case 'IncorrectModelStatusActivityMeta':
+    case 'ModelFollowerUpdateActivityMeta':
       return isExpanded ? (
         <>
           <Trans
             i18nKey={`${activityI18nKeybases[data.__typename]}.cta.hide`}
           />
-          <Icon.ExpandLess
-            className="margin-left-1"
-            aria-hidden
-            aria-label="collapse"
-          />
+          <Icon.ExpandLess aria-hidden aria-label="collapse" />
         </>
       ) : (
         <>
           <Trans
             i18nKey={`${activityI18nKeybases[data.__typename]}.cta.view`}
           />
-          <Icon.ExpandMore
-            className="margin-left-1"
-            aria-hidden
-            aria-label="expand"
-          />
+          <Icon.ExpandMore aria-hidden aria-label="expand" />
         </>
       );
 

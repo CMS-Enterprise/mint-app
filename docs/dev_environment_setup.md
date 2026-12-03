@@ -60,7 +60,7 @@ When working on the terminal in WSL, you may see the occasional `ERROR: UtilConn
 
 ## C Toolchain
 
-The Go analysis tools and the frontend package `node-sass` depend on having a basic C toolchain installed.
+The Go analysis tools and some frontend native dependencies depend on having a basic C toolchain installed.
 
 **MacOS:** Developers should have this installed by default.
 
@@ -72,12 +72,12 @@ The Go analysis tools and the frontend package `node-sass` depend on having a ba
 
 **Windows+WSL:** The default Ubuntu installation should have a recent version of Git installed. To install the latest version of Git, see [the official installation instructions](https://git-scm.com/download/linux).
 
-## Docker (with docker-compose)
+## Docker (with Docker Compose)
 
 **MacOS:**
 ```console
-brew cask install docker
-brew install docker-completion docker-compose docker-compose-completion
+brew install --cask docker
+brew install docker-completion
 ```
 Now you will need to start the Docker service: run Spotlight and type in
 "docker", then select "Docker Desktop" in the results.
@@ -95,8 +95,8 @@ Now you will need to start the Docker service: run Spotlight and type in
 Install the latest version of Go with `brew install go`.
 
 **Windows+WSL:**
-- Download the `.tar.gz` file for the Go version used by this repo from [the official Go site](https://go.dev/dl/), making sure to save it to the Ubuntu filesystem. The easiest way to do this is to copy the download link, then use `wget` to download it on the command line, i.e. `wget https://go.dev/dl/go1.26.2.linux-amd64.tar.gz`. This will download the `.tar.gz` to the current directory.
-- From the directory containing the `.tar.gz` file, extract it to `/usr/local/go`, i.e. with `sudo tar -C /usr/local -xzf go1.26.2.linux-amd64.tar.gz`.
+- Download the `.tar.gz` file for the Go version used by this repo from [the official Go site](https://go.dev/dl/), making sure to save it to the Ubuntu filesystem. The easiest way to do this is to copy the download link, then use `wget` to download it on the command line, i.e. `wget https://go.dev/dl/go1.27.3.linux-amd64.tar.gz`. This will download the `.tar.gz` to the current directory.
+- From the directory containing the `.tar.gz` file, extract it to `/usr/local/go`, i.e. with `sudo tar -C /usr/local -xzf go1.27.3.linux-amd64.tar.gz`.
 - Add `/usr/local/go/bin` to your `PATH`. The easiest way to do this is to add the following to your `~/.bashrc` file:
 
 ```bash
@@ -117,7 +117,7 @@ The [`goimports`](https://pkg.go.dev/golang.org/x/tools/cmd/goimports) tool is u
 
 ## Node.js/npm
 
-We currently support Node.js v16 for this repo; Node 17 support is currently blocked by [this `create-react-app` issue](https://github.com/facebook/create-react-app/issues/11562).
+We currently support Node.js v24 for this repo; see [`.nvmrc`](/.nvmrc) for the exact pinned version.
 
 The easiest way to install this specific version of Node/npm is to use [`nvm`](https://github.com/nvm-sh/nvm). To install `nvm`, run
 ```bash

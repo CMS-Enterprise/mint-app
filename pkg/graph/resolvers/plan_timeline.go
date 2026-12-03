@@ -61,7 +61,7 @@ func UpdatePlanTimeline(
 	}
 
 	// Get existing planTimeline
-	existing, err := store.PlanTimelineGetByID(store, logger, id)
+	existing, err := storage.PlanTimelineGetByID(store, logger, id)
 	if err != nil {
 		return nil, err
 	}
@@ -105,7 +105,7 @@ func UpdatePlanTimeline(
 				modelPlan,
 				resetSuggestedPhaseChanges,
 				principal,
-				store,
+				tx,
 				true,
 				true,
 			)
@@ -119,12 +119,12 @@ func UpdatePlanTimeline(
 			}
 		}
 
-		err = BaseTaskListSectionPreUpdate(logger, existing, changes, principal, store)
+		err = BaseTaskListSectionPreUpdate(logger, existing, changes, principal, tx)
 		if err != nil {
 			return nil, err
 		}
 
-		updatedTimeline, err := store.PlanTimelineUpdate(tx, logger, existing)
+		updatedTimeline, err := storage.PlanTimelineUpdate(tx, logger, existing)
 		if err != nil {
 			return nil, fmt.Errorf("failed to update timeline: %w", err)
 		}
@@ -152,6 +152,22 @@ func UpdatePlanTimeline(
 				existingCustomTimelineDates,
 				updatedCustomTimelineDates,
 			)
+		}
+
+		_, clearanceStartsChanged := changes["clearanceStarts"]
+		_, statusChanged := changes["status"]
+		if clearanceStartsChanged || statusChanged {
+			if err := UpdatePlanTaskStateOnPrepareForClearanceSync(
+				ctx,
+				tx,
+				logger,
+				existing.ModelPlanID,
+				principal,
+				emailService,
+				addressBook,
+			); err != nil {
+				return nil, err
+			}
 		}
 
 		return updatedTimeline, nil

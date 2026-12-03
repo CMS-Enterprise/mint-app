@@ -11,7 +11,7 @@ import (
 func (suite *ResolverSuite) TestBaseTaskListSectionPreUpdate() {
 	modelPlan := suite.createModelPlan("Test plan basics update")
 
-	planBasics, err := suite.testConfigs.Store.PlanBasicsGetByModelPlanID(modelPlan.ID)
+	planBasics, err := PlanBasicsGetByModelPlanIDLOADER(suite.testConfigs.Context, modelPlan.ID)
 	suite.NoError(err)
 
 	changes := map[string]interface{}{
@@ -37,7 +37,7 @@ func (suite *ResolverSuite) TestBaseTaskListSectionPreUpdate() {
 		}
 	}
 	suite.NotNil(modelPlanTask)
-	suite.Equal(models.PlanTaskStatusInProgress, modelPlanTask.Status)
+	suite.Equal(models.PlanTaskStateInProgress, modelPlanTask.State)
 
 	rev := uuid.MustParse("00000001-0001-0001-0001-000000000009")
 	//1/5 Ready for Review

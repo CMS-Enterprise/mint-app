@@ -2644,7 +2644,7 @@ const externalResources: Partial<Record<HelpArticle, CardInfoType>> = {
   [HelpArticle.COR_GUIDANCE_AND_TEMPLATES]: {
     title: 'COR Guidance and Templates',
     description:
-      'For Acquisition support and guidance, visit the DCCS Contract Summary Page, which provides acquisition support for both pre-award and post-award activities, including documents, templates, and resources.'
+      'For acquisition support and guidance, visit the CTAT E-library, which provides acquisition support for both pre-award and post-award activities, including documents, templates, and resources.'
   }
 };
 
@@ -2695,10 +2695,16 @@ const helpAndKnowledge = {
     returnToHome: 'Return to MINT home',
     learnAboutThisMilestone: 'Learn about this milestone',
     filters: {
-      primaryCategory: 'primary category',
-      category: 'Category',
-      facilitatedByRole: 'Facilitated by',
-      role: 'role'
+      primaryCategory: {
+        heading: 'By primary category',
+        tagLabel: 'Category',
+        description: 'This filters by the "Category" field.'
+      },
+      facilitatedByRole: {
+        heading: 'By role',
+        tagLabel: 'Role',
+        description: 'This filters by the "Facilitated by" field.'
+      }
     },
     noResults: {
       heading: 'There are no results that match your filters.',

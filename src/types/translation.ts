@@ -35,6 +35,7 @@ import {
   DataToSendParticipantsType,
   DataToSendToParticipants,
   DiscussionReplyTranslation,
+  DiscussionTopicType,
   DiscussionUserRole,
   DocumentType,
   EvaluationApproachType,
@@ -81,6 +82,7 @@ import {
   MtoSolutionType,
   MultiSourceDataToCollect,
   NonClaimsBasedPayType,
+  NotSelectedReason,
   OperationalNeedKey,
   OperationalNeedTranslation,
   OperationalSolutionKey,
@@ -123,6 +125,9 @@ import {
   TranslationField,
   TranslationFieldWithOptions,
   TriStateAnswer,
+  WaiverAssessmentSurveyStatus,
+  WaiverAssessmentSurveyTranslation,
+  WaiverTranslation,
   WaiverType,
   YesNoOtherType,
   YesNoType
@@ -488,7 +493,9 @@ type TranslationGeneralCharacteristicsGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationGeneralCharacteristics = {
-  [K in keyof TranslationGeneralCharacteristicsGQL]: TranslationGeneralCharacteristicsForm[K]; // FE form type
+  [
+    K in keyof TranslationGeneralCharacteristicsGQL
+  ]: TranslationGeneralCharacteristicsForm[K]; // FE form type
 };
 
 // Participants and Providers
@@ -594,7 +601,9 @@ type TranslationPlanParticipantsAndProvidersGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationParticipantsAndProviders = {
-  [K in keyof TranslationPlanParticipantsAndProvidersGQL]: TranslationParticipantsAndProvidersForm[K]; // FE form type
+  [
+    K in keyof TranslationPlanParticipantsAndProvidersGQL
+  ]: TranslationParticipantsAndProvidersForm[K]; // FE form type
 };
 
 // Beneficiaries
@@ -763,7 +772,86 @@ type TranslationOpsEvalAndLearningGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationOpsEvalAndLearning = {
-  [K in keyof TranslationOpsEvalAndLearningGQL]: TranslationOpsEvalAndLearningForm[K]; // FE form type
+  [
+    K in keyof TranslationOpsEvalAndLearningGQL
+  ]: TranslationOpsEvalAndLearningForm[K]; // FE form type
+};
+
+// Waiver Assessment Survey
+
+export type TranslationWaiverAssessmentSurveyForm = {
+  status: TranslationFieldPropertiesWithOptions<WaiverAssessmentSurveyStatus>;
+  isComplete: TranslationFieldPropertiesWithOptions<Bool>;
+
+  // Page 3 - Medicare payment waivers
+  modifiesMedicareSavingsPrograms: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  modifiesMedicareSavingsProgramsExample: TranslationFieldPropertiesWithParent<Bool>;
+  modifiesMedicareSavingsProgramsWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  bundlesPayments: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  bundlesPaymentsExample: TranslationFieldPropertiesWithParent<Bool>;
+  bundlesPaymentsWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  offersRiskSharingArrangements: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  offersRiskSharingArrangementsExample: TranslationFieldPropertiesWithParent<Bool>;
+  offersRiskSharingArrangementsWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  impactsSiteOfCarePayments: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  impactsSiteOfCarePaymentsExample: TranslationFieldPropertiesWithParent<Bool>;
+  impactsSiteOfCarePaymentsWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  modifiesCareTeamScopeOfPractice: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  modifiesCareTeamScopeOfPracticeExample: TranslationFieldPropertiesWithParent<Bool>;
+  modifiesCareTeamScopeOfPracticeWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  modifiesCareDeliveryWithClaimsBasedPayments: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  modifiesCareDeliveryWithClaimsBasedPaymentsExample: TranslationFieldPropertiesWithParent<Bool>;
+  modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  modifiesQualityMeasurementsOrPaymentsViaWaivers: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  modifiesQualityMeasurementsOrPaymentsViaWaiversExample: TranslationFieldPropertiesWithParent<Bool>;
+  modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  impactsMedicaidOnlyBeneficiaries: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  impactsMedicaidOnlyBeneficiariesExample: TranslationFieldPropertiesWithParent<Bool>;
+  impactsMedicaidOnlyBeneficiariesWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  impactsHomeCommunityBasedServicePayments: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  impactsHomeCommunityBasedServicePaymentsExample: TranslationFieldPropertiesWithParent<Bool>;
+  impactsHomeCommunityBasedServicePaymentsWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  impactsManagedCareWaivers: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  impactsManagedCareWaiversExample: TranslationFieldPropertiesWithParent<Bool>;
+  impactsManagedCareWaiversWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  offersPatientIncentivesSafeHarborProtection: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  offersPatientIncentivesSafeHarborProtectionExample: TranslationFieldPropertiesWithParent<Bool>;
+  offersPatientIncentivesSafeHarborProtectionWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  offersExpensesRemunerationSafeHarborProtection: TranslationFieldPropertiesWithOptionsAndChildren<Bool>;
+  offersExpensesRemunerationSafeHarborProtectionExample: TranslationFieldPropertiesWithParent<Bool>;
+  offersExpensesRemunerationSafeHarborProtectionWhyNot: TranslationFieldPropertiesWithOptionsAndParent<NotSelectedReason>;
+  additionalMedicaidSpecificWaivers: TranslationFieldProperties;
+
+  // Page 6 Waiver selection and confirmation
+  isEmptyWaiversConfirmed: TranslationFieldPropertiesWithOptions<Bool>;
+};
+
+type TranslationWaiverAssessmentSurveyGQL = Omit<
+  WaiverAssessmentSurveyTranslation,
+  '__typename'
+>;
+
+/*
+  Merged keys from graphql gen with FE form types
+  Create a tighter connection between BE/FE translation types
+*/
+export type TranslationWaiverAssessmentSurvey = {
+  [
+    K in keyof TranslationWaiverAssessmentSurveyGQL
+  ]: TranslationWaiverAssessmentSurveyForm[K]; // FE form type
+};
+
+// Waiver selections - Change History purposes only
+export type TranslationWaiverForm = {
+  willUseWaiver: TranslationFieldPropertiesWithOptions<Bool>;
+  usingReason: TranslationFieldProperties;
+  notUsingReason: TranslationFieldProperties;
+};
+
+type TranslationWaiverGQL = Omit<WaiverTranslation, '__typename'>;
+
+export type TranslationWaiver = {
+  [K in keyof TranslationWaiverGQL]: TranslationWaiverForm[K];
 };
 
 // IDDOC Questionnaire
@@ -835,7 +923,9 @@ type TranslationIddocQuestionnaireGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationIddocQuestionnaire = {
-  [K in keyof TranslationIddocQuestionnaireGQL]: TranslationIddocQuestionnaireForm[K]; // FE form type
+  [
+    K in keyof TranslationIddocQuestionnaireGQL
+  ]: TranslationIddocQuestionnaireForm[K]; // FE form type
 };
 
 // Payments
@@ -1031,7 +1121,9 @@ type TranslationDataExchangeApproachGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationDataExchangeApproach = {
-  [K in keyof TranslationDataExchangeApproachGQL]: TranslationDataExchangeApproachForm[K]; // FE form type
+  [
+    K in keyof TranslationDataExchangeApproachGQL
+  ]: TranslationDataExchangeApproachForm[K]; // FE form type
 };
 
 // Collaborators
@@ -1056,6 +1148,7 @@ export type TranslationCollaborators = {
 
 // Discussions
 export type TranslationDiscussionsForm = {
+  topic: TranslationFieldPropertiesWithOptions<DiscussionTopicType>;
   userRole: TranslationFieldPropertiesWithOptions<DiscussionUserRole>;
   userRoleDescription: TranslationFieldProperties;
   content: TranslationFieldProperties;
@@ -1183,7 +1276,9 @@ type TranslationOperationalNeedsGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationOperationalNeeds = {
-  [K in keyof TranslationOperationalNeedsGQL]: TranslationOperationalNeedsForm[K]; // FE form type
+  [
+    K in keyof TranslationOperationalNeedsGQL
+  ]: TranslationOperationalNeedsForm[K]; // FE form type
 };
 
 // Operational Solution
@@ -1211,7 +1306,9 @@ type TranslationOperationalSolutionsGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationOperationalSolutions = {
-  [K in keyof TranslationOperationalSolutionsGQL]: TranslationOperationalSolutionsForm[K]; // FE form type
+  [
+    K in keyof TranslationOperationalSolutionsGQL
+  ]: TranslationOperationalSolutionsForm[K]; // FE form type
 };
 
 // Operational Solution Subtasks
@@ -1230,7 +1327,9 @@ type TranslationOperationalSolutionSubtasksGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationOperationalSolutionSubtasks = {
-  [K in keyof TranslationOperationalSolutionSubtasksGQL]: TranslationOperationalSolutionSubtasksForm[K]; // FE form type
+  [
+    K in keyof TranslationOperationalSolutionSubtasksGQL
+  ]: TranslationOperationalSolutionSubtasksForm[K]; // FE form type
 };
 
 // Document Solution Link - Change History purposes only
@@ -1249,7 +1348,9 @@ type TranslationDocumentSolutionLinkGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationDocumentSolutionLink = {
-  [K in keyof TranslationDocumentSolutionLinkGQL]: TranslationDocumentSolutionLinkForm[K]; // FE form type
+  [
+    K in keyof TranslationDocumentSolutionLinkGQL
+  ]: TranslationDocumentSolutionLinkForm[K]; // FE form type
 };
 
 // Existing Model Link - Change History purposes only
@@ -1269,7 +1370,9 @@ type TranslationExistingModelLinkGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationExistingModelLink = {
-  [K in keyof TranslationExistingModelLinkGQL]: TranslationExistingModelLinkForm[K]; // FE form type
+  [
+    K in keyof TranslationExistingModelLinkGQL
+  ]: TranslationExistingModelLinkForm[K]; // FE form type
 };
 
 // MTO Info - Change History purposes only
@@ -1322,7 +1425,9 @@ type TranslationMTOMilestoneSolutionLinkCustomGQL = Omit<
 >;
 
 export type TranslationMTOMilestoneSolutionLinkCustom = {
-  [K in keyof TranslationMTOMilestoneSolutionLinkCustomGQL]: TranslationMTOMilestoneSolutionLinkCustomForm[K]; // FE form type
+  [
+    K in keyof TranslationMTOMilestoneSolutionLinkCustomGQL
+  ]: TranslationMTOMilestoneSolutionLinkCustomForm[K]; // FE form type
 };
 
 // MTO Common Milestone - Change History purposes only
@@ -1346,7 +1451,9 @@ type TranslationMTOCommonMilestoneCustomGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationMTOCommonMilestoneCustom = {
-  [K in keyof TranslationMTOCommonMilestoneCustomGQL]: TranslationMTOCommonMilestoneCustomForm[K]; // FE form type
+  [
+    K in keyof TranslationMTOCommonMilestoneCustomGQL
+  ]: TranslationMTOCommonMilestoneCustomForm[K]; // FE form type
 };
 
 // MTO Milestone - Change History purposes only
@@ -1378,7 +1485,9 @@ type TranslationMTOMilestoneCustomGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationMTOMilestoneCustom = {
-  [K in keyof TranslationMTOMilestoneCustomGQL]: TranslationMTOMilestoneCustomForm[K]; // FE form type
+  [
+    K in keyof TranslationMTOMilestoneCustomGQL
+  ]: TranslationMTOMilestoneCustomForm[K]; // FE form type
 };
 
 // MTO Solution - Change History purposes only
@@ -1406,7 +1515,9 @@ type TranslationMTOSolutionCustomGQL = Omit<
   Create a tighter connection between BE/FE translation types
 */
 export type TranslationMTOSolutionCustom = {
-  [K in keyof TranslationMTOSolutionCustomGQL]: TranslationMTOSolutionCustomForm[K]; // FE form type
+  [
+    K in keyof TranslationMTOSolutionCustomGQL
+  ]: TranslationMTOSolutionCustomForm[K]; // FE form type
 };
 
 // MTO Common Solution Contact - Change History purposes only
@@ -1428,7 +1539,9 @@ type TranslationMTOCommonSolutionContactCustomGQL = Omit<
 >;
 
 export type TranslationMTOCommonSolutionContactCustom = {
-  [K in keyof TranslationMTOCommonSolutionContactCustomGQL]: TransltionMTOCommonSolutionContactCustomForm[K]; // FE form type
+  [
+    K in keyof TranslationMTOCommonSolutionContactCustomGQL
+  ]: TransltionMTOCommonSolutionContactCustomForm[K]; // FE form type
 };
 
 // MTO Common Solution Contractor - Change History purposes only
@@ -1444,7 +1557,9 @@ type TranslationMTOCommonSolutionContractorCustomGQL = Omit<
 >;
 
 export type TranslationMTOCommonSolutionContractorCustom = {
-  [K in keyof TranslationMTOCommonSolutionContractorCustomGQL]: TranslationMTOCommonSolutionContractorCustomForm[K]; // FE form type
+  [
+    K in keyof TranslationMTOCommonSolutionContractorCustomGQL
+  ]: TranslationMTOCommonSolutionContractorCustomForm[K]; // FE form type
 };
 
 // MTO Common Solution System/Business owner - Change History purposes only
@@ -1460,7 +1575,9 @@ type TranslationMTOCommonSolutionSystemOwnerCustomGQL = Omit<
 >;
 
 export type TranslationMTOCommonSolutionSystemOwnerCustom = {
-  [K in keyof TranslationMTOCommonSolutionSystemOwnerCustomGQL]: TranslationMTOCommonSolutionSystemOwnerCustomForm[K]; // FE form type
+  [
+    K in keyof TranslationMTOCommonSolutionSystemOwnerCustomGQL
+  ]: TranslationMTOCommonSolutionSystemOwnerCustomForm[K]; // FE form type
 };
 
 // MTO Milestone Note - Change History purposes only
@@ -1474,7 +1591,9 @@ type TranslationMTOMilestoneNoteCustomGQL = Omit<
 >;
 
 export type TranslationMTOMilestoneNoteCustom = {
-  [K in keyof TranslationMTOMilestoneNoteCustomGQL]: TranslationMTOMilestoneNoteCustomForm[K]; // FE form type
+  [
+    K in keyof TranslationMTOMilestoneNoteCustomGQL
+  ]: TranslationMTOMilestoneNoteCustomForm[K]; // FE form type
 };
 
 // Timeline
@@ -1550,6 +1669,7 @@ export type TranslationPlan = {
   solutions: TranslationOperationalSolutions;
   operationalSolutionSubtasks: TranslationOperationalSolutionSubtasks;
   dataExchangeApproach: TranslationDataExchangeApproach;
+  waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey;
   iddocQuestionnaire: TranslationIddocQuestionnaire;
   modelToOperations: TranslationMTOInfo;
   mtoCategory: TranslationMTOCategory;
@@ -1571,7 +1691,8 @@ export type TranslationPlanSection =
   | TranslationPlan['opsEvalAndLearning']
   | TranslationPlan['payments']
   | TranslationPlan['dataExchangeApproach']
-  | TranslationPlan['iddocQuestionnaire'];
+  | TranslationPlan['iddocQuestionnaire']
+  | TranslationPlan['waiverAssessmentSurvey'];
 
 export enum PlanSection {
   MODEL_PLAN = 'modelPlan',
@@ -1592,6 +1713,7 @@ export enum PlanSection {
   OPERATIONAL_SOLUTIONS = 'solutions',
   OPERATIONAL_SOLUTION_SUBTASKS = 'operationalSolutionSubtasks',
   DATA_EXCHANGE_APPROACH = 'dataExchangeApproach',
+  WAIVER_ASSESSMENT_SURVEY = 'waiverAssessmentSurvey',
   IDDOC_QUESTIONNAIRE = 'iddocQuestionnaire',
   MTO_INFO = 'modelToOperations',
   MTO_CATEGORY = 'mtoCategory',
@@ -1616,7 +1738,9 @@ type TranslationModelPlanMTOTemplateLinkCustomGQL = Omit<
 >;
 
 export type TranslationModelPlanMTOTemplateLinkCustom = {
-  [K in keyof TranslationModelPlanMTOTemplateLinkCustomGQL]: TranslationModelPlanMTOTemplateLinkCustomForm[K]; // FE form type
+  [
+    K in keyof TranslationModelPlanMTOTemplateLinkCustomGQL
+  ]: TranslationModelPlanMTOTemplateLinkCustomForm[K]; // FE form type
 };
 
 // Key Contact - Change History purposes only
@@ -1635,7 +1759,9 @@ type TranslationKeyContactCustomGQL = Omit<
 >;
 
 export type TranslationKeyContactCustom = {
-  [K in keyof TranslationKeyContactCustomGQL]: TranslationKeyContactCustomForm[K]; // FE form type
+  [
+    K in keyof TranslationKeyContactCustomGQL
+  ]: TranslationKeyContactCustomForm[K]; // FE form type
 };
 
 // Key Contact Category - Change History purposes only
@@ -1648,7 +1774,9 @@ type TranslationKeyContactCategoryCustomGQL = Omit<
 >;
 
 export type TranslationKeyContactCategoryCustom = {
-  [K in keyof TranslationKeyContactCategoryCustomGQL]: TranslationKeyContactCategoryCustomForm[K]; // FE form type
+  [
+    K in keyof TranslationKeyContactCategoryCustomGQL
+  ]: TranslationKeyContactCategoryCustomForm[K]; // FE form type
 };
 
 // CTAT - Change History purposes only
@@ -1686,5 +1814,7 @@ type TranslationContractAssistanceGQL = Omit<
 >;
 
 export type TranslationContractAssistance = {
-  [K in keyof TranslationContractAssistanceGQL]: TranslationContractAssistanceForm[K]; // FE form type
+  [
+    K in keyof TranslationContractAssistanceGQL
+  ]: TranslationContractAssistanceForm[K]; // FE form type
 };

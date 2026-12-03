@@ -6,9 +6,9 @@ import {
   ModelStatus,
   MtoMilestoneStatus,
   MtoStatus,
-  PlanTaskState,
-  PrepareForClearanceStatus,
-  TaskStatus
+  PlanTaskStatus,
+  TaskStatus,
+  WaiverAssessmentSurveyStatus
 } from 'gql/generated/graphql';
 
 type TaskListDescriptionProps = {
@@ -29,13 +29,13 @@ export const TaskListStatusTag = ({
 }: {
   status:
     | TaskStatus
-    | PrepareForClearanceStatus
     | ModelStatus
     | DataExchangeApproachStatus
+    | WaiverAssessmentSurveyStatus
     | IddocQuestionnaireTaskListStatus
     | MtoStatus
     | MtoMilestoneStatus
-    | PlanTaskState
+    | PlanTaskStatus
     | undefined;
   classname?: string;
 }) => {
@@ -67,10 +67,6 @@ export const TaskListStatusTag = ({
       tagCopy = t('taskListStatus.READY_FOR_CLEARANCE');
       tagStyle = 'bg-base-lighter text-base-darker';
       break;
-    case 'CANNOT_START':
-      tagCopy = t('taskListStatus.CANNOT_START');
-      tagStyle = 'bg-white border-2px text-base';
-      break;
     case 'NOT_NEEDED':
       tagCopy = additionalQuestionnairesT(
         'questionnaireStatus.iddocQuestionnaire.NOT_NEEDED'
@@ -81,11 +77,11 @@ export const TaskListStatusTag = ({
       tagCopy = t('taskListStatus.COMPLETE');
       tagStyle = 'bg-success-dark text-white';
       break;
-    case PlanTaskState.TO_DO:
+    case PlanTaskStatus.TO_DO:
       tagCopy = t('taskListStatus.TO_DO');
       tagStyle = 'bg-info-light';
       break;
-    case PlanTaskState.COMPLETE:
+    case PlanTaskStatus.COMPLETE:
       tagCopy = t('taskListStatus.COMPLETE');
       tagStyle = 'bg-warning';
       break;
@@ -109,7 +105,7 @@ export const TaskListStatusTag = ({
 type TaskListItemProps = {
   children?: React.ReactNode;
   heading: string;
-  status: TaskStatus | PrepareForClearanceStatus;
+  status: TaskStatus;
   testId: string;
 };
 

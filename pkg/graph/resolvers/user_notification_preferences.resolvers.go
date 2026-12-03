@@ -26,6 +26,11 @@ func (r *userNotificationPreferencesResolver) DailyDigestComplete(ctx context.Co
 	return obj.DailyDigestComplete, nil
 }
 
+// ModelFollowerUpdate is the resolver for the modelFollowerUpdate field.
+func (r *userNotificationPreferencesResolver) ModelFollowerUpdate(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error) {
+	return obj.ModelFollowerUpdate, nil
+}
+
 // AddedAsCollaborator is the resolver for the addedAsCollaborator field.
 func (r *userNotificationPreferencesResolver) AddedAsCollaborator(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error) {
 	return obj.AddedAsCollaborator, nil
@@ -56,6 +61,16 @@ func (r *userNotificationPreferencesResolver) NewModelPlan(ctx context.Context, 
 	return obj.NewModelPlan, nil
 }
 
+// NewTaskAdded is the resolver for the newTaskAdded field.
+func (r *userNotificationPreferencesResolver) NewTaskAdded(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error) {
+	return obj.NewTaskAdded, nil
+}
+
+// TaskCompleted is the resolver for the taskCompleted field.
+func (r *userNotificationPreferencesResolver) TaskCompleted(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error) {
+	return obj.TaskCompleted, nil
+}
+
 // DatesChanged is the resolver for the datesChanged field.
 func (r *userNotificationPreferencesResolver) DatesChanged(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error) {
 	return obj.DatesChanged, nil
@@ -74,6 +89,11 @@ func (r *userNotificationPreferencesResolver) NewDiscussionAdded(ctx context.Con
 // IddocQuestionnaireComplete is the resolver for the iddocQuestionnaireComplete field.
 func (r *userNotificationPreferencesResolver) IddocQuestionnaireComplete(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error) {
 	return obj.IddocQuestionnaireComplete, nil
+}
+
+// WaiverAssessmentSurveyMarkedComplete is the resolver for the waiverAssessmentSurveyMarkedComplete field.
+func (r *userNotificationPreferencesResolver) WaiverAssessmentSurveyMarkedComplete(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error) {
+	return obj.WaiverAssessmentSurveyMarkedComplete, nil
 }
 
 // IncorrectModelStatus is the resolver for the incorrectModelStatus field.

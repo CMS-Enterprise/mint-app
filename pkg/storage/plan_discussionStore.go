@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jmoiron/sqlx"
 	"github.com/lib/pq"
 	"go.uber.org/zap"
 
@@ -17,32 +18,16 @@ import (
 	"github.com/cms-enterprise/mint-app/pkg/storage/genericmodel"
 )
 
-//go:embed SQL/plan_discussion/create.sql
-var planDiscussionCreateSQL string
-
-//go:embed SQL/plan_discussion/update.sql
-var planDiscussionUpdateSQL string
-
-//go:embed SQL/plan_discussion/delete.sql
-var planDiscussionDeleteSQL string
-
-//go:embed SQL/plan_discussion/get_by_id.sql
-var planDiscussionGetByID string
-
-//go:embed SQL/plan_discussion/get_most_recent_user_role.sql
-var getUserRoleSQL string
-
-//TODO: Migrate all these queries to the sql_queries package
-
 // DiscussionReplyGetByDiscussionIDLOADER returns the plan GeneralCharacteristics for a slice of model plan ids
-func (s *Store) DiscussionReplyGetByDiscussionIDLOADER(
+func DiscussionReplyGetByDiscussionIDLOADER(
+	np sqlutils.NamedPreparer,
 	_ *zap.Logger,
 	paramTableJSON string,
 ) ([]*models.DiscussionReply, error) {
 
 	var discRSlice []*models.DiscussionReply
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.DiscussionReply.GetByDiscussionIDLoader)
+	stmt, err := np.PrepareNamed(sqlqueries.DiscussionReply.GetByDiscussionIDLoader)
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +61,7 @@ func PlanDiscussionGetByModelPlanIDLOADER(
 // PlanDiscussionCreate creates a plan discussion
 // the method is expected to be part of a larger transaction and does not handle  committing or rollingback the transactions
 // if the *sqlx.Tx is nil, this function will create one. The returned tx is the same as the one in the parameters.
-func (s *Store) PlanDiscussionCreate(
+func PlanDiscussionCreate(
 	logger *zap.Logger,
 	discussion *models.PlanDiscussion,
 	np sqlutils.NamedPreparer,
@@ -84,7 +69,7 @@ func (s *Store) PlanDiscussionCreate(
 
 	discussion.ID = utilityuuid.ValueOrNewUUID(discussion.ID)
 
-	stmt, err := np.PrepareNamed(planDiscussionCreateSQL)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanDiscussion.Create)
 	if err != nil {
 		return nil, genericmodel.HandleModelCreationError(logger, err, discussion)
 	}
@@ -129,12 +114,13 @@ func DiscussionReplyCreate(
 }
 
 // PlanDiscussionUpdate updates a plan discussion object
-func (s *Store) PlanDiscussionUpdate(
+func PlanDiscussionUpdate(
+	np sqlutils.NamedPreparer,
 	logger *zap.Logger,
 	discussion *models.PlanDiscussion,
 ) (*models.PlanDiscussion, error) {
 
-	stmt, err := s.db.PrepareNamed(planDiscussionUpdateSQL)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanDiscussion.Update)
 	if err != nil {
 		return nil, genericmodel.HandleModelUpdateError(logger, err, discussion)
 	}
@@ -149,12 +135,13 @@ func (s *Store) PlanDiscussionUpdate(
 }
 
 // DiscussionReplyUpdate updates a discussion reply object
-func (s *Store) DiscussionReplyUpdate(
+func DiscussionReplyUpdate(
+	np sqlutils.NamedPreparer,
 	logger *zap.Logger,
 	reply *models.DiscussionReply,
 ) (*models.DiscussionReply, error) {
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.DiscussionReply.Update)
+	stmt, err := np.PrepareNamed(sqlqueries.DiscussionReply.Update)
 	if err != nil {
 		return nil, genericmodel.HandleModelUpdateError(logger, err, reply)
 	}
@@ -169,21 +156,19 @@ func (s *Store) DiscussionReplyUpdate(
 }
 
 // PlanDiscussionDelete deletes the plan discussion for a given id
-func (s *Store) PlanDiscussionDelete(
+func PlanDiscussionDelete(
+	tx *sqlx.Tx,
 	_ *zap.Logger,
 	id uuid.UUID,
 	userID uuid.UUID,
 ) (*models.PlanDiscussion, error) {
-
-	tx := s.db.MustBegin()
-	defer tx.Rollback()
 
 	err := setCurrentSessionUserVariable(tx, userID)
 	if err != nil {
 		return nil, err
 	}
 
-	stmt, err := tx.PrepareNamed(planDiscussionDeleteSQL)
+	stmt, err := tx.PrepareNamed(sqlqueries.PlanDiscussion.Delete)
 	if err != nil {
 		return nil, err
 	}
@@ -195,18 +180,13 @@ func (s *Store) PlanDiscussionDelete(
 		return nil, err
 	}
 
-	err = tx.Commit()
-	if err != nil {
-		return nil, fmt.Errorf("could not commit discussion delete transaction: %w", err)
-	}
-
 	return discussion, nil
 }
 
 // PlanDiscussionByID retrieves the plan discussion for a given id
-func (s *Store) PlanDiscussionByID(_ *zap.Logger, id uuid.UUID) (*models.PlanDiscussion, error) {
+func PlanDiscussionByID(np sqlutils.NamedPreparer, _ *zap.Logger, id uuid.UUID) (*models.PlanDiscussion, error) {
 
-	stmt, err := s.db.PrepareNamed(planDiscussionGetByID)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanDiscussion.GetByID)
 	if err != nil {
 		return nil, err
 	}
@@ -237,9 +217,7 @@ func PlanDiscussionByIDWithNumberOfReplies(np sqlutils.NamedPreparer, _ *zap.Log
 }
 
 // DiscussionReplyDelete deletes the discussion reply for a given id
-func (s *Store) DiscussionReplyDelete(logger *zap.Logger, id uuid.UUID, userID uuid.UUID) (*models.DiscussionReply, error) {
-	tx := s.db.MustBegin()
-	defer tx.Rollback()
+func DiscussionReplyDelete(tx *sqlx.Tx, logger *zap.Logger, id uuid.UUID, userID uuid.UUID) (*models.DiscussionReply, error) {
 	args := map[string]interface{}{
 		"id": id,
 	}
@@ -260,18 +238,13 @@ func (s *Store) DiscussionReplyDelete(logger *zap.Logger, id uuid.UUID, userID u
 		return nil, err
 	}
 
-	err = tx.Commit()
-	if err != nil {
-		return nil, fmt.Errorf("could not commit discussion reply delete transaction: %w", err)
-	}
-
 	return discussionReply, nil
 }
 
 // DiscussionReplyByID retrieves the discussion reply for a given id
-func (s *Store) DiscussionReplyByID(_ *zap.Logger, id uuid.UUID) (*models.DiscussionReply, error) {
+func DiscussionReplyByID(np sqlutils.NamedPreparer, _ *zap.Logger, id uuid.UUID) (*models.DiscussionReply, error) {
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.DiscussionReply.GetByID)
+	stmt, err := np.PrepareNamed(sqlqueries.DiscussionReply.GetByID)
 	if err != nil {
 		return nil, err
 	}
@@ -287,12 +260,13 @@ func (s *Store) DiscussionReplyByID(_ *zap.Logger, id uuid.UUID) (*models.Discus
 }
 
 // GetMostRecentDiscussionRoleSelection retrieves the latest role selection for a given user
-func (s *Store) GetMostRecentDiscussionRoleSelection(
+func GetMostRecentDiscussionRoleSelection(
+	np sqlutils.NamedPreparer,
 	logger *zap.Logger,
 	userID uuid.UUID,
 ) (*models.DiscussionRoleSelection, error) {
 
-	stmt, err := s.db.PrepareNamed(getUserRoleSQL)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanDiscussion.GetUserRole)
 	if err != nil {
 		logger.Error("failed to prepare SQL statement", zap.Error(err))
 		return nil, err

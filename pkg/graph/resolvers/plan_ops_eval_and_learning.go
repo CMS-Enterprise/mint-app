@@ -7,6 +7,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/cms-enterprise/mint-app/pkg/authentication"
+	"github.com/cms-enterprise/mint-app/pkg/email"
 	"github.com/cms-enterprise/mint-app/pkg/models"
 	"github.com/cms-enterprise/mint-app/pkg/storage"
 	"github.com/cms-enterprise/mint-app/pkg/storage/loaders"
@@ -35,7 +36,7 @@ func PlanOpsEvalAndLearningGetByModelPlanIDLOADER(ctx context.Context, modelPlan
 // PlanOpsEvalAndLearningUpdate updates a PlanOpsEvalAndLearning buisness object
 func PlanOpsEvalAndLearningUpdate(logger *zap.Logger, id uuid.UUID, changes map[string]interface{}, principal authentication.Principal, store *storage.Store) (*models.PlanOpsEvalAndLearning, error) {
 	//Get existing  PlanOpsEvalAndLearning
-	existing, err := store.PlanOpsEvalAndLearningGetByID(logger, id)
+	existing, err := storage.PlanOpsEvalAndLearningGetByID(store, logger, id)
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +46,22 @@ func PlanOpsEvalAndLearningUpdate(logger *zap.Logger, id uuid.UUID, changes map[
 		return nil, err
 	}
 
-	retOpsEvalAndLearning, err := store.PlanOpsEvalAndLearningUpdate(logger, existing)
-	return retOpsEvalAndLearning, err
+	retOpsEvalAndLearning, err := storage.PlanOpsEvalAndLearningUpdate(store, logger, existing)
+	if err != nil {
+		return nil, err
+	}
 
+	if err := BaseTaskListSectionAfterUpdate(
+		context.Background(),
+		store,
+		logger,
+		existing.ModelPlanID,
+		principal,
+		nil,
+		email.AddressBook{},
+	); err != nil {
+		return nil, err
+	}
+
+	return retOpsEvalAndLearning, nil
 }

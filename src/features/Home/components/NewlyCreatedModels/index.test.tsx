@@ -51,6 +51,10 @@ const mockNotificationSettingsWithInApp: MockedResponse<
             __typename: 'UserNotificationPreferences',
             id: 'pref-123',
             dailyDigestComplete: [],
+            modelFollowerUpdate: [
+              UserNotificationPreferenceFlag.IN_APP,
+              UserNotificationPreferenceFlag.EMAIL
+            ],
             addedAsCollaborator: [UserNotificationPreferenceFlag.EMAIL],
             taggedInDiscussion: [],
             taggedInDiscussionReply: [],
@@ -61,6 +65,8 @@ const mockNotificationSettingsWithInApp: MockedResponse<
               UserNotificationPreferenceFlag.IN_APP,
               UserNotificationPreferenceFlag.EMAIL
             ],
+            newTaskAdded: [],
+            taskCompleted: [],
             datesChanged: [],
             newDiscussionAddedNotificationType: null,
             datesChangedNotificationType: null,
@@ -70,7 +76,9 @@ const mockNotificationSettingsWithInApp: MockedResponse<
             iddocQuestionnaireComplete: [],
             iddocQuestionnaireCompletedNotificationType: null,
             mtoReadyForReview: [],
-            mtoReadyForReviewNotificationType: null
+            mtoReadyForReviewNotificationType: null,
+            waiverAssessmentSurveyMarkedComplete: [],
+            waiverAssessmentSurveyMarkedCompleteNotificationType: null
           }
         }
       }
@@ -96,6 +104,10 @@ const mockNotificationSettingsWithoutInApp: MockedResponse<
             __typename: 'UserNotificationPreferences',
             id: 'pref-123',
             dailyDigestComplete: [],
+            modelFollowerUpdate: [
+              UserNotificationPreferenceFlag.IN_APP,
+              UserNotificationPreferenceFlag.EMAIL
+            ],
             addedAsCollaborator: [UserNotificationPreferenceFlag.EMAIL],
             taggedInDiscussion: [],
             taggedInDiscussionReply: [],
@@ -103,6 +115,8 @@ const mockNotificationSettingsWithoutInApp: MockedResponse<
             newDiscussionReply: [],
             modelPlanShared: [],
             newModelPlan: [UserNotificationPreferenceFlag.EMAIL], // No IN_APP
+            newTaskAdded: [],
+            taskCompleted: [],
             datesChanged: [],
             newDiscussionAddedNotificationType: null,
             datesChangedNotificationType: null,
@@ -112,7 +126,9 @@ const mockNotificationSettingsWithoutInApp: MockedResponse<
             iddocQuestionnaireComplete: [],
             iddocQuestionnaireCompletedNotificationType: null,
             mtoReadyForReview: [],
-            mtoReadyForReviewNotificationType: null
+            mtoReadyForReviewNotificationType: null,
+            waiverAssessmentSurveyMarkedComplete: [],
+            waiverAssessmentSurveyMarkedCompleteNotificationType: null
           }
         }
       }
@@ -138,6 +154,10 @@ const mockNotificationSettingsEmpty: MockedResponse<
             __typename: 'UserNotificationPreferences',
             id: 'pref-123',
             dailyDigestComplete: [],
+            modelFollowerUpdate: [
+              UserNotificationPreferenceFlag.IN_APP,
+              UserNotificationPreferenceFlag.EMAIL
+            ],
             addedAsCollaborator: [],
             taggedInDiscussion: [],
             taggedInDiscussionReply: [],
@@ -145,6 +165,8 @@ const mockNotificationSettingsEmpty: MockedResponse<
             newDiscussionReply: [],
             modelPlanShared: [],
             newModelPlan: [], // Empty array
+            newTaskAdded: [],
+            taskCompleted: [],
             datesChanged: [],
             newDiscussionAddedNotificationType: null,
             datesChangedNotificationType: null,
@@ -154,7 +176,9 @@ const mockNotificationSettingsEmpty: MockedResponse<
             iddocQuestionnaireComplete: [],
             iddocQuestionnaireCompletedNotificationType: null,
             mtoReadyForReview: [],
-            mtoReadyForReviewNotificationType: null
+            mtoReadyForReviewNotificationType: null,
+            waiverAssessmentSurveyMarkedComplete: [],
+            waiverAssessmentSurveyMarkedCompleteNotificationType: null
           }
         }
       }

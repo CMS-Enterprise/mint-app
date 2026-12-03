@@ -29,12 +29,16 @@ const collaborationArea = {
   switchToReadView: 'Switch to the Read View for the model',
   updateStatus: 'Update model status',
   areas: 'Areas',
+  followerMessageBanner:
+    'Have an update or announcement about your model? <link1>Send a message to followers</link1>',
   goToModelPlan: 'Go to Model Plan',
   modelPlanCard: {
     heading: 'Model Plan',
     body: 'The Model Plan will help components across CMS evaluate your model’s operational requirements and IT needs. It contains questions about payments, providers, general characteristics, and more. The Model Plan is flexible, so you may leave questions blank, add new information, and change information as you iterate on your model or learn of new dependencies.',
     mostRecentEdit: 'Most recent edit on {{-date}} by ',
     sectionsStarted: '{{-sectionsStarted}}/6 sections started',
+    sectionsReadyForClearance:
+      '{{-sectionsReady}}/7 sections ready for clearance',
     shareButton: 'Share or export Model Plan'
   },
   teamCard: {
@@ -101,6 +105,22 @@ const collaborationArea = {
     startTimeline: 'Start timeline',
     editTimeline: 'Edit timeline',
     shareButton: 'Share or export timeline'
+  },
+  sendMessageToFollowers: {
+    breadcrumb: 'Send a message',
+    heading: 'Send a message to followers',
+    description:
+      'Compose a message about any updates to your model. This will send an email notification and/or in-app notification to any MINT users who follow your model.',
+    returnCta: 'Don’t send a message and return to collaboration area',
+    requiredFields: 'Fields marked with an asterisk ( <s>*</s> ) are required.',
+    messageLabel: 'Model update message',
+    messageHelpText:
+      'If necessary, include a brief description to help other users understand what this date is and why it matters for your model.',
+    sendMessage: 'Send message',
+    success:
+      'You sent a message to the followers of this model (<bold>{{-modelName}}</bold>).',
+    error:
+      'There was an error sending your message. Please try again. If the error persists, please try again another time.'
   }
 };
 

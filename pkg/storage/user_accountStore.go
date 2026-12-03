@@ -73,14 +73,15 @@ func UserAccountGetByID(np sqlutils.NamedPreparer, id uuid.UUID) (*authenticatio
 }
 
 // UserAccountGetByIDLOADER gets multiple User account from the database by its internal id.
-func (s *Store) UserAccountGetByIDLOADER(
+func UserAccountGetByIDLOADER(
+	np sqlutils.NamedPreparer,
 	_ *zap.Logger,
 	paramTableJSON string,
 ) ([]*authentication.UserAccount, error) {
 
 	var userSlice []*authentication.UserAccount
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.UserAccount.GetByIDLOADER)
+	stmt, err := np.PrepareNamed(sqlqueries.UserAccount.GetByIDLOADER)
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +102,7 @@ func (s *Store) UserAccountGetByIDLOADER(
 // UserAccountNotificationPreferencesNewModelPlan gets the notification
 // preferences for a new model plan for a slice of users who have at least one
 // enabled preference
-func (s *Store) UserAccountNotificationPreferencesNewModelPlan(np sqlutils.NamedPreparer) (
+func UserAccountNotificationPreferencesNewModelPlan(np sqlutils.NamedPreparer) (
 	[]*models.UserAccountAndNotificationPreferences,
 	error,
 ) {
@@ -171,7 +172,8 @@ func UserAccountUpdateByUserName(np sqlutils.NamedPreparer, userAccount *authent
 
 // UserAccountsGetNotificationRecipientsForDatesChanged returns a collection of
 // user accounts that should be notified of a change in model plan dates
-func (s *Store) UserAccountsGetNotificationRecipientsForDatesChanged(
+func UserAccountsGetNotificationRecipientsForDatesChanged(
+	np sqlutils.NamedPreparer,
 	modelPlanID uuid.UUID,
 ) (
 	[]*models.UserAccountAndNotificationPreferences,
@@ -179,7 +181,7 @@ func (s *Store) UserAccountsGetNotificationRecipientsForDatesChanged(
 ) {
 	var recipients []*models.UserAccountAndNotificationPreferences
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.UserAccount.GetNotificationRecipientsDatesChanged)
+	stmt, err := np.PrepareNamed(sqlqueries.UserAccount.GetNotificationRecipientsDatesChanged)
 	if err != nil {
 		return nil, err
 	}
@@ -207,7 +209,7 @@ func UserAccountGetNotificationPreferencesForDataExchangeApproachMarkedComplete(
 
 // UserAccountsGetNotificationRecipientsForDiscussionAdded returns a collection of
 // user accounts that should be notified of when a new discussion is added to a model plan
-func (s *Store) UserAccountsGetNotificationRecipientsForDiscussionAdded(
+func UserAccountsGetNotificationRecipientsForDiscussionAdded(
 	np sqlutils.NamedPreparer,
 	modelPlanID uuid.UUID,
 ) (
@@ -228,14 +230,14 @@ func UserAccountGetNotificationPreferencesForIDDOCQuestionnaireCompleted(
 	return sqlutils.SelectProcedure[models.UserAccountAndNotificationPreferences](np, sqlqueries.UserAccount.GetNotificationPreferencesIDDOCQuestionnaireCompleted, arg)
 }
 
-// UserAccountsGetNotificationRecipientsForIDDOCQuestionnaireCompleted returns a collection of
-// user accounts that should be notified of when an IDDOC questionnaire is completed
-func (s *Store) UserAccountsGetNotificationRecipientsForIDDOCQuestionnaireCompleted(
+// UserAccountGetNotificationPreferencesForWaiverAssessmentSurveyMarkedComplete returns a collection of
+// user accounts that should be notified of when a waiver assessment survey is marked complete
+func UserAccountGetNotificationPreferencesForWaiverAssessmentSurveyMarkedComplete(
 	np sqlutils.NamedPreparer,
 	modelPlanID uuid.UUID,
 ) ([]*models.UserAccountAndNotificationPreferences, error) {
 	arg := utilitysql.CreateModelPlanIDQueryMap(modelPlanID)
-	return sqlutils.SelectProcedure[models.UserAccountAndNotificationPreferences](np, sqlqueries.UserAccount.GetNotificationPreferencesIDDOCQuestionnaireCompleted, arg)
+	return sqlutils.SelectProcedure[models.UserAccountAndNotificationPreferences](np, sqlqueries.UserAccount.GetNotificationPreferencesWaiverAssessmentSurveyMarkedComplete, arg)
 }
 
 // UserAccountGetNotificationPreferencesForMTOReadyForReview returns a collection of
@@ -246,6 +248,36 @@ func UserAccountGetNotificationPreferencesForMTOReadyForReview(
 ) ([]*models.UserAccountAndNotificationPreferences, error) {
 	arg := utilitysql.CreateModelPlanIDQueryMap(modelPlanID)
 	return sqlutils.SelectProcedure[models.UserAccountAndNotificationPreferences](np, sqlqueries.UserAccount.GetNotificationPreferencesMTOReadyForReview, arg)
+}
+
+// UserAccountGetNotificationPreferencesForTaskCompleted returns a collection of
+// user accounts that should be notified when a plan task is completed
+func UserAccountGetNotificationPreferencesForTaskCompleted(
+	np sqlutils.NamedPreparer,
+	modelPlanID uuid.UUID,
+) ([]*models.UserAccountAndNotificationPreferences, error) {
+	arg := utilitysql.CreateModelPlanIDQueryMap(modelPlanID)
+	return sqlutils.SelectProcedure[models.UserAccountAndNotificationPreferences](np, sqlqueries.UserAccount.GetNotificationPreferencesTaskCompleted, arg)
+}
+
+// UserAccountGetNotificationPreferencesForNewTaskAdded returns a collection of
+// user accounts that should be notified when a plan task becomes available
+func UserAccountGetNotificationPreferencesForNewTaskAdded(
+	np sqlutils.NamedPreparer,
+	modelPlanID uuid.UUID,
+) ([]*models.UserAccountAndNotificationPreferences, error) {
+	arg := utilitysql.CreateModelPlanIDQueryMap(modelPlanID)
+	return sqlutils.SelectProcedure[models.UserAccountAndNotificationPreferences](np, sqlqueries.UserAccount.GetNotificationPreferencesNewTaskAdded, arg)
+}
+
+// UserAccountGetFollowersForModelFollowerUpdate returns the user accounts of everyone following
+// (i.e. who has favorited) a model plan, along with their model follower update notification preferences
+func UserAccountGetFollowersForModelFollowerUpdate(
+	np sqlutils.NamedPreparer,
+	modelPlanID uuid.UUID,
+) ([]*models.UserAccountAndNotificationPreferences, error) {
+	arg := utilitysql.CreateModelPlanIDQueryMap(modelPlanID)
+	return sqlutils.SelectProcedure[models.UserAccountAndNotificationPreferences](np, sqlqueries.UserAccount.GetFollowersForModelFollowerUpdate, arg)
 }
 
 // UserAccountGetLeadModelPlanCount returns the count of model plans where the user is a lead.

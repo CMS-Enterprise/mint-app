@@ -18,6 +18,7 @@ func sendDiscussionReplyOriginatorEmail(
 	addressBook email.AddressBook,
 	DiscussionContent models.TaggedHTML,
 	discussionID uuid.UUID,
+	topic models.DiscussionTopicType,
 	modelPlanID uuid.UUID,
 	modelPlanName string,
 	modelPlanAbbreviation string,
@@ -44,6 +45,7 @@ func sendDiscussionReplyOriginatorEmail(
 	bodyContent := email.DiscussionReplyCreatedOriginatorBody{
 		ClientAddress:     emailService.GetConfig().GetClientAddress(),
 		DiscussionID:      discussionID.String(),
+		Topic:             topic.Humanize(),
 		DiscussionContent: DiscussionContent.RawContent.ToTemplate(),
 		ModelID:           modelPlanID.String(),
 		ModelName:         modelPlanName,
@@ -59,7 +61,14 @@ func sendDiscussionReplyOriginatorEmail(
 		return err
 	}
 
-	err = emailService.Send(addressBook.DefaultSender, []string{originatorEmail}, nil, emailSubject, "text/html", emailBody)
+	err = emailService.Send(
+		addressBook.DefaultSender,
+		&originatorEmail,
+		nil,
+		emailSubject,
+		"text/html",
+		emailBody,
+	)
 	if err != nil {
 		return err
 	}
@@ -84,7 +93,7 @@ func sendDiscussionReplyEmails(ctx context.Context,
 		return err
 	}
 	// Get the email details from the db
-	replyDetails, err := store.GetDiscussionReplyDetailsForEmail(discussion.ID)
+	replyDetails, err := storage.GetDiscussionReplyDetailsForEmail(store, discussion.ID)
 	if err != nil {
 		return err
 	}
@@ -97,6 +106,7 @@ func sendDiscussionReplyEmails(ctx context.Context,
 		addressBook,
 		discussion.Content,
 		discussion.ID,
+		discussion.Topic,
 		modelPlan.ID,
 		modelPlan.ModelName,
 		models.ValueOrEmpty(modelPlan.Abbreviation),

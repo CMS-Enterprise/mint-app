@@ -96,6 +96,7 @@ func (suite *ResolverSuite) createPlanDiscussion(mp *models.ModelPlan, content s
 	suite.NoError(err)
 	input := &model.PlanDiscussionCreateInput{
 		ModelPlanID:         mp.ID,
+		Topic:               models.DiscussionTopicTypeOther,
 		Content:             models.TaggedHTML(taggedContent),
 		UserRole:            models.DiscussionUserRolePointer(models.DiscussionRoleNoneOfTheAbove),
 		UserRoleDescription: models.StringPointer("test role"),
@@ -177,7 +178,7 @@ func (suite *ResolverSuite) createPlanCollaborator(mp *models.ModelPlan, userNam
 		EXPECT().
 		Send(
 			gomock.Any(),
-			gomock.Eq([]string{collaboratorInput.UserName + ".doe@local.fake"}), //this comes from the stub user info function
+			gomock.Eq(new(collaboratorInput.UserName+".doe@local.fake")), //this comes from the stub user info function
 			gomock.Any(),
 			gomock.Eq(expectedSubject),
 			gomock.Any(),
@@ -271,7 +272,7 @@ func (suite *ResolverSuite) createAnalyzedAudit(mp *models.ModelPlan, date time.
 	newAnalyzedAudit, err := models.NewAnalyzedAudit(principal.UserAccount.ID, mp.ID, mp.ModelName, date, changes)
 	suite.NoError(err)
 
-	analyzedAudit, err := suite.testConfigs.Store.AnalyzedAuditCreate(suite.testConfigs.Logger, newAnalyzedAudit)
+	analyzedAudit, err := storage.AnalyzedAuditCreate(suite.testConfigs.Store, suite.testConfigs.Logger, newAnalyzedAudit)
 	suite.NoError(err)
 
 	return analyzedAudit

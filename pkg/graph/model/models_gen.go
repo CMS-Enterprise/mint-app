@@ -25,6 +25,12 @@ type ApplyTemplateResult struct {
 	Warnings        []string  `json:"warnings,omitempty"`
 }
 
+// Input for creating a CTAT Discussion
+type CTATDiscussionInput struct {
+	TicketID uuid.UUID `json:"ticketID"`
+	Content  string    `json:"content"`
+}
+
 // Input for uploading a supporting document for a CTAT request.
 type CTATRequestDocumentInput struct {
 	FileData graphql.Upload `json:"fileData"`
@@ -337,6 +343,19 @@ type MilestoneSuggestionReasons struct {
 	Count int `json:"count"`
 }
 
+// ModelFollowerUpdate represents a message sent to everyone following a model plan
+type ModelFollowerUpdate struct {
+	ID                    uuid.UUID                   `json:"id"`
+	ModelPlanID           uuid.UUID                   `json:"modelPlanID"`
+	Content               string                      `json:"content"`
+	CreatedBy             uuid.UUID                   `json:"createdBy"`
+	CreatedByUserAccount  authentication.UserAccount  `json:"createdByUserAccount"`
+	CreatedDts            time.Time                   `json:"createdDts"`
+	ModifiedBy            *uuid.UUID                  `json:"modifiedBy,omitempty"`
+	ModifiedByUserAccount *authentication.UserAccount `json:"modifiedByUserAccount,omitempty"`
+	ModifiedDts           *time.Time                  `json:"modifiedDts,omitempty"`
+}
+
 // Represents Model Plan MTO Template Link translation data
 type ModelPlanMTOTemplateLinkTranslation struct {
 	ModelPlanID models.TranslationField `json:"modelPlanID" db:"model_plan_id"`
@@ -519,6 +538,7 @@ type PlanDataExchangeApproachTranslation struct {
 // PlanDiscussionCreateInput represents the necessary fields to create a plan discussion
 type PlanDiscussionCreateInput struct {
 	ModelPlanID         uuid.UUID                  `json:"modelPlanID"`
+	Topic               models.DiscussionTopicType `json:"topic"`
 	Content             models.TaggedHTML          `json:"content"`
 	UserRole            *models.DiscussionUserRole `json:"userRole,omitempty"`
 	UserRoleDescription *string                    `json:"userRoleDescription,omitempty"`
@@ -526,6 +546,7 @@ type PlanDiscussionCreateInput struct {
 
 // Represents plan discussion translation data
 type PlanDiscussionTranslation struct {
+	Topic               models.TranslationFieldWithOptions `json:"topic" db:"topic"`
 	UserRole            models.TranslationFieldWithOptions `json:"userRole" db:"user_role"`
 	UserRoleDescription models.TranslationField            `json:"userRoleDescription" db:"user_role_description"`
 	Content             models.TranslationField            `json:"content" db:"content"`
@@ -538,6 +559,7 @@ type PlanDocumentInput struct {
 	FileData             graphql.Upload      `json:"fileData"`
 	DocumentType         models.DocumentType `json:"documentType"`
 	Restricted           bool                `json:"restricted"`
+	PlanTaskID           *uuid.UUID          `json:"planTaskID,omitempty"`
 	OtherTypeDescription *string             `json:"otherTypeDescription,omitempty"`
 	OptionalNotes        *string             `json:"optionalNotes,omitempty"`
 }
@@ -549,6 +571,7 @@ type PlanDocumentLinkInput struct {
 	Name                 string              `json:"name"`
 	DocumentType         models.DocumentType `json:"documentType"`
 	Restricted           bool                `json:"restricted"`
+	PlanTaskID           *uuid.UUID          `json:"planTaskID,omitempty"`
 	OtherTypeDescription *string             `json:"otherTypeDescription,omitempty"`
 	OptionalNotes        *string             `json:"optionalNotes,omitempty"`
 }
@@ -907,6 +930,11 @@ type PlanTDLTranslation struct {
 	Note          models.TranslationField `json:"note" db:"note"`
 }
 
+// Represents plan task translation data
+type PlanTaskTranslation struct {
+	State models.TranslationFieldWithOptions `json:"state" db:"state"`
+}
+
 // Represents plan timeline translation data
 type PlanTimelineTranslation struct {
 	CompleteIcip            models.TranslationField            `json:"completeICIP" db:"complete_icip"`
@@ -968,6 +996,58 @@ type UpcomingTimelineDate struct {
 	DateField string    `json:"dateField"`
 }
 
+// Represents the waiver assessment questionnaire translation data.
+type WaiverAssessmentSurveyTranslation struct {
+	Status models.TranslationFieldWithOptions `json:"status" db:"status"`
+	// IsComplete is a convenience field calculated from completedBy fields. It isn't in the database.
+	IsComplete                                             models.TranslationFieldWithOptions            `json:"isComplete"`
+	ModifiesMedicareSavingsPrograms                        models.TranslationFieldWithOptionsAndChildren `json:"modifiesMedicareSavingsPrograms" db:"modifies_medicare_savings_programs"`
+	ModifiesMedicareSavingsProgramsExample                 models.TranslationFieldWithParent             `json:"modifiesMedicareSavingsProgramsExample" db:"modifies_medicare_savings_programs_example"`
+	ModifiesMedicareSavingsProgramsWhyNot                  models.TranslationFieldWithOptionsAndParent   `json:"modifiesMedicareSavingsProgramsWhyNot" db:"modifies_medicare_savings_programs_why_not"`
+	BundlesPayments                                        models.TranslationFieldWithOptionsAndChildren `json:"bundlesPayments" db:"bundles_payments"`
+	BundlesPaymentsExample                                 models.TranslationFieldWithParent             `json:"bundlesPaymentsExample" db:"bundles_payments_example"`
+	BundlesPaymentsWhyNot                                  models.TranslationFieldWithOptionsAndParent   `json:"bundlesPaymentsWhyNot" db:"bundles_payments_why_not"`
+	OffersRiskSharingArrangements                          models.TranslationFieldWithOptionsAndChildren `json:"offersRiskSharingArrangements" db:"offers_risk_sharing_arrangements"`
+	OffersRiskSharingArrangementsExample                   models.TranslationFieldWithParent             `json:"offersRiskSharingArrangementsExample" db:"offers_risk_sharing_arrangements_example"`
+	OffersRiskSharingArrangementsWhyNot                    models.TranslationFieldWithOptionsAndParent   `json:"offersRiskSharingArrangementsWhyNot" db:"offers_risk_sharing_arrangements_why_not"`
+	ImpactsSiteOfCarePayments                              models.TranslationFieldWithOptionsAndChildren `json:"impactsSiteOfCarePayments" db:"impacts_site_of_care_payments"`
+	ImpactsSiteOfCarePaymentsExample                       models.TranslationFieldWithParent             `json:"impactsSiteOfCarePaymentsExample" db:"impacts_site_of_care_payments_example"`
+	ImpactsSiteOfCarePaymentsWhyNot                        models.TranslationFieldWithOptionsAndParent   `json:"impactsSiteOfCarePaymentsWhyNot" db:"impacts_site_of_care_payments_why_not"`
+	ModifiesCareTeamScopeOfPractice                        models.TranslationFieldWithOptionsAndChildren `json:"modifiesCareTeamScopeOfPractice" db:"modifies_care_team_scope_of_practice"`
+	ModifiesCareTeamScopeOfPracticeExample                 models.TranslationFieldWithParent             `json:"modifiesCareTeamScopeOfPracticeExample" db:"modifies_care_team_scope_of_practice_example"`
+	ModifiesCareTeamScopeOfPracticeWhyNot                  models.TranslationFieldWithOptionsAndParent   `json:"modifiesCareTeamScopeOfPracticeWhyNot" db:"modifies_care_team_scope_of_practice_why_not"`
+	ModifiesCareDeliveryWithClaimsBasedPayments            models.TranslationFieldWithOptionsAndChildren `json:"modifiesCareDeliveryWithClaimsBasedPayments" db:"modifies_care_delivery_with_claims_based_payments"`
+	ModifiesCareDeliveryWithClaimsBasedPaymentsExample     models.TranslationFieldWithParent             `json:"modifiesCareDeliveryWithClaimsBasedPaymentsExample" db:"modifies_care_delivery_with_claims_based_payments_example"`
+	ModifiesCareDeliveryWithClaimsBasedPaymentsWhyNot      models.TranslationFieldWithOptionsAndParent   `json:"modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot" db:"modifies_care_delivery_with_claims_based_payments_why_not"`
+	ModifiesQualityMeasurementsOrPaymentsViaWaivers        models.TranslationFieldWithOptionsAndChildren `json:"modifiesQualityMeasurementsOrPaymentsViaWaivers" db:"modifies_quality_measurements_or_payments_via_waivers"`
+	ModifiesQualityMeasurementsOrPaymentsViaWaiversExample models.TranslationFieldWithParent             `json:"modifiesQualityMeasurementsOrPaymentsViaWaiversExample" db:"modifies_quality_measurements_or_payments_via_waivers_example"`
+	ModifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot  models.TranslationFieldWithOptionsAndParent   `json:"modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot" db:"modifies_quality_measurements_or_payments_via_waivers_why_not"`
+	ImpactsMedicaidOnlyBeneficiaries                       models.TranslationFieldWithOptionsAndChildren `json:"impactsMedicaidOnlyBeneficiaries" db:"impacts_medicaid_only_beneficiaries"`
+	ImpactsMedicaidOnlyBeneficiariesExample                models.TranslationFieldWithParent             `json:"impactsMedicaidOnlyBeneficiariesExample" db:"impacts_medicaid_only_beneficiaries_example"`
+	ImpactsMedicaidOnlyBeneficiariesWhyNot                 models.TranslationFieldWithOptionsAndParent   `json:"impactsMedicaidOnlyBeneficiariesWhyNot" db:"impacts_medicaid_only_beneficiaries_why_not"`
+	ImpactsHomeCommunityBasedServicePayments               models.TranslationFieldWithOptionsAndChildren `json:"impactsHomeCommunityBasedServicePayments" db:"impacts_home_community_based_service_payments"`
+	ImpactsHomeCommunityBasedServicePaymentsExample        models.TranslationFieldWithParent             `json:"impactsHomeCommunityBasedServicePaymentsExample" db:"impacts_home_community_based_service_payments_example"`
+	ImpactsHomeCommunityBasedServicePaymentsWhyNot         models.TranslationFieldWithOptionsAndParent   `json:"impactsHomeCommunityBasedServicePaymentsWhyNot" db:"impacts_home_community_based_service_payments_why_not"`
+	ImpactsManagedCareWaivers                              models.TranslationFieldWithOptionsAndChildren `json:"impactsManagedCareWaivers" db:"impacts_managed_care_waivers"`
+	ImpactsManagedCareWaiversExample                       models.TranslationFieldWithParent             `json:"impactsManagedCareWaiversExample" db:"impacts_managed_care_waivers_example"`
+	ImpactsManagedCareWaiversWhyNot                        models.TranslationFieldWithOptionsAndParent   `json:"impactsManagedCareWaiversWhyNot" db:"impacts_managed_care_waivers_why_not"`
+	OffersPatientIncentivesSafeHarborProtection            models.TranslationFieldWithOptionsAndChildren `json:"offersPatientIncentivesSafeHarborProtection" db:"offers_patient_incentives_safe_harbor_protection"`
+	OffersPatientIncentivesSafeHarborProtectionExample     models.TranslationFieldWithParent             `json:"offersPatientIncentivesSafeHarborProtectionExample" db:"offers_patient_incentives_safe_harbor_protection_example"`
+	OffersPatientIncentivesSafeHarborProtectionWhyNot      models.TranslationFieldWithOptionsAndParent   `json:"offersPatientIncentivesSafeHarborProtectionWhyNot" db:"offers_patient_incentives_safe_harbor_protection_why_not"`
+	OffersExpensesRemunerationSafeHarborProtection         models.TranslationFieldWithOptionsAndChildren `json:"offersExpensesRemunerationSafeHarborProtection" db:"offers_expenses_remuneration_safe_harbor_protection"`
+	OffersExpensesRemunerationSafeHarborProtectionExample  models.TranslationFieldWithParent             `json:"offersExpensesRemunerationSafeHarborProtectionExample" db:"offers_expenses_remuneration_safe_harbor_protection_example"`
+	OffersExpensesRemunerationSafeHarborProtectionWhyNot   models.TranslationFieldWithOptionsAndParent   `json:"offersExpensesRemunerationSafeHarborProtectionWhyNot" db:"offers_expenses_remuneration_safe_harbor_protection_why_not"`
+	AdditionalMedicaidSpecificWaivers                      models.TranslationField                       `json:"additionalMedicaidSpecificWaivers" db:"additional_medicaid_specific_waivers"`
+	IsEmptyWaiversConfirmed                                models.TranslationFieldWithOptions            `json:"isEmptyWaiversConfirmed" db:"is_empty_waivers_confirmed"`
+}
+
+// Represents the translation data for a model plan's waiver selections.
+type WaiverTranslation struct {
+	WillUseWaiver  models.TranslationFieldWithOptions `json:"willUseWaiver" db:"will_use_waiver"`
+	UsingReason    models.TranslationField            `json:"usingReason" db:"using_reason"`
+	NotUsingReason models.TranslationField            `json:"notUsingReason" db:"not_using_reason"`
+}
+
 type ActionType string
 
 const (
@@ -1008,7 +1088,7 @@ func (e *ActionType) UnmarshalGQL(v any) error {
 }
 
 func (e ActionType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ActionType) UnmarshalJSON(b []byte) error {
@@ -1069,7 +1149,7 @@ func (e *AgencyOrStateHelpType) UnmarshalGQL(v any) error {
 }
 
 func (e AgencyOrStateHelpType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *AgencyOrStateHelpType) UnmarshalJSON(b []byte) error {
@@ -1126,7 +1206,7 @@ func (e *AgreementType) UnmarshalGQL(v any) error {
 }
 
 func (e AgreementType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *AgreementType) UnmarshalJSON(b []byte) error {
@@ -1185,7 +1265,7 @@ func (e *AlternativePaymentModelType) UnmarshalGQL(v any) error {
 }
 
 func (e AlternativePaymentModelType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *AlternativePaymentModelType) UnmarshalJSON(b []byte) error {
@@ -1244,7 +1324,7 @@ func (e *AuthorityAllowance) UnmarshalGQL(v any) error {
 }
 
 func (e AuthorityAllowance) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *AuthorityAllowance) UnmarshalJSON(b []byte) error {
@@ -1313,7 +1393,7 @@ func (e *BeneficiariesType) UnmarshalGQL(v any) error {
 }
 
 func (e BeneficiariesType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *BeneficiariesType) UnmarshalJSON(b []byte) error {
@@ -1374,7 +1454,7 @@ func (e *CMMIGroup) UnmarshalGQL(v any) error {
 }
 
 func (e CMMIGroup) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *CMMIGroup) UnmarshalJSON(b []byte) error {
@@ -1437,7 +1517,7 @@ func (e *CMSCenter) UnmarshalGQL(v any) error {
 }
 
 func (e CMSCenter) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *CMSCenter) UnmarshalJSON(b []byte) error {
@@ -1496,7 +1576,7 @@ func (e *CcmInvolvmentType) UnmarshalGQL(v any) error {
 }
 
 func (e CcmInvolvmentType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *CcmInvolvmentType) UnmarshalJSON(b []byte) error {
@@ -1553,7 +1633,7 @@ func (e *ChangeType) UnmarshalGQL(v any) error {
 }
 
 func (e ChangeType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ChangeType) UnmarshalJSON(b []byte) error {
@@ -1612,7 +1692,7 @@ func (e *ContractorSupportType) UnmarshalGQL(v any) error {
 }
 
 func (e ContractorSupportType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ContractorSupportType) UnmarshalJSON(b []byte) error {
@@ -1687,7 +1767,7 @@ func (e *DataForMonitoringType) UnmarshalGQL(v any) error {
 }
 
 func (e DataForMonitoringType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *DataForMonitoringType) UnmarshalJSON(b []byte) error {
@@ -1752,7 +1832,7 @@ func (e *DataToSendParticipantsType) UnmarshalGQL(v any) error {
 }
 
 func (e DataToSendParticipantsType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *DataToSendParticipantsType) UnmarshalJSON(b []byte) error {
@@ -1809,7 +1889,7 @@ func (e *EaseOfUse) UnmarshalGQL(v any) error {
 }
 
 func (e EaseOfUse) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *EaseOfUse) UnmarshalJSON(b []byte) error {
@@ -1870,7 +1950,7 @@ func (e *EvaluationApproachType) UnmarshalGQL(v any) error {
 }
 
 func (e EvaluationApproachType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *EvaluationApproachType) UnmarshalJSON(b []byte) error {
@@ -1929,7 +2009,7 @@ func (e *GainshareArrangementEligibility) UnmarshalGQL(v any) error {
 }
 
 func (e GainshareArrangementEligibility) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *GainshareArrangementEligibility) UnmarshalJSON(b []byte) error {
@@ -1988,7 +2068,7 @@ func (e *GeographyApplication) UnmarshalGQL(v any) error {
 }
 
 func (e GeographyApplication) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *GeographyApplication) UnmarshalJSON(b []byte) error {
@@ -2045,7 +2125,7 @@ func (e *GeographyType) UnmarshalGQL(v any) error {
 }
 
 func (e GeographyType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *GeographyType) UnmarshalJSON(b []byte) error {
@@ -2118,7 +2198,7 @@ func (e *KeyCharacteristic) UnmarshalGQL(v any) error {
 }
 
 func (e KeyCharacteristic) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *KeyCharacteristic) UnmarshalJSON(b []byte) error {
@@ -2183,7 +2263,7 @@ func (e *MintUses) UnmarshalGQL(v any) error {
 }
 
 func (e MintUses) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *MintUses) UnmarshalJSON(b []byte) error {
@@ -2246,7 +2326,7 @@ func (e *ModelLearningSystemType) UnmarshalGQL(v any) error {
 }
 
 func (e ModelLearningSystemType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ModelLearningSystemType) UnmarshalJSON(b []byte) error {
@@ -2309,7 +2389,7 @@ func (e *ModelPlanFilter) UnmarshalGQL(v any) error {
 }
 
 func (e ModelPlanFilter) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ModelPlanFilter) UnmarshalJSON(b []byte) error {
@@ -2380,7 +2460,7 @@ func (e *NonClaimsBasedPayType) UnmarshalGQL(v any) error {
 }
 
 func (e NonClaimsBasedPayType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *NonClaimsBasedPayType) UnmarshalJSON(b []byte) error {
@@ -2443,7 +2523,7 @@ func (e *OpSolutionStatus) UnmarshalGQL(v any) error {
 }
 
 func (e OpSolutionStatus) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *OpSolutionStatus) UnmarshalJSON(b []byte) error {
@@ -2570,7 +2650,7 @@ func (e *OperationalNeedKey) UnmarshalGQL(v any) error {
 }
 
 func (e OperationalNeedKey) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *OperationalNeedKey) UnmarshalJSON(b []byte) error {
@@ -2699,7 +2779,7 @@ func (e *OperationalSolutionKey) UnmarshalGQL(v any) error {
 }
 
 func (e OperationalSolutionKey) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *OperationalSolutionKey) UnmarshalJSON(b []byte) error {
@@ -2756,7 +2836,7 @@ func (e *OperationalSolutionSubtaskStatus) UnmarshalGQL(v any) error {
 }
 
 func (e OperationalSolutionSubtaskStatus) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *OperationalSolutionSubtaskStatus) UnmarshalJSON(b []byte) error {
@@ -2815,7 +2895,7 @@ func (e *ParticipantCommunicationType) UnmarshalGQL(v any) error {
 }
 
 func (e ParticipantCommunicationType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ParticipantCommunicationType) UnmarshalJSON(b []byte) error {
@@ -2874,7 +2954,7 @@ func (e *ParticipantRequireFinancialGuaranteeType) UnmarshalGQL(v any) error {
 }
 
 func (e ParticipantRequireFinancialGuaranteeType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ParticipantRequireFinancialGuaranteeType) UnmarshalJSON(b []byte) error {
@@ -2941,7 +3021,7 @@ func (e *ParticipantSelectionType) UnmarshalGQL(v any) error {
 }
 
 func (e ParticipantSelectionType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ParticipantSelectionType) UnmarshalJSON(b []byte) error {
@@ -3002,7 +3082,7 @@ func (e *ParticipantsIDType) UnmarshalGQL(v any) error {
 }
 
 func (e ParticipantsIDType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ParticipantsIDType) UnmarshalJSON(b []byte) error {
@@ -3083,7 +3163,7 @@ func (e *ParticipantsType) UnmarshalGQL(v any) error {
 }
 
 func (e ParticipantsType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ParticipantsType) UnmarshalJSON(b []byte) error {
@@ -3100,49 +3180,51 @@ func (e ParticipantsType) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-// PlanTaskState is computed from PlanTaskStatus for display.
-type PlanTaskState string
+// PlanTaskStatus is computed from PlanTaskState for display: it collapses every state to just
+// TO_DO or COMPLETE. Only COMPLETE maps to COMPLETE; every other state (NOT_NEEDED, UPCOMING,
+// TO_DO, IN_PROGRESS) maps to TO_DO.
+type PlanTaskStatus string
 
 const (
-	PlanTaskStateToDo     PlanTaskState = "TO_DO"
-	PlanTaskStateComplete PlanTaskState = "COMPLETE"
+	PlanTaskStatusToDo     PlanTaskStatus = "TO_DO"
+	PlanTaskStatusComplete PlanTaskStatus = "COMPLETE"
 )
 
-var AllPlanTaskState = []PlanTaskState{
-	PlanTaskStateToDo,
-	PlanTaskStateComplete,
+var AllPlanTaskStatus = []PlanTaskStatus{
+	PlanTaskStatusToDo,
+	PlanTaskStatusComplete,
 }
 
-func (e PlanTaskState) IsValid() bool {
+func (e PlanTaskStatus) IsValid() bool {
 	switch e {
-	case PlanTaskStateToDo, PlanTaskStateComplete:
+	case PlanTaskStatusToDo, PlanTaskStatusComplete:
 		return true
 	}
 	return false
 }
 
-func (e PlanTaskState) String() string {
+func (e PlanTaskStatus) String() string {
 	return string(e)
 }
 
-func (e *PlanTaskState) UnmarshalGQL(v any) error {
+func (e *PlanTaskStatus) UnmarshalGQL(v any) error {
 	str, ok := v.(string)
 	if !ok {
 		return fmt.Errorf("enums must be strings")
 	}
 
-	*e = PlanTaskState(str)
+	*e = PlanTaskStatus(str)
 	if !e.IsValid() {
-		return fmt.Errorf("%s is not a valid PlanTaskState", str)
+		return fmt.Errorf("%s is not a valid PlanTaskStatus", str)
 	}
 	return nil
 }
 
-func (e PlanTaskState) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+func (e PlanTaskStatus) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
-func (e *PlanTaskState) UnmarshalJSON(b []byte) error {
+func (e *PlanTaskStatus) UnmarshalJSON(b []byte) error {
 	s, err := strconv.Unquote(string(b))
 	if err != nil {
 		return err
@@ -3150,7 +3232,7 @@ func (e *PlanTaskState) UnmarshalJSON(b []byte) error {
 	return e.UnmarshalGQL(s)
 }
 
-func (e PlanTaskState) MarshalJSON() ([]byte, error) {
+func (e PlanTaskStatus) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil
@@ -3198,7 +3280,7 @@ func (e *PrepareForClearanceStatus) UnmarshalGQL(v any) error {
 }
 
 func (e PrepareForClearanceStatus) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *PrepareForClearanceStatus) UnmarshalJSON(b []byte) error {
@@ -3263,7 +3345,7 @@ func (e *ProviderAddType) UnmarshalGQL(v any) error {
 }
 
 func (e ProviderAddType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ProviderAddType) UnmarshalJSON(b []byte) error {
@@ -3326,7 +3408,7 @@ func (e *ProviderLeaveType) UnmarshalGQL(v any) error {
 }
 
 func (e ProviderLeaveType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ProviderLeaveType) UnmarshalJSON(b []byte) error {
@@ -3387,7 +3469,7 @@ func (e *ReportAProblemSection) UnmarshalGQL(v any) error {
 }
 
 func (e ReportAProblemSection) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ReportAProblemSection) UnmarshalJSON(b []byte) error {
@@ -3446,7 +3528,7 @@ func (e *ReportAProblemSeverity) UnmarshalGQL(v any) error {
 }
 
 func (e ReportAProblemSeverity) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *ReportAProblemSeverity) UnmarshalJSON(b []byte) error {
@@ -3507,7 +3589,7 @@ func (e *Role) UnmarshalGQL(v any) error {
 }
 
 func (e Role) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *Role) UnmarshalJSON(b []byte) error {
@@ -3568,7 +3650,7 @@ func (e *SatisfactionLevel) UnmarshalGQL(v any) error {
 }
 
 func (e SatisfactionLevel) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *SatisfactionLevel) UnmarshalJSON(b []byte) error {
@@ -3633,7 +3715,7 @@ func (e *SelectionMethodType) UnmarshalGQL(v any) error {
 }
 
 func (e SelectionMethodType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *SelectionMethodType) UnmarshalJSON(b []byte) error {
@@ -3698,7 +3780,7 @@ func (e *StakeholdersType) UnmarshalGQL(v any) error {
 }
 
 func (e StakeholdersType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *StakeholdersType) UnmarshalJSON(b []byte) error {
@@ -3755,7 +3837,7 @@ func (e *TaskStatusInput) UnmarshalGQL(v any) error {
 }
 
 func (e TaskStatusInput) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *TaskStatusInput) UnmarshalJSON(b []byte) error {
@@ -3812,7 +3894,7 @@ func (e *WaiverType) UnmarshalGQL(v any) error {
 }
 
 func (e WaiverType) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
 }
 
 func (e *WaiverType) UnmarshalJSON(b []byte) error {

@@ -26,10 +26,14 @@ import { DocumentLinkValidationSchema } from 'validations/documentUploadSchema';
 
 const LinkDocument = ({
   solutionDetailsLink,
-  solutionID
+  solutionID,
+  planTaskID,
+  documentType
 }: {
   solutionDetailsLink?: string;
   solutionID?: string;
+  planTaskID?: string;
+  documentType?: DocumentType;
 }) => {
   const { t: documentsT } = useTranslation('documents');
   const { t: documentsMiscT } = useTranslation('documentsMisc');
@@ -49,7 +53,7 @@ const LinkDocument = ({
     name,
     url,
     restricted,
-    documentType,
+    documentType: documentTypeOption,
     otherTypeDescription,
     optionalNotes
   }: LinkingDocumentFormTypes) => {
@@ -59,8 +63,9 @@ const LinkDocument = ({
           modelPlanID: modelID,
           name,
           url,
-          documentType: documentType!,
+          documentType: documentTypeOption!,
           restricted: restricted!,
+          planTaskID,
           otherTypeDescription,
           optionalNotes
         }
@@ -92,7 +97,7 @@ const LinkDocument = ({
         initialValues={{
           url: '',
           name: '',
-          documentType: null,
+          documentType: documentType ?? null,
           restricted: null,
           otherTypeDescription: '',
           optionalNotes: ''
@@ -201,23 +206,32 @@ const LinkDocument = ({
                       </legend>
                       <FieldErrorMsg>{flatErrors.documentType}</FieldErrorMsg>
 
-                      {getKeys(documentTypeConfig.options).map(documentType => {
-                        return (
-                          <Field
-                            key={`FileUpload-${documentType}`}
-                            as={RadioField}
-                            checked={values.documentType === documentType}
-                            id={`FileUpload-${documentType}`}
-                            name="documentType"
-                            label={documentTypeConfig.options[documentType]}
-                            onChange={() => {
-                              setFieldValue('documentType', documentType);
-                              setFieldValue('otherTypeDescription', '');
-                            }}
-                            value={documentType}
-                          />
-                        );
-                      })}
+                      {getKeys(documentTypeConfig.options).map(
+                        documentTypeOption => {
+                          return (
+                            <Field
+                              key={`FileUpload-${documentTypeOption}`}
+                              as={RadioField}
+                              checked={
+                                values.documentType === documentTypeOption
+                              }
+                              id={`FileUpload-${documentTypeOption}`}
+                              name="documentType"
+                              label={
+                                documentTypeConfig.options[documentTypeOption]
+                              }
+                              onChange={() => {
+                                setFieldValue(
+                                  'documentType',
+                                  documentTypeOption
+                                );
+                                setFieldValue('otherTypeDescription', '');
+                              }}
+                              value={documentTypeOption}
+                            />
+                          );
+                        }
+                      )}
                       {values.documentType === DocumentType.OTHER && (
                         <div className="margin-left-4 margin-bottom-1">
                           <FieldGroup

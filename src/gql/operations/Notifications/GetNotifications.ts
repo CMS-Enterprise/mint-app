@@ -108,6 +108,33 @@ export default gql(/* GraphQL */ `
                   modelName
                 }
               }
+              ... on ModelFollowerUpdateActivityMeta {
+                version
+                type
+                modelPlanID
+                content
+                modelPlan {
+                  id
+                  modelName
+                  abbreviation
+                  status
+                  modifiedDts
+                  createdDts
+                  basics {
+                    id
+                    modelCategory
+                    additionalModelCategories
+                  }
+                  collaborators {
+                    id
+                    teamRoles
+                    userAccount {
+                      id
+                      commonName
+                    }
+                  }
+                }
+              }
               ... on IncorrectModelStatusActivityMeta {
                 version
                 type
@@ -178,6 +205,14 @@ export default gql(/* GraphQL */ `
                   modelName
                 }
               }
+              ... on WaiverAssessmentSurveyMarkedCompleteActivityMeta {
+                version
+                type
+                modelPlanID
+                modelPlan {
+                  modelName
+                }
+              }
               ... on MTOReadyForReviewActivityMeta {
                 version
                 type
@@ -188,6 +223,30 @@ export default gql(/* GraphQL */ `
                 mtoInfoID
                 markedReadyForReview
                 markedReadyForReviewByUserAccount {
+                  commonName
+                }
+              }
+              ... on NewTaskAddedActivityMeta {
+                version
+                type
+                modelPlanID
+                modelPlan {
+                  modelName
+                }
+                planTaskID
+                taskKey
+              }
+              ... on TaskCompletedActivityMeta {
+                version
+                type
+                modelPlanID
+                modelPlan {
+                  modelName
+                }
+                planTaskID
+                taskKey
+                completedBy
+                completedByUserAccount {
                   commonName
                 }
               }

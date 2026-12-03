@@ -1,18 +1,17 @@
 package storage
 
 import (
+	_ "embed"
 	"fmt"
 
-	"github.com/cms-enterprise/mint-app/pkg/logging"
-	"github.com/cms-enterprise/mint-app/pkg/sqlqueries"
-
 	"github.com/google/uuid"
+	"github.com/jmoiron/sqlx"
 	"go.uber.org/zap"
 
+	"github.com/cms-enterprise/mint-app/pkg/logging"
 	"github.com/cms-enterprise/mint-app/pkg/models"
+	"github.com/cms-enterprise/mint-app/pkg/sqlqueries"
 	"github.com/cms-enterprise/mint-app/pkg/sqlutils"
-
-	_ "embed"
 )
 
 // IsFavoriteResult holds the result of a batch favorite existence check
@@ -39,7 +38,7 @@ func PlanFavoriteIsFavoritedLOADER(np sqlutils.NamedPreparer, keys []IsFavoriteK
 }
 
 // PlanFavoriteCreate creates and returns a plan favorite object
-func (s *Store) PlanFavoriteCreate(np sqlutils.NamedPreparer, logger *zap.Logger, favorite models.PlanFavorite) (*models.PlanFavorite, error) {
+func PlanFavoriteCreate(np sqlutils.NamedPreparer, logger *zap.Logger, favorite models.PlanFavorite) (*models.PlanFavorite, error) {
 
 	if favorite.ID == uuid.Nil {
 		favorite.ID = uuid.New()
@@ -69,15 +68,13 @@ func (s *Store) PlanFavoriteCreate(np sqlutils.NamedPreparer, logger *zap.Logger
 }
 
 // PlanFavoriteDelete deletes a plan favorite
-func (s *Store) PlanFavoriteDelete(
+func PlanFavoriteDelete(
+	tx *sqlx.Tx,
 	_ *zap.Logger,
 	userAccountID uuid.UUID,
 	planID uuid.UUID,
 	deletedByUserID uuid.UUID,
 ) (*models.PlanFavorite, error) {
-
-	tx := s.db.MustBegin()
-	defer tx.Rollback()
 
 	err := setCurrentSessionUserVariable(tx, deletedByUserID)
 	if err != nil {
@@ -98,24 +95,25 @@ func (s *Store) PlanFavoriteDelete(
 	delFavorite := models.PlanFavorite{}
 	err = stmt.Get(&delFavorite, arg)
 	if err != nil {
+		// guard against a double-delete
+		if sqlutils.IsNoRowsResult(err) {
+			return nil, nil
+		}
 		return nil, err
 	}
 
-	err = tx.Commit()
-	if err != nil {
-		return nil, fmt.Errorf("could not commit plan favorite delete transaction: %w", err)
-	}
 	return &delFavorite, nil
 }
 
 // PlanFavoriteGetByModelIDAndUserAccountID returns a plan favorite
-func (s *Store) PlanFavoriteGetByModelIDAndUserAccountID(
+func PlanFavoriteGetByModelIDAndUserAccountID(
+	np sqlutils.NamedPreparer,
 	_ *zap.Logger,
 	userAccountID uuid.UUID,
 	modelPlanID uuid.UUID,
 ) (*models.PlanFavorite, error) {
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.PlanFavorite.Get)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanFavorite.Get)
 	if err != nil {
 		return nil, err
 	}
@@ -140,11 +138,11 @@ func (s *Store) PlanFavoriteGetByModelIDAndUserAccountID(
 }
 
 // PlanFavoriteCollectionGetUniqueUserIDs returns userIDs of users that have favorited any model
-func (s *Store) PlanFavoriteCollectionGetUniqueUserIDs() ([]uuid.UUID, error) {
+func PlanFavoriteCollectionGetUniqueUserIDs(np sqlutils.NamedPreparer) ([]uuid.UUID, error) {
 
 	var userIDs []uuid.UUID
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.PlanFavorite.GetUniqueUserIDs)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanFavorite.GetUniqueUserIDs)
 	if err != nil {
 		return nil, err
 	}

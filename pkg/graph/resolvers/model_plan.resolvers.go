@@ -153,6 +153,11 @@ func (r *modelPlanResolver) MtoMatrix(ctx context.Context, obj *models.ModelPlan
 	}, nil
 }
 
+// WaiverInfo is the resolver for the waiverInfo field.
+func (r *modelPlanResolver) WaiverInfo(ctx context.Context, obj *models.ModelPlan) (*models.WaiverInfo, error) {
+	return GetWaiverInfoByModelPlanID(ctx, obj.ID)
+}
+
 // CreateModelPlan is the resolver for the createModelPlan field.
 func (r *mutationResolver) CreateModelPlan(ctx context.Context, modelName string) (*models.ModelPlan, error) {
 	logger := appcontext.ZLogger(ctx)
@@ -176,7 +181,7 @@ func (r *mutationResolver) UpdateModelPlan(ctx context.Context, id uuid.UUID, ch
 	principal := appcontext.Principal(ctx)
 	logger := appcontext.ZLogger(ctx)
 
-	return ModelPlanUpdate(logger, id, changes, principal, r.store)
+	return ModelPlanUpdate(ctx, logger, id, changes, principal, r.store, r.emailService, r.addressBook)
 }
 
 // ShareModelPlan is the resolver for the shareModelPlan field.

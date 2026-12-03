@@ -36,6 +36,7 @@ func CreatePlanDiscussion(
 		principal.Account().ID,
 		principal.AllowASSESSMENT(),
 		input.ModelPlanID,
+		input.Topic,
 		input.Content,
 		input.UserRole,
 		input.UserRoleDescription,
@@ -54,7 +55,7 @@ func CreatePlanDiscussion(
 			return nil, fmt.Errorf("unable to update tagged html. error : %w", err)
 		}
 
-		discussion, err := store.PlanDiscussionCreate(logger, planDiscussion, tx)
+		discussion, err := storage.PlanDiscussionCreate(logger, planDiscussion, tx)
 		if err != nil {
 			return nil, err
 		}
@@ -74,7 +75,7 @@ func CreatePlanDiscussion(
 
 		userRole := discussion.UserRole.Humanize(models.ValueOrEmpty(discussion.UserRoleDescription))
 
-		recipientUserAccounts, err := store.UserAccountsGetNotificationRecipientsForDiscussionAdded(store, modelPlan.ID)
+		recipientUserAccounts, err := storage.UserAccountsGetNotificationRecipientsForDiscussionAdded(store, modelPlan.ID)
 		if err != nil {
 			logger.Error("Error getting user accounts for discussion added notifications",
 				zap.Error(err),
@@ -143,6 +144,7 @@ func CreatePlanDiscussion(
 				addressBook,
 				discussion.Content,
 				discussion.ID,
+				discussion.Topic,
 				modelPlan,
 				commonName,
 				userRole,
@@ -172,6 +174,7 @@ func sendPlanDiscussionTagEmails(
 	addressBook email.AddressBook,
 	tHTML models.TaggedHTML,
 	discussionID uuid.UUID,
+	topic models.DiscussionTopicType,
 	modelPlan *models.ModelPlan,
 	createdByUserName string,
 	createdByUserRole string,
@@ -204,7 +207,7 @@ func sendPlanDiscussionTagEmails(
 
 				continue
 			}
-			err = sendPlanDiscussionTaggedUserEmail(emailService, addressBook, tHTML, discussionID, modelPlan, taggedUserAccount, createdByUserName, createdByUserRole)
+			err = sendPlanDiscussionTaggedUserEmail(emailService, addressBook, tHTML, discussionID, topic, modelPlan, taggedUserAccount, createdByUserName, createdByUserRole)
 			if err != nil {
 				errs = append(errs, err) //non blocking
 				continue
@@ -230,7 +233,7 @@ func sendPlanDiscussionTagEmails(
 				continue
 			}
 
-			err = sendPlanDiscussionTaggedSolutionEmail(emailService, addressBook, tHTML, discussionID, modelPlan, createdByUserName, createdByUserRole, soln, pocEmailAddress)
+			err = sendPlanDiscussionTaggedSolutionEmail(emailService, addressBook, tHTML, discussionID, topic, modelPlan, createdByUserName, createdByUserRole, soln, pocEmailAddress)
 			if err != nil {
 				errs = append(errs, err) //non blocking
 				continue
@@ -251,6 +254,7 @@ func sendPlanDiscussionTaggedUserEmail(
 	addressBook email.AddressBook,
 	tHTML models.TaggedHTML,
 	discussionID uuid.UUID,
+	topic models.DiscussionTopicType,
 	modelPlan *models.ModelPlan,
 	taggedUser *authentication.UserAccount,
 	createdByUserName string,
@@ -269,6 +273,7 @@ func sendPlanDiscussionTaggedUserEmail(
 		ClientAddress:     emailService.GetConfig().GetClientAddress(),
 		DiscussionID:      discussionID.String(),
 		UserName:          createdByUserName,
+		Topic:             topic.Humanize(),
 		DiscussionContent: tHTML.RawContent.ToTemplate(),
 		ModelID:           modelPlan.ID.String(),
 		ModelName:         modelPlan.ModelName,
@@ -281,7 +286,14 @@ func sendPlanDiscussionTaggedUserEmail(
 		return err
 	}
 
-	err = emailService.Send(addressBook.DefaultSender, []string{taggedUser.Email}, nil, emailSubject, "text/html", emailBody)
+	err = emailService.Send(
+		addressBook.DefaultSender,
+		&taggedUser.Email,
+		nil,
+		emailSubject,
+		"text/html",
+		emailBody,
+	)
 	if err != nil {
 		return err
 	}
@@ -292,6 +304,7 @@ func sendPlanDiscussionTaggedSolutionEmail(
 	addressBook email.AddressBook,
 	tHTML models.TaggedHTML,
 	discussionID uuid.UUID,
+	topic models.DiscussionTopicType,
 	modelPlan *models.ModelPlan,
 	createdByUserName string,
 	createdByUserRole string,
@@ -312,6 +325,7 @@ func sendPlanDiscussionTaggedSolutionEmail(
 		ClientAddress:     emailService.GetConfig().GetClientAddress(),
 		DiscussionID:      discussionID.String(),
 		UserName:          createdByUserName,
+		Topic:             topic.Humanize(),
 		DiscussionContent: tHTML.RawContent.ToTemplate(),
 		ModelID:           modelPlan.ID.String(),
 		ModelName:         modelPlan.ModelName,
@@ -325,7 +339,15 @@ func sendPlanDiscussionTaggedSolutionEmail(
 		return err
 	}
 
-	err = emailService.Send(addressBook.DefaultSender, pocEmailAddress, nil, emailSubject, "text/html", emailBody)
+	err = emailService.Send(
+		addressBook.DefaultSender,
+		nil,
+		nil,
+		emailSubject,
+		"text/html",
+		emailBody,
+		oddmail.WithBCC(pocEmailAddress),
+	)
 	if err != nil {
 		return err
 	}
@@ -365,7 +387,15 @@ func sendPlanDiscussionCreatedEmail(
 		return err
 	}
 
-	err = emailService.Send(addressBook.DefaultSender, receiverEmails, nil, emailSubject, "text/html", emailBody)
+	err = emailService.Send(
+		addressBook.DefaultSender,
+		nil,
+		nil,
+		emailSubject,
+		"text/html",
+		emailBody,
+		oddmail.WithBCC(receiverEmails),
+	)
 	if err != nil {
 		return err
 	}
@@ -377,7 +407,7 @@ func sendPlanDiscussionCreatedEmail(
 func UpdatePlanDiscussion(logger *zap.Logger, id uuid.UUID, changes map[string]interface{}, principal authentication.Principal, store *storage.Store) (*models.PlanDiscussion, error) {
 
 	// Get existing discussion
-	existingDiscussion, err := store.PlanDiscussionByID(logger, id)
+	existingDiscussion, err := storage.PlanDiscussionByID(store, logger, id)
 	if err != nil {
 		return nil, err
 	}
@@ -387,24 +417,24 @@ func UpdatePlanDiscussion(logger *zap.Logger, id uuid.UUID, changes map[string]i
 		return nil, err
 	}
 
-	result, err := store.PlanDiscussionUpdate(logger, existingDiscussion)
+	result, err := storage.PlanDiscussionUpdate(store, logger, existingDiscussion)
 	return result, err
 }
 
 // DeletePlanDiscussion implements resolver logic to Delete a plan Discussion object
 // Deprecated: THIS IS NOT USED by the front end. If it is ever used, make sure to handle tags
 func DeletePlanDiscussion(logger *zap.Logger, id uuid.UUID, principal authentication.Principal, store *storage.Store) (*models.PlanDiscussion, error) {
-
-	existingDiscussion, err := store.PlanDiscussionByID(logger, id)
-	if err != nil {
-		return nil, err
-	}
-	err = BaseStructPreDelete(logger, existingDiscussion, principal, store, true)
-	if err != nil {
-		return nil, err
-	}
-	result, err := store.PlanDiscussionDelete(logger, id, principal.Account().ID)
-	return result, err
+	return sqlutils.WithTransaction(store, func(tx *sqlx.Tx) (*models.PlanDiscussion, error) {
+		existingDiscussion, err := storage.PlanDiscussionByID(tx, logger, id)
+		if err != nil {
+			return nil, err
+		}
+		err = BaseStructPreDelete(logger, existingDiscussion, principal, tx, true)
+		if err != nil {
+			return nil, err
+		}
+		return storage.PlanDiscussionDelete(tx, logger, id, principal.Account().ID)
+	})
 }
 
 // CreateDiscussionReply implements resolver logic to create a Discussion reply object
@@ -450,7 +480,7 @@ func CreateDiscussionReply(
 		reply.Content.Mentions = discussionReply.Content.Mentions
 
 		// Note these aren't async in order to prevent race condition. If possible, this can be made async.
-		discussion, err := store.PlanDiscussionByID(logger, reply.DiscussionID)
+		discussion, err := storage.PlanDiscussionByID(store, logger, reply.DiscussionID)
 		if err != nil {
 			return reply, err
 		}
@@ -513,6 +543,7 @@ func CreateDiscussionReply(
 				addressBook,
 				reply.Content,
 				reply.DiscussionID,
+				discussion.Topic,
 				modelPlan,
 				commonName,
 				reply.UserRole.Humanize(models.ValueOrEmpty(reply.UserRoleDescription)),
@@ -539,7 +570,7 @@ func CreateDiscussionReply(
 // Deprecated: THIS IS NOT USED by the front end. If it is ever used, make sure to handle tags
 func UpdateDiscussionReply(logger *zap.Logger, id uuid.UUID, changes map[string]interface{}, principal authentication.Principal, store *storage.Store) (*models.DiscussionReply, error) {
 	// Get existing reply
-	existingReply, err := store.DiscussionReplyByID(logger, id)
+	existingReply, err := storage.DiscussionReplyByID(store, logger, id)
 	if err != nil {
 		return nil, err
 	}
@@ -548,24 +579,24 @@ func UpdateDiscussionReply(logger *zap.Logger, id uuid.UUID, changes map[string]
 		return nil, err
 	}
 
-	result, err := store.DiscussionReplyUpdate(logger, existingReply)
+	result, err := storage.DiscussionReplyUpdate(store, logger, existingReply)
 	return result, err
 }
 
 // DeleteDiscussionReply implements resolver logic to Delete a Discussion reply object
 // Deprecated: THIS IS NOT USED by the front end. If it is ever used, make sure to handle tags
 func DeleteDiscussionReply(logger *zap.Logger, id uuid.UUID, principal authentication.Principal, store *storage.Store) (*models.DiscussionReply, error) {
-	existingReply, err := store.DiscussionReplyByID(logger, id)
-	if err != nil {
-		return nil, err
-	}
-	err = BaseStructPreDelete(logger, existingReply, principal, store, true)
-	if err != nil {
-		return nil, err
-	}
-	result, err := store.DiscussionReplyDelete(logger, id, principal.Account().ID)
-
-	return result, err
+	return sqlutils.WithTransaction(store, func(tx *sqlx.Tx) (*models.DiscussionReply, error) {
+		existingReply, err := storage.DiscussionReplyByID(tx, logger, id)
+		if err != nil {
+			return nil, err
+		}
+		err = BaseStructPreDelete(logger, existingReply, principal, tx, true)
+		if err != nil {
+			return nil, err
+		}
+		return storage.DiscussionReplyDelete(tx, logger, id, principal.Account().ID)
+	})
 }
 
 // DiscussionReplyCollectionByDiscusionIDLOADER implements resolver logic to get Discussion Reply by a model plan ID using a data loader
@@ -596,14 +627,14 @@ func PlanDiscussionGetByModelPlanIDLOADER(ctx context.Context, modelPlanID uuid.
 // PlanDiscussionGetByID returns a single discussion from the database for a given discussionID
 func PlanDiscussionGetByID(_ context.Context, store *storage.Store, logger *zap.Logger, discussionID uuid.UUID) (*models.PlanDiscussion, error) {
 	// Future Enhancement: make this a data loader
-	return store.PlanDiscussionByID(logger, discussionID)
+	return storage.PlanDiscussionByID(store, logger, discussionID)
 
 }
 
 // DiscussionReplyGetByID returns a single discussion reply from the database for a given discussionReplyID
 func DiscussionReplyGetByID(_ context.Context, store *storage.Store, logger *zap.Logger, discussionReplyID uuid.UUID) (*models.DiscussionReply, error) {
 	// Future Enhancement: make this a data loader
-	return store.DiscussionReplyByID(logger, discussionReplyID)
+	return storage.DiscussionReplyByID(store, logger, discussionReplyID)
 
 }
 
@@ -613,5 +644,5 @@ func GetMostRecentDiscussionRoleSelection(
 	store *storage.Store,
 	principal authentication.Principal,
 ) (*models.DiscussionRoleSelection, error) {
-	return store.GetMostRecentDiscussionRoleSelection(logger, principal.Account().ID)
+	return storage.GetMostRecentDiscussionRoleSelection(store, logger, principal.Account().ID)
 }

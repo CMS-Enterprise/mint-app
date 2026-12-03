@@ -1,6 +1,7 @@
 import {
   AuditFieldChangeType,
   DatabaseOperation,
+  PlanTaskKey,
   TableName,
   TranslatedAuditField,
   TranslationDataType
@@ -25,14 +26,17 @@ import {
   groupBatchedChanges,
   handleSortOptions,
   identifyChangeType,
+  isAssessmentDiscussionChange,
   isInitialCreatedSection,
   isModelPlanStatusChange,
   isMTOChange,
+  isPlanTaskAutomaticChange,
   isTableWithStatus,
   linkingTableQuestions,
   parseArray,
   removedUnneededFields,
   separateStatusChanges,
+  sortAllChanges,
   sortChangesByDay,
   sortCreateChangeFirst
 } from './util';
@@ -92,6 +96,8 @@ describe('util.tsx', () => {
   // Test for isTableWithStatus
   it('isTableWithStatus', () => {
     expect(isTableWithStatus(TableName.PLAN_BASICS)).toBe(true);
+    expect(isTableWithStatus(TableName.IDDOC_QUESTIONNAIRE)).toBe(true);
+    expect(isTableWithStatus(TableName.WAIVER_ASSESSMENT_SURVEY)).toBe(true);
     expect(isTableWithStatus(TableName.OPERATIONAL_SOLUTION_SUBTASK)).toBe(
       false
     );
@@ -312,6 +318,59 @@ describe('util.tsx', () => {
     ]);
   });
 
+  it('separates waiver assessment survey status from answer changes', () => {
+    const change: ChangeRecordType = {
+      id: 'waiver-assessment-survey-change',
+      tableName: TableName.WAIVER_ASSESSMENT_SURVEY,
+      date: '2024-04-22T13:55:13.725192Z',
+      action: DatabaseOperation.UPDATE,
+      translatedFields: [
+        {
+          id: 'waiver-status',
+          changeType: AuditFieldChangeType.ANSWERED,
+          dataType: TranslationDataType.ENUM,
+          fieldName: 'status',
+          fieldNameTranslated: 'Questionnaire status',
+          old: 'IN_PROGRESS',
+          oldTranslated: 'In progress',
+          new: 'READY',
+          newTranslated: 'Ready',
+          __typename: 'TranslatedAuditField'
+        },
+        {
+          id: 'waiver-answer',
+          changeType: AuditFieldChangeType.ANSWERED,
+          dataType: TranslationDataType.BOOLEAN,
+          fieldName: 'has_waiver',
+          fieldNameTranslated: 'Has a waiver?',
+          old: null,
+          oldTranslated: null,
+          new: 'true',
+          newTranslated: 'Yes',
+          __typename: 'TranslatedAuditField'
+        }
+      ],
+      actorName: 'MINT Doe',
+      __typename: 'TranslatedAudit'
+    };
+
+    const separatedChanges = separateStatusChanges([change]);
+
+    expect(separatedChanges).toHaveLength(2);
+    expect(separatedChanges[0].translatedFields).toHaveLength(1);
+    expect(separatedChanges[0].translatedFields[0].fieldName).toBe(
+      'has_waiver'
+    );
+    expect(separatedChanges[1].id).toBe(
+      'waiver-assessment-survey-change-status'
+    );
+    expect(separatedChanges[1].translatedFields).toHaveLength(1);
+    expect(separatedChanges[1].translatedFields[0].fieldName).toBe('status');
+    expect(identifyChangeType(separatedChanges[1])).toBe(
+      'taskListStatusUpdate'
+    );
+  });
+
   // Test for identifyChangeType
   it('identifyChangeType', () => {
     const change: ChangeRecordType = {
@@ -404,6 +463,75 @@ describe('util.tsx', () => {
         __typename: 'TranslatedAudit'
       }
     ]);
+  });
+
+  it('keeps waiver assessment survey Yes and No details in change history', () => {
+    const change: ChangeRecordType = {
+      id: 'waiver-assessment-survey-change',
+      tableName: TableName.WAIVER_ASSESSMENT_SURVEY,
+      date: '2024-04-22T13:55:13.725192Z',
+      action: DatabaseOperation.UPDATE,
+      translatedFields: [
+        {
+          id: 'waiver-primary-answer',
+          changeType: AuditFieldChangeType.ANSWERED,
+          dataType: TranslationDataType.BOOLEAN,
+          fieldName: 'modifies_medicare_savings_programs',
+          fieldNameTranslated:
+            'Does your model modify Medicare shared savings programs?',
+          old: null,
+          oldTranslated: null,
+          new: 'true',
+          newTranslated: 'Yes',
+          __typename: 'TranslatedAuditField'
+        },
+        {
+          id: 'waiver-example',
+          changeType: AuditFieldChangeType.ANSWERED,
+          dataType: TranslationDataType.STRING,
+          fieldName: 'modifies_medicare_savings_programs_example',
+          fieldNameTranslated: 'Please provide an example',
+          old: null,
+          oldTranslated: null,
+          new: 'An example',
+          newTranslated: 'An example',
+          __typename: 'TranslatedAuditField'
+        },
+        {
+          id: 'waiver-why-not',
+          changeType: AuditFieldChangeType.ANSWERED,
+          dataType: TranslationDataType.ENUM,
+          fieldName: 'modifies_medicare_savings_programs_why_not',
+          fieldNameTranslated: 'Please explain why not',
+          old: null,
+          oldTranslated: null,
+          new: 'OTHER',
+          newTranslated: 'Other',
+          __typename: 'TranslatedAuditField'
+        }
+      ],
+      actorName: 'MINT Doe',
+      __typename: 'TranslatedAudit'
+    };
+
+    const filteredChanges = removedUnneededFields([change]);
+
+    expect(
+      filteredChanges[0].translatedFields.map(field => field.fieldName)
+    ).toEqual([
+      'modifies_medicare_savings_programs',
+      'modifies_medicare_savings_programs_example',
+      'modifies_medicare_savings_programs_why_not'
+    ]);
+
+    // A change to either detail alone must remain visible after all history filters.
+    change.translatedFields.slice(1).forEach(field => {
+      const groupedChanges = sortAllChanges([
+        { ...change, translatedFields: [field] }
+      ]);
+      expect(groupedChanges).toHaveLength(1);
+      expect(groupedChanges[0][0].translatedFields).toEqual([field]);
+    });
   });
 
   // Test for sortChangesByDay - Sorts the changes by day - { day: [changes] }
@@ -1281,4 +1409,177 @@ describe('util.tsx', () => {
 
     expect(result6).toEqual(false);
   });
+});
+
+describe('isAssessmentDiscussionChange', () => {
+  const baseDiscussionChange: ChangeRecordType = {
+    __typename: 'TranslatedAudit',
+    id: '4a380e4d-9c81-4515-8994-c25f6f533de8',
+    tableName: TableName.PLAN_DISCUSSION,
+    date: '2024-06-07T19:14:30.145659Z',
+    action: DatabaseOperation.INSERT,
+    actorName: 'John Doe',
+    translatedFields: []
+  };
+
+  it('returns true for plan discussion with is_assessment true', () => {
+    const change: ChangeRecordType = {
+      ...baseDiscussionChange,
+      translatedFields: [
+        {
+          fieldName: 'is_assessment',
+          new: 'true',
+          changeType: AuditFieldChangeType.ANSWERED
+        }
+      ] as TranslatedAuditField[]
+    };
+
+    expect(isAssessmentDiscussionChange(change)).toBe(true);
+  });
+
+  it('returns true for discussion reply with is_assessment boolean true', () => {
+    const change: ChangeRecordType = {
+      ...baseDiscussionChange,
+      tableName: TableName.DISCUSSION_REPLY,
+      translatedFields: [
+        {
+          fieldName: 'is_assessment',
+          new: true,
+          changeType: AuditFieldChangeType.ANSWERED
+        }
+      ] as TranslatedAuditField[]
+    };
+
+    expect(isAssessmentDiscussionChange(change)).toBe(true);
+  });
+
+  it('returns false when is_assessment is false', () => {
+    const change: ChangeRecordType = {
+      ...baseDiscussionChange,
+      translatedFields: [
+        {
+          fieldName: 'is_assessment',
+          new: 'false',
+          changeType: AuditFieldChangeType.ANSWERED
+        }
+      ] as TranslatedAuditField[]
+    };
+
+    expect(isAssessmentDiscussionChange(change)).toBe(false);
+  });
+
+  it('returns false when is_assessment field is missing', () => {
+    expect(isAssessmentDiscussionChange(baseDiscussionChange)).toBe(false);
+  });
+
+  it('returns false for non-discussion tables', () => {
+    const change: ChangeRecordType = {
+      ...baseDiscussionChange,
+      tableName: TableName.PLAN_BASICS,
+      translatedFields: [
+        {
+          fieldName: 'is_assessment',
+          new: 'true',
+          changeType: AuditFieldChangeType.ANSWERED
+        }
+      ] as TranslatedAuditField[]
+    };
+
+    expect(isAssessmentDiscussionChange(change)).toBe(false);
+  });
+});
+
+describe('isPlanTaskAutomaticChange', () => {
+  const baseTaskChange: ChangeRecordType = {
+    __typename: 'TranslatedAudit',
+    id: '4a380e4d-9c81-4515-8994-c25f6f533de8',
+    tableName: TableName.PLAN_TASK,
+    date: '2024-06-07T19:14:30.145659Z',
+    action: DatabaseOperation.UPDATE,
+    actorName: 'Jane McModelteam',
+    translatedFields: [],
+    metaData: {
+      __typename: 'TranslatedAuditMetaGeneric',
+      relation: PlanTaskKey.MODEL_PLAN,
+      relationContent: 'Model Plan',
+      tableName: TableName.PLAN_TASK,
+      version: 1
+    }
+  };
+
+  it('returns false for non plan_task tables', () => {
+    expect(
+      isPlanTaskAutomaticChange({
+        ...baseTaskChange,
+        tableName: TableName.PLAN_BASICS
+      })
+    ).toBe(false);
+  });
+
+  it('returns false when metaData is missing', () => {
+    expect(
+      isPlanTaskAutomaticChange({ ...baseTaskChange, metaData: null })
+    ).toBe(false);
+  });
+
+  it('returns true for a key that is never manually markable, regardless of actor', () => {
+    expect(isPlanTaskAutomaticChange(baseTaskChange)).toBe(true);
+  });
+
+  it('returns true for PREPARE_FOR_CLEARANCE changed by a real user (calculated task)', () => {
+    const change: ChangeRecordType = {
+      ...baseTaskChange,
+      metaData: {
+        __typename: 'TranslatedAuditMetaGeneric',
+        relation: PlanTaskKey.PREPARE_FOR_CLEARANCE,
+        relationContent: PlanTaskKey.PREPARE_FOR_CLEARANCE,
+        tableName: TableName.PLAN_TASK,
+        version: 1
+      }
+    };
+    expect(isPlanTaskAutomaticChange(change)).toBe(true);
+  });
+
+  it.each([
+    PlanTaskKey.TWO_PAGER,
+    PlanTaskKey.SIX_PAGER,
+    PlanTaskKey.OA_PRESENTATION
+  ])(
+    'returns false for manually-markable key %s changed by a real user',
+    key => {
+      const change: ChangeRecordType = {
+        ...baseTaskChange,
+        metaData: {
+          __typename: 'TranslatedAuditMetaGeneric',
+          relation: key,
+          relationContent: key,
+          tableName: TableName.PLAN_TASK,
+          version: 1
+        }
+      };
+      expect(isPlanTaskAutomaticChange(change)).toBe(false);
+    }
+  );
+
+  it.each([
+    PlanTaskKey.TWO_PAGER,
+    PlanTaskKey.SIX_PAGER,
+    PlanTaskKey.OA_PRESENTATION
+  ])(
+    'returns true for manually-markable key %s changed by the MINT system account',
+    key => {
+      const change: ChangeRecordType = {
+        ...baseTaskChange,
+        actorName: 'Mint System Account',
+        metaData: {
+          __typename: 'TranslatedAuditMetaGeneric',
+          relation: key,
+          relationContent: key,
+          tableName: TableName.PLAN_TASK,
+          version: 1
+        }
+      };
+      expect(isPlanTaskAutomaticChange(change)).toBe(true);
+    }
+  );
 });

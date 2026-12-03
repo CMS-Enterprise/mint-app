@@ -5,34 +5,34 @@ import (
 	"database/sql"
 	_ "embed"
 
-	"github.com/cms-enterprise/mint-app/pkg/sqlqueries"
-
+	"github.com/google/uuid"
+	"github.com/jmoiron/sqlx"
+	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/cms-enterprise/mint-app/pkg/s3"
-	"github.com/cms-enterprise/mint-app/pkg/shared/utilityuuid"
-	"github.com/cms-enterprise/mint-app/pkg/sqlutils"
-
-	"github.com/google/uuid"
-	"go.uber.org/zap"
-
 	"github.com/cms-enterprise/mint-app/pkg/models"
+	"github.com/cms-enterprise/mint-app/pkg/s3"
 	"github.com/cms-enterprise/mint-app/pkg/shared/utilitysql"
+	"github.com/cms-enterprise/mint-app/pkg/shared/utilityuuid"
+	"github.com/cms-enterprise/mint-app/pkg/sqlqueries"
+	"github.com/cms-enterprise/mint-app/pkg/sqlutils"
 	"github.com/cms-enterprise/mint-app/pkg/storage/genericmodel"
 )
 
 // PlanDocumentCreate creates a plan document
-func (s *Store) PlanDocumentCreate(
+func PlanDocumentCreate(
+	tx *sqlx.Tx,
 	logger *zap.Logger,
 	principal string,
-	inputDocument *models.PlanDocument) (*models.PlanDocument, error) {
+	inputDocument *models.PlanDocument,
+) (*models.PlanDocument, error) {
 
 	inputDocument.ID = utilityuuid.ValueOrNewUUID(inputDocument.ID)
 	inputDocument.ModifiedBy = nil
 	inputDocument.ModifiedDts = nil
 
 	retDoc := &models.PlanDocument{}
-	stmt, err := s.db.PrepareNamed(sqlqueries.PlanDocument.Create)
+	stmt, err := tx.PrepareNamed(sqlqueries.PlanDocument.Create)
 	if err != nil {
 		return nil, genericmodel.HandleModelCreationError(logger, err, inputDocument)
 	}
@@ -41,6 +41,15 @@ func (s *Store) PlanDocumentCreate(
 	err = stmt.Get(retDoc, inputDocument)
 	if err != nil {
 		return nil, genericmodel.HandleModelCreationError(logger, err, retDoc)
+	}
+
+	if inputDocument.PlanTaskID != nil {
+		link := models.NewPlanTaskDocumentLink(inputDocument.CreatedBy, *inputDocument.PlanTaskID, retDoc.ID)
+		_, err = planTaskDocumentLinkCreate(tx, logger, link)
+		if err != nil {
+			return nil, genericmodel.HandleModelCreationError(logger, err, retDoc)
+		}
+		retDoc.PlanTaskID = inputDocument.PlanTaskID
 	}
 
 	return retDoc, nil
@@ -69,13 +78,14 @@ func PlanDocumentGetByIDNoS3Check(
 }
 
 // PlanDocumentRead reads a plan document object by id
-func (s *Store) PlanDocumentRead(
+func PlanDocumentRead(
+	np sqlutils.NamedPreparer,
 	_ *zap.Logger,
 	s3Client *s3.S3Client,
 	id uuid.UUID,
 ) (*models.PlanDocument, error) {
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.PlanDocument.GetByID)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanDocument.GetByID)
 	if err != nil {
 		return nil, err
 	}
@@ -96,12 +106,13 @@ func (s *Store) PlanDocumentRead(
 }
 
 // PlanDocumentsReadByModelPlanID reads a plan document object by model plan id
-func (s *Store) PlanDocumentsReadByModelPlanID(
+func PlanDocumentsReadByModelPlanID(
+	np sqlutils.NamedPreparer,
 	logger *zap.Logger,
 	modelPlanID uuid.UUID,
 	s3Client *s3.S3Client) ([]*models.PlanDocument, error) {
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.PlanDocument.GetByModelPlanID)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanDocument.GetByModelPlanID)
 	if err != nil {
 		return nil, err
 	}
@@ -123,12 +134,13 @@ func (s *Store) PlanDocumentsReadByModelPlanID(
 }
 
 // PlanDocumentsReadByModelPlanIDNotRestricted reads a plan document object by model plan id and restricted = false
-func (s *Store) PlanDocumentsReadByModelPlanIDNotRestricted(
+func PlanDocumentsReadByModelPlanIDNotRestricted(
+	np sqlutils.NamedPreparer,
 	logger *zap.Logger,
 	modelPlanID uuid.UUID,
 	s3Client *s3.S3Client) ([]*models.PlanDocument, error) {
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.PlanDocument.GetByModelPlanIDNotRestricted)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanDocument.GetByModelPlanIDNotRestricted)
 	if err != nil {
 		return nil, err
 	}
@@ -146,6 +158,57 @@ func (s *Store) PlanDocumentsReadByModelPlanIDNotRestricted(
 	}
 
 	err = logIfNoRowsFetched(logger, modelPlanID, documents)
+	return documents, err
+}
+
+// PlanDocumentsReadByPlanTaskID reads plan documents attributed to a plan task.
+func PlanDocumentsReadByPlanTaskID(np sqlutils.NamedPreparer, logger *zap.Logger, planTaskID uuid.UUID, s3Client *s3.S3Client) ([]*models.PlanDocument, error) {
+	stmt, err := np.PrepareNamed(sqlqueries.PlanDocument.GetByPlanTaskID)
+	if err != nil {
+		return nil, err
+	}
+	defer stmt.Close()
+
+	var documents []*models.PlanDocument
+	err = stmt.Select(&documents, utilitysql.CreateIDQueryMap(planTaskID))
+	if err != nil {
+		return nil, genericmodel.HandleModelFetchGenericError(logger, err, planTaskID)
+	}
+
+	err = planDocumentsUpdateVirusScanStatuses(s3Client, documents)
+	if err != nil {
+		return nil, genericmodel.HandleModelFetchGenericError(logger, err, planTaskID)
+	}
+
+	err = logIfNoRowsFetched(logger, planTaskID, documents)
+	return documents, err
+}
+
+// PlanDocumentsReadByPlanTaskIDNotRestricted reads non-restricted plan documents attributed to a plan task.
+func PlanDocumentsReadByPlanTaskIDNotRestricted(
+	np sqlutils.NamedPreparer,
+	logger *zap.Logger,
+	planTaskID uuid.UUID,
+	s3Client *s3.S3Client) ([]*models.PlanDocument, error) {
+
+	stmt, err := np.PrepareNamed(sqlqueries.PlanDocument.GetByPlanTaskIDNotRestricted)
+	if err != nil {
+		return nil, err
+	}
+	defer stmt.Close()
+
+	var documents []*models.PlanDocument
+	err = stmt.Select(&documents, utilitysql.CreateIDQueryMap(planTaskID))
+	if err != nil {
+		return nil, genericmodel.HandleModelFetchGenericError(logger, err, planTaskID)
+	}
+
+	err = planDocumentsUpdateVirusScanStatuses(s3Client, documents)
+	if err != nil {
+		return nil, genericmodel.HandleModelFetchGenericError(logger, err, planTaskID)
+	}
+
+	err = logIfNoRowsFetched(logger, planTaskID, documents)
 	return documents, err
 }
 
@@ -205,28 +268,8 @@ func logIfNoRowsFetched(logger *zap.Logger, modelPlanID uuid.UUID, documents []*
 	return nil
 }
 
-// PlanDocumentUpdate updates a plan document object by id with provided values
-func (s *Store) PlanDocumentUpdate(logger *zap.Logger, plan *models.PlanDocument) (*models.PlanDocument, error) {
-
-	stmt, err := s.db.PrepareNamed(sqlqueries.PlanDocument.Update)
-	if err != nil {
-		return nil, genericmodel.HandleModelUpdateError(logger, err, plan)
-	}
-	defer stmt.Close()
-
-	err = stmt.Get(plan, plan)
-	if err != nil {
-		return nil, genericmodel.HandleModelQueryError(logger, err, plan)
-	}
-
-	return plan, nil
-}
-
 // PlanDocumentDelete deletes a plan document object by id
-func (s *Store) PlanDocumentDelete(logger *zap.Logger, id uuid.UUID, userID uuid.UUID) (sql.Result, error) {
-
-	tx := s.db.MustBegin()
-	defer tx.Rollback()
+func PlanDocumentDelete(tx *sqlx.Tx, logger *zap.Logger, id uuid.UUID, userID uuid.UUID) (sql.Result, error) {
 
 	err := setCurrentSessionUserVariable(tx, userID)
 	if err != nil {
@@ -242,11 +285,6 @@ func (s *Store) PlanDocumentDelete(logger *zap.Logger, id uuid.UUID, userID uuid
 	sqlResult, err := stmt.Exec(utilitysql.CreateIDQueryMap(id))
 	if err != nil {
 		return nil, genericmodel.HandleModelDeleteByIDError(logger, err, id)
-	}
-
-	err = tx.Commit()
-	if err != nil {
-		return nil, err
 	}
 
 	return sqlResult, nil

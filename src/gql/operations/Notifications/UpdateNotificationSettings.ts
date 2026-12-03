@@ -7,6 +7,7 @@ export default gql(/* GraphQL */ `
     updateUserNotificationPreferences(changes: $changes) {
       id
       dailyDigestComplete
+      modelFollowerUpdate
       addedAsCollaborator
       taggedInDiscussion
       taggedInDiscussionReply
@@ -15,6 +16,8 @@ export default gql(/* GraphQL */ `
       newDiscussionReply
       modelPlanShared
       newModelPlan
+      newTaskAdded
+      taskCompleted
       datesChanged
       datesChangedNotificationType
       dataExchangeApproachMarkedComplete

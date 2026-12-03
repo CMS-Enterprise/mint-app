@@ -8,7 +8,7 @@ import {
   useParams
 } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
-import { LoginCallback, useOktaAuth } from '@okta/okta-react';
+import { useOktaAuth } from '@okta/okta-react';
 import AccessibilityStatement from 'features/AccessibilityStatement';
 import Cookies from 'features/Cookies';
 import FeedbackReceived from 'features/Feedback/FeedbackReceived';
@@ -24,6 +24,7 @@ import Login from 'features/Login';
 import AdditionalQuestionnaires from 'features/ModelPlan/AdditionalQuestionnaires';
 import { dataExchangeApproachRoutes } from 'features/ModelPlan/AdditionalQuestionnaires/DataExchangeApproach';
 import { iddocQuestionnaireRoutes } from 'features/ModelPlan/AdditionalQuestionnaires/IddocQuestionnaire';
+import { waiverAssessmentSurveyRoutes } from 'features/ModelPlan/AdditionalQuestionnaires/WaiverAssessmentSurvey';
 import ChangeHistory from 'features/ModelPlan/ChangeHistory';
 import CollaborationArea from 'features/ModelPlan/CollaborationArea';
 import { collaboratorsRoutes } from 'features/ModelPlan/Collaborators';
@@ -34,6 +35,7 @@ import ModelPlan from 'features/ModelPlan/ModelPlanOverview';
 import { modelToOperationsRoutes } from 'features/ModelPlan/ModelToOperations';
 import NewPlan from 'features/ModelPlan/NewPlan';
 import { readViewRoutes } from 'features/ModelPlan/ReadOnly';
+import SendMessageToFollowers from 'features/ModelPlan/SendMessageToFollowers';
 import Status from 'features/ModelPlan/Status';
 import StepsOverview from 'features/ModelPlan/StepsOverview';
 import TaskList from 'features/ModelPlan/TaskList';
@@ -69,6 +71,7 @@ import UserInfoWrapper from 'wrappers/UserInfoWrapper';
 
 import Footer from 'components/Footer';
 import Header from 'components/Header';
+import OktaLoginCallback from 'components/OktaLoginCallback';
 import PageWrapper from 'components/PageWrapper';
 import ProtectedRoute from 'components/ProtectedRoute';
 import TaskListBannerAlert from 'components/TaskListBannerAlert';
@@ -118,6 +121,27 @@ const TaskListToModelPlanRedirect = () => {
   };
 
   return <Navigate to={newLocation} replace />;
+};
+
+// Redirect old model-plan prepare-for-clearance paths to collaboration-area root
+const ModelPlanPrepareForClearanceRedirect = () => {
+  const location = useLocation();
+
+  const newPath = location.pathname.replace(
+    '/collaboration-area/model-plan/prepare-for-clearance',
+    '/collaboration-area/prepare-for-clearance'
+  );
+
+  return (
+    <Navigate
+      to={{
+        pathname: newPath,
+        search: location.search,
+        hash: location.hash
+      }}
+      replace
+    />
+  );
 };
 
 const ProtectedHome = () => {
@@ -293,6 +317,14 @@ const router = createBrowserRouter([
       },
       collaboratorsRoutes,
       {
+        path: '/models/:modelID/collaboration-area/send-message-to-followers',
+        element: (
+          <ProtectedRoute>
+            <SendMessageToFollowers />
+          </ProtectedRoute>
+        )
+      },
+      {
         path: '/models/:modelID/collaboration-area/status',
         element: (
           <ProtectedRoute>
@@ -364,6 +396,9 @@ const router = createBrowserRouter([
       // IDDOC Questionnaire Routes
       iddocQuestionnaireRoutes,
 
+      // Waiver Assessment Survey Routes
+      waiverAssessmentSurveyRoutes,
+
       // Model to Operations Routes
       modelToOperationsRoutes,
 
@@ -405,6 +440,10 @@ const router = createBrowserRouter([
 
       // Prepare for Clearance Routes
       prepareForClearanceRoutes,
+      {
+        path: '/models/:modelID/collaboration-area/model-plan/prepare-for-clearance/*',
+        element: <ModelPlanPrepareForClearanceRedirect />
+      },
 
       // IT Solutions Routes
       {
@@ -546,7 +585,7 @@ const router = createBrowserRouter([
       },
       {
         path: '/implicit/callback',
-        element: <LoginCallback />
+        element: <OktaLoginCallback />
       },
       // 404
       {

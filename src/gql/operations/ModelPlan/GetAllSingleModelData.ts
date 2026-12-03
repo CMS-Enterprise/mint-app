@@ -14,6 +14,8 @@ export default gql(/* GraphQL */ `
       }
       createdDts
       status
+      isFavorite
+      isCollaborator
       taskListStatus
       prepareForClearance {
         status
@@ -608,6 +610,7 @@ export default gql(/* GraphQL */ `
       }
       discussions {
         id
+        topic
         isAssessment
         content {
           rawContent

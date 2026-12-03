@@ -1,4 +1,5 @@
-import { DateTime } from 'luxon';
+import i18next from 'i18next';
+import { DateTime, Interval } from 'luxon';
 
 type DateFormat = 'MM/dd/yyyy' | 'MMMM d, yyyy' | 'MMMM yyyy';
 
@@ -29,6 +30,47 @@ export const formatDateUtc = (
     if (parsedDate !== 'Invalid DateTime') return parsedDate;
   }
   return '';
+};
+
+export const formatCTATDiscussionRelativeDate = (
+  createdDts: string,
+  { todaySeparator = 'at' }: { todaySeparator?: 'at' | 'comma' } = {}
+): string => {
+  const locale = i18next.resolvedLanguage || i18next.language;
+  const created = DateTime.fromISO(createdDts).setLocale(locale);
+  if (!created.isValid) return '';
+  const now = DateTime.local().setLocale(locale);
+
+  if (created.hasSame(now, 'day')) {
+    return i18next.t(
+      todaySeparator === 'comma'
+        ? 'general:date.todayComma'
+        : 'general:date.todayAt',
+      { time: created.toFormat('h:mm a') }
+    );
+  }
+  if (created.hasSame(now.minus({ days: 1 }), 'day')) {
+    return i18next.t('general:date.yesterday');
+  }
+  const yearsAgo = now.diff(created, 'years').years;
+  if (yearsAgo >= 10) {
+    const decadesAgo = Math.floor(yearsAgo / 10);
+    return i18next.t('general:date.decadesAgo', { count: decadesAgo });
+  }
+  if (yearsAgo >= 1) {
+    return created.toRelative({ base: now, unit: 'years' }) ?? '';
+  }
+  if (now.diff(created, 'months').months >= 1) {
+    return created.toRelative({ base: now, unit: 'months' }) ?? '';
+  }
+
+  const daysAgo = now.diff(created, 'days').days;
+  if (daysAgo < 2)
+    return created.toRelativeCalendar({ base: now, unit: 'days' }) ?? '';
+  if (daysAgo >= 7) {
+    return created.toRelative({ base: now, unit: 'weeks' }) ?? '';
+  }
+  return created.toRelative({ base: now }) ?? '';
 };
 
 export const getTimeElapsed = (discussionCreated: string) => {
@@ -127,7 +169,7 @@ export const convertDateToISOString = (date: Date | null) => {
 };
 
 /**
- * Returns true if the given ISO date string falls within the next `days` calendar days (UTC),
+ * Returns true if the given ISO date string falls within the next `days` calendar days (UTC), or before today,
  * inclusive of today through the end of the Nth day (same window rule as the former 30-day helper).
  */
 export const isNeededWithinDays = (
@@ -136,15 +178,30 @@ export const isNeededWithinDays = (
 ): boolean => {
   if (needBy == null) return false;
 
-  const needByDate = new Date(needBy);
-  if (Number.isNaN(needByDate.getTime())) return false;
+  const needByDate = DateTime.fromISO(needBy, { zone: 'utc' });
+  if (!needByDate.isValid) return false;
 
-  const now = new Date();
-  const todayStart = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
-  );
-  const dayAfterWindowEnd = new Date(todayStart);
-  dayAfterWindowEnd.setUTCDate(dayAfterWindowEnd.getUTCDate() + days + 1);
+  const cutoffDate = DateTime.utc().plus({ days }).endOf('day');
 
-  return needByDate >= todayStart && needByDate < dayAfterWindowEnd;
+  return needByDate <= cutoffDate;
+};
+
+/**
+ * Returns true if the given ISO date string falls within the given range.
+ */
+export const isDateWithinRange = (
+  date: string,
+  startDate: string,
+  endDate: string
+): boolean => {
+  const target = DateTime.fromISO(date, { zone: 'UTC' });
+  const start = DateTime.fromISO(startDate, { zone: 'UTC' }).startOf('day');
+  const end = DateTime.fromISO(endDate, { zone: 'UTC' }).endOf('day');
+
+  if (!target.isValid || !start.isValid || !end.isValid) {
+    return false;
+  }
+  const interval = Interval.fromDateTimes(start, end);
+
+  return interval.isValid ? interval.contains(target) : false;
 };

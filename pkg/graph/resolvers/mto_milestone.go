@@ -4,19 +4,17 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/samber/lo"
-
-	"github.com/cms-enterprise/mint-app/pkg/email"
-	"github.com/cms-enterprise/mint-app/pkg/graph/model"
-	"github.com/cms-enterprise/mint-app/pkg/helpers"
-	"github.com/cms-enterprise/mint-app/pkg/shared/oddmail"
-
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
+	"github.com/samber/lo"
 	"go.uber.org/zap"
 
 	"github.com/cms-enterprise/mint-app/pkg/authentication"
+	"github.com/cms-enterprise/mint-app/pkg/email"
+	"github.com/cms-enterprise/mint-app/pkg/graph/model"
+	"github.com/cms-enterprise/mint-app/pkg/helpers"
 	"github.com/cms-enterprise/mint-app/pkg/models"
+	"github.com/cms-enterprise/mint-app/pkg/shared/oddmail"
 	"github.com/cms-enterprise/mint-app/pkg/sqlutils"
 	"github.com/cms-enterprise/mint-app/pkg/storage"
 	"github.com/cms-enterprise/mint-app/pkg/storage/loaders"
@@ -49,7 +47,7 @@ func MTOMilestoneCreateCustom(ctx context.Context, logger *zap.Logger, principal
 		}
 
 		// MTO task progression: creating milestone data counts as starting the MTO
-		err = UpdatePlanTaskStatusOnMTOStarted(tx, logger, modelPlanID, principal, store)
+		err = UpdatePlanTaskStateOnMTOStarted(ctx, tx, logger, modelPlanID, principal)
 		if err != nil {
 			return nil, err
 		}
@@ -59,7 +57,11 @@ func MTOMilestoneCreateCustom(ctx context.Context, logger *zap.Logger, principal
 }
 
 // MTOMilestoneCreateCommon uses the provided information to create a new Custom MTO Milestone
-func MTOMilestoneCreateCommon(ctx context.Context, logger *zap.Logger, principal authentication.Principal, store *storage.Store,
+func MTOMilestoneCreateCommon(
+	ctx context.Context,
+	logger *zap.Logger,
+	principal authentication.Principal,
+	store *storage.Store,
 	emailService oddmail.EmailService,
 	addressBook email.AddressBook,
 	modelPlanID uuid.UUID,
@@ -114,7 +116,7 @@ func MTOMilestoneCreateCommon(ctx context.Context, logger *zap.Logger, principal
 		milestone.FacilitatedBy = &commonMilestone.FacilitatedByRole
 		milestone.FacilitatedByOther = commonMilestone.FacilitatedByOther
 
-		if err := BaseStructPreCreate(logger, milestone, principal, store, true); err != nil {
+		if err := BaseStructPreCreate(logger, milestone, principal, tx, true); err != nil {
 			return nil, err
 		}
 		createdMilestone, err := storage.MTOMilestoneCreate(tx, logger, milestone)
@@ -129,7 +131,6 @@ func MTOMilestoneCreateCommon(ctx context.Context, logger *zap.Logger, principal
 			principal,
 			logger,
 			tx,
-			store,
 			emailService,
 			addressBook,
 			createdMilestone.ID,
@@ -143,7 +144,7 @@ func MTOMilestoneCreateCommon(ctx context.Context, logger *zap.Logger, principal
 		}
 
 		// MTO task progression: creating milestone data counts as starting the MTO
-		err = UpdatePlanTaskStatusOnMTOStarted(tx, logger, modelPlanID, principal, store)
+		err = UpdatePlanTaskStateOnMTOStarted(ctx, tx, logger, modelPlanID, principal)
 		if err != nil {
 			return nil, err
 		}
@@ -224,7 +225,6 @@ func MTOMilestoneCreateCommonWithTXAllowConflicts(
 		principal,
 		logger,
 		tx,
-		store, // this is used for the emails being sent later
 		emailService,
 		addressBook,
 		createdMilestone.ID,
@@ -238,7 +238,7 @@ func MTOMilestoneCreateCommonWithTXAllowConflicts(
 	}
 
 	// MTO task progression: creating milestone data counts as starting the MTO
-	err = UpdatePlanTaskStatusOnMTOStarted(tx, logger, modelPlanID, principal, store)
+	err = UpdatePlanTaskStateOnMTOStarted(ctx, tx, logger, modelPlanID, principal)
 	if err != nil {
 		return nil, err
 	}
@@ -290,7 +290,6 @@ func MTOMilestoneUpdate(
 				principal,
 				logger,
 				tx,
-				store,
 				emailService,
 				addressBook,
 				id,
@@ -309,7 +308,7 @@ func MTOMilestoneUpdate(
 		}
 
 		// MTO task progression: when MTO is started, mark task IN_PROGRESS
-		err := UpdatePlanTaskStatusOnMTOStarted(tx, logger, updated.ModelPlanID, principal, store)
+		err := UpdatePlanTaskStateOnMTOStarted(ctx, tx, logger, updated.ModelPlanID, principal)
 		if err != nil {
 			return nil, err
 		}
@@ -365,7 +364,15 @@ func MTOMilestoneUpdate(
 // MTOMilestoneDelete deletes an MTOMilestone
 // It returns an error if the principal is invalid, the milestone doesn't exist, user doesn't have permissions to delete, or the delete call itself fails
 // Future Enhancement - Consider returning a *models.MTOMilestone here if we want to ever access the returned data on what was deleted
-func MTOMilestoneDelete(ctx context.Context, logger *zap.Logger, principal authentication.Principal, store *storage.Store, id uuid.UUID) error {
+func MTOMilestoneDelete(
+	ctx context.Context,
+	logger *zap.Logger,
+	principal authentication.Principal,
+	store *storage.Store,
+	id uuid.UUID,
+	emailService oddmail.EmailService,
+	addressBook email.AddressBook,
+) error {
 	principalAccount := principal.Account()
 	if principalAccount == nil {
 		return fmt.Errorf("principal doesn't have an account, username %s", principal.String())
@@ -380,7 +387,7 @@ func MTOMilestoneDelete(ctx context.Context, logger *zap.Logger, principal authe
 		}
 
 		// Check permissions
-		if err := BaseStructPreDelete(logger, existing, principal, store, true); err != nil {
+		if err := BaseStructPreDelete(logger, existing, principal, tx, true); err != nil {
 			return fmt.Errorf("error deleting mto milestone. user doesnt have permissions. %s", err)
 		}
 
@@ -390,7 +397,7 @@ func MTOMilestoneDelete(ctx context.Context, logger *zap.Logger, principal authe
 		}
 
 		// MTO task regression: recalculate task after deleting MTO data.
-		if err := UpdatePlanTaskStatusOnMTODataDeleted(tx, logger, existing.ModelPlanID, principal, store); err != nil {
+		if err := UpdatePlanTaskStateOnMTODataDeleted(ctx, tx, logger, existing.ModelPlanID, principal, emailService, addressBook); err != nil {
 			return fmt.Errorf("unable to recalculate MTO task after deleting milestone. Err %w", err)
 		}
 		return nil
@@ -429,7 +436,6 @@ func MTOMilestoneUpdateLinkedSolutionsWithTX(
 	principal authentication.Principal,
 	logger *zap.Logger,
 	tx *sqlx.Tx,
-	store *storage.Store,
 	emailService oddmail.EmailService,
 	addressBook email.AddressBook,
 	milestoneID uuid.UUID,
@@ -492,18 +498,25 @@ func MTOMilestoneUpdateLinkedSolutions(
 	// Future Enhancement see about replacing this with a helper function that expects to return a slice instead of a single type
 	err = sqlutils.WithTransactionNoReturn(store, func(tx *sqlx.Tx) error {
 
-		currentLinkedSolutions, err := MTOMilestoneUpdateLinkedSolutionsWithTX(ctx, principal, logger, tx,
-			store,
+		currentLinkedSolutions, err := MTOMilestoneUpdateLinkedSolutionsWithTX(
+			ctx,
+			principal,
+			logger,
+			tx,
 			emailService,
 			addressBook,
-			id, milestone.ModelPlanID, solutionIDs, commonSolutionKeys)
+			id,
+			milestone.ModelPlanID,
+			solutionIDs,
+			commonSolutionKeys,
+		)
 		if err != nil {
 			return err
 		}
 		retSolutions = currentLinkedSolutions
 
 		// MTO task progression: if linking creates MTO data, mark task IN_PROGRESS
-		updErr := UpdatePlanTaskStatusOnMTOStarted(tx, logger, milestone.ModelPlanID, principal, store)
+		updErr := UpdatePlanTaskStateOnMTOStarted(ctx, tx, logger, milestone.ModelPlanID, principal)
 		if updErr != nil {
 			return updErr
 		}
@@ -596,7 +609,7 @@ func sendMTOMilestoneAssignedEmail(
 	// Send email to assigned user
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		[]string{assignedUser.Email},
+		&assignedUser.Email,
 		nil,
 		emailSubject,
 		"text/html",

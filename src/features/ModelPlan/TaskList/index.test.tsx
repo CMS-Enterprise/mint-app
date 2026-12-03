@@ -13,13 +13,13 @@ import {
   AuditFieldChangeType,
   DatabaseOperation,
   DataExchangeApproachStatus,
+  DiscussionTopicType,
   GetChangeHistoryDocument,
   GetModelPlanDocument,
   GetModelPlanQuery,
   ModelPhase,
   ModelStatus,
   MtoStatus,
-  PrepareForClearanceStatus,
   TaskStatus,
   TranslationDataType
 } from 'gql/generated/graphql';
@@ -139,11 +139,6 @@ describe('The Model Plan Task List', () => {
       readyForClearanceDts: '',
       status: TaskStatus.IN_PROGRESS
     },
-    prepareForClearance: {
-      __typename: 'PrepareForClearance',
-      status: PrepareForClearanceStatus.IN_PROGRESS,
-      modifiedDts: ''
-    },
     payments: {
       __typename: 'PlanPayments',
       id: '8756435235',
@@ -191,6 +186,7 @@ describe('The Model Plan Task List', () => {
       {
         __typename: 'PlanDiscussion',
         id: '123',
+        topic: DiscussionTopicType.OTHER,
         content: {
           __typename: 'TaggedContent',
           rawContent: 'This is a question.'
@@ -202,6 +198,7 @@ describe('The Model Plan Task List', () => {
       {
         __typename: 'PlanDiscussion',
         id: '456',
+        topic: DiscussionTopicType.MODEL_PLAN_ALL,
         content: {
           __typename: 'TaggedHTML',
           rawContent: 'This is a second question.'
@@ -393,6 +390,7 @@ describe('The Model Plan Task List', () => {
     await waitForElementToBeRemoved(() => getByTestId('page-loading'));
 
     expect(await screen.findByTestId('task-list')).toBeInTheDocument();
+    expect(screen.queryByText('Prepare for clearance')).not.toBeInTheDocument();
   });
 
   it('displays the model plan name', async () => {

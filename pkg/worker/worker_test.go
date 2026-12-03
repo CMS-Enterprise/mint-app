@@ -61,7 +61,7 @@ func (suite *WorkerSuite) SetupTest() {
 
 func (suite *WorkerSuite) createModelPlan(planName string) *models.ModelPlan {
 	mp, err := resolvers.ModelPlanCreate(
-		context.Background(),
+		suite.testConfigs.Context,
 		suite.testConfigs.Logger,
 		nil,
 		email.AddressBook{},
@@ -80,6 +80,7 @@ func (suite *WorkerSuite) createPlanDiscussion(mp *models.ModelPlan, content str
 	suite.NoError(err)
 	input := &model.PlanDiscussionCreateInput{
 		ModelPlanID:         mp.ID,
+		Topic:               models.DiscussionTopicTypeContracts,
 		Content:             models.TaggedHTML(taggedContent),
 		UserRole:            models.DiscussionUserRolePointer(models.DiscussionRoleNoneOfTheAbove),
 		UserRoleDescription: models.StringPointer("test role"),
@@ -112,7 +113,7 @@ func (suite *WorkerSuite) createPlanCollaborator(
 	}
 
 	collaborator, _, err := resolvers.PlanCollaboratorCreate(
-		context.Background(),
+		suite.testConfigs.Context,
 		suite.testConfigs.Store,
 		suite.testConfigs.Store,
 		suite.testConfigs.Logger,
@@ -205,7 +206,7 @@ func (suite *WorkerSuite) createAnalyzedAudit(mp *models.ModelPlan, date time.Ti
 	newAnalyzedAudit, err := models.NewAnalyzedAudit(principal.UserAccount.ID, mp.ID, mp.ModelName, date, changes)
 	suite.NoError(err)
 
-	analyzedAudit, err := suite.testConfigs.Store.AnalyzedAuditCreate(suite.testConfigs.Logger, newAnalyzedAudit)
+	analyzedAudit, err := storage.AnalyzedAuditCreate(suite.testConfigs.Store, suite.testConfigs.Logger, newAnalyzedAudit)
 	suite.NoError(err)
 
 	return analyzedAudit

@@ -24,7 +24,8 @@ import {
   NewDiscussionAddedNotificationType,
   useGetNotificationSettingsQuery,
   UserNotificationPreferenceFlag,
-  useUpdateNotificationSettingsMutation
+  useUpdateNotificationSettingsMutation,
+  WaiverAssessmentSurveyMarkedCompleteNotificationType
 } from 'gql/generated/graphql';
 
 import Breadcrumbs, { BreadcrumbItemOptions } from 'components/Breadcrumbs';
@@ -48,11 +49,11 @@ import {
   verifyEmailParams
 } from '../Home/_components/_utils';
 
-type GetNotifcationSettingsType =
+type GetNotificationSettingsType =
   GetNotificationSettingsQuery['currentUser']['notificationPreferences'];
 
 export type NotificationSettingsFormType = Omit<
-  GetNotifcationSettingsType,
+  GetNotificationSettingsType,
   'id' | 'taggedInDiscussionReply' | '__typename'
 >;
 
@@ -107,6 +108,10 @@ const NotificationSettings = () => {
               data.currentUser.notificationPreferences
                 .iddocQuestionnaireCompletedNotificationType ??
               IddocQuestionnaireCompletedNotificationType.ALL_MODELS,
+            waiverAssessmentSurveyMarkedCompleteNotificationType:
+              data.currentUser.notificationPreferences
+                .waiverAssessmentSurveyMarkedCompleteNotificationType ??
+              WaiverAssessmentSurveyMarkedCompleteNotificationType.ALL_MODELS,
             mtoReadyForReviewNotificationType:
               data.currentUser.notificationPreferences
                 .mtoReadyForReviewNotificationType ??
@@ -121,6 +126,7 @@ const NotificationSettings = () => {
 
   const {
     dailyDigestComplete,
+    modelFollowerUpdate,
     addedAsCollaborator,
     taggedInDiscussion,
     newDiscussionAdded,
@@ -129,17 +135,22 @@ const NotificationSettings = () => {
     modelPlanShared,
     incorrectModelStatus,
     newModelPlan,
+    newTaskAdded,
+    taskCompleted,
     datesChanged,
     datesChangedNotificationType,
     dataExchangeApproachMarkedComplete,
     dataExchangeApproachMarkedCompleteNotificationType,
     iddocQuestionnaireComplete,
-    iddocQuestionnaireCompletedNotificationType
+    iddocQuestionnaireCompletedNotificationType,
+    waiverAssessmentSurveyMarkedComplete,
+    waiverAssessmentSurveyMarkedCompleteNotificationType
   } = notificationPreferences;
 
   const methods = useForm<NotificationSettingsFormType>({
     defaultValues: {
       dailyDigestComplete: dailyDigestComplete ?? [],
+      modelFollowerUpdate: modelFollowerUpdate ?? [],
       addedAsCollaborator: addedAsCollaborator ?? [],
       taggedInDiscussion: taggedInDiscussion ?? [],
       newDiscussionAdded: newDiscussionAdded ?? [],
@@ -148,13 +159,18 @@ const NotificationSettings = () => {
       incorrectModelStatus: incorrectModelStatus ?? [],
       modelPlanShared: modelPlanShared ?? [],
       newModelPlan: newModelPlan ?? [],
+      newTaskAdded: newTaskAdded ?? [],
+      taskCompleted: taskCompleted ?? [],
       datesChanged: datesChanged ?? [],
       datesChangedNotificationType,
       dataExchangeApproachMarkedComplete:
         dataExchangeApproachMarkedComplete ?? [],
       dataExchangeApproachMarkedCompleteNotificationType,
       iddocQuestionnaireComplete: iddocQuestionnaireComplete ?? [],
-      iddocQuestionnaireCompletedNotificationType
+      iddocQuestionnaireCompletedNotificationType,
+      waiverAssessmentSurveyMarkedComplete:
+        waiverAssessmentSurveyMarkedComplete ?? [],
+      waiverAssessmentSurveyMarkedCompleteNotificationType
     },
     values: reformedDefaultValues,
     mode: 'onChange'
@@ -170,6 +186,21 @@ const NotificationSettings = () => {
   const [notificationTypesChanges, setNotificationTypesChanges] = useState<
     SelectNotificationType<keyof NotificationSettingsFormType>[]
   >([]);
+
+  // Queue the "which models" scope whenever that preference's checkbox changes.
+  // Reading dirtyFields inside onChange races the form state update, so the scope
+  // was sometimes left null and the user never received the notification.
+  const queueModelScope = (
+    notificationType?: SelectNotificationType<
+      keyof NotificationSettingsFormType
+    >
+  ) => {
+    if (!notificationType) return;
+
+    setNotificationTypesChanges(prev =>
+      prev.includes(notificationType) ? prev : [...prev, notificationType]
+    );
+  };
 
   const onSubmit = (formData: NotificationSettingsFormType) => {
     const dirtyInputs = dirtyInput(notificationPreferences, formData);
@@ -413,10 +444,7 @@ const NotificationSettings = () => {
                             <Controller
                               name={notification.name}
                               control={control}
-                              render={({
-                                field: { ref, ...field },
-                                formState
-                              }) => (
+                              render={({ field: { ref, ...field } }) => (
                                 <>
                                   <Grid mobile={{ col: 3 }}>
                                     <Checkbox
@@ -441,22 +469,8 @@ const NotificationSettings = () => {
                                           );
                                         }
 
-                                        const hasPrefchanged =
-                                          formState.dirtyFields[
-                                            notification.name
-                                          ];
-
-                                        setNotificationTypesChanges(prev =>
-                                          hasPrefchanged
-                                            ? [
-                                                ...prev,
-                                                notification.notificationType
-                                              ]
-                                            : prev.filter(
-                                                type =>
-                                                  type !==
-                                                  notification.notificationType
-                                              )
+                                        queueModelScope(
+                                          notification.notificationType
                                         );
                                       }}
                                       disabled={notification.disable?.includes(
@@ -492,22 +506,8 @@ const NotificationSettings = () => {
                                           );
                                         }
 
-                                        const hasPrefchanged =
-                                          formState.dirtyFields[
-                                            notification.name
-                                          ];
-
-                                        setNotificationTypesChanges(prev =>
-                                          hasPrefchanged
-                                            ? [
-                                                ...prev,
-                                                notification.notificationType
-                                              ]
-                                            : prev.filter(
-                                                type =>
-                                                  type !==
-                                                  notification.notificationType
-                                              )
+                                        queueModelScope(
+                                          notification.notificationType
                                         );
                                       }}
                                       disabled={notification.disable?.includes(

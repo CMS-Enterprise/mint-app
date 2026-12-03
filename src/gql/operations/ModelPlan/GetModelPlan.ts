@@ -75,6 +75,7 @@ export default gql(/* GraphQL */ `
       }
       discussions {
         id
+        topic
         content {
           rawContent
         }
@@ -149,10 +150,6 @@ export default gql(/* GraphQL */ `
         }
         readyForClearanceDts
         status
-      }
-      prepareForClearance {
-        status
-        modifiedDts: latestClearanceDts
       }
       mtoMatrix {
         # Used to cache the mto matrix - always include

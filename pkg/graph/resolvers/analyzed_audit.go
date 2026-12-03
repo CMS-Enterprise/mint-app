@@ -27,13 +27,13 @@ func AnalyzeModelPlanForAnalyzedAudit[T logging.ChainableErrorOrWarnLogger[T]](
 ) (*models.AnalyzedAudit, error) {
 
 	logger.Info("fetching model plan")
-	mp, err := store.ModelPlanGetByID(store, logger, modelPlanID)
+	mp, err := storage.ModelPlanGetByID(store, logger, modelPlanID)
 	if err != nil {
 		return nil, err
 	}
 
 	logger.Info("returning audit change collection")
-	audits, err := store.AuditChangeCollectionByPrimaryKeyOrForeignKeyAndDate(logger, mp.ID, mp.ID, dayToAnalyze, models.SortDesc)
+	audits, err := storage.AuditChangeCollectionByPrimaryKeyOrForeignKeyAndDate(store, logger, mp.ID, mp.ID, dayToAnalyze, models.SortDesc)
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +57,7 @@ func AnalyzeModelPlanForAnalyzedAudit[T logging.ChainableErrorOrWarnLogger[T]](
 	}
 
 	logger.Info("saving analyzed audit to the database")
-	retAnalyzedAudit, err := store.AnalyzedAuditCreate(logger, analyzedAudit)
+	retAnalyzedAudit, err := storage.AnalyzedAuditCreate(store, logger, analyzedAudit)
 
 	if err != nil {
 		return nil, err
@@ -317,6 +317,7 @@ func analyzeSectionsAudits[T logging.ChainableErrorOrWarnLogger[T]](audits []*mo
 		models.TNPlanPayments,
 		models.TNPlanDataExchangeApproach,
 		models.TNPlanTimeline,
+		models.TNWaiverAssessmentSurvey,
 	}
 
 	sections = append(sections, models.MTOTables...)
@@ -370,6 +371,9 @@ func analyzeSectionsAudits[T logging.ChainableErrorOrWarnLogger[T]](audits []*mo
 			logger.Warn("audit or audit.Fields is nil in audit entry", zap.Int("index", index))
 			return "", false
 		}
+		if audit.TableName != models.TNPlanDataExchangeApproach {
+			return "", false
+		}
 
 		keys := lo.Keys(audit.Fields)
 		if lo.Contains(keys, "status") {
@@ -388,6 +392,9 @@ func analyzeSectionsAudits[T logging.ChainableErrorOrWarnLogger[T]](audits []*mo
 			logger.Warn("audit or audit.Fields is nil in audit entry", zap.Int("index", index))
 			return "", false
 		}
+		if audit.TableName != models.TNIddocQuestionnaire {
+			return "", false
+		}
 
 		keys := lo.Keys(audit.Fields)
 		if lo.Contains(keys, "status") {
@@ -401,12 +408,41 @@ func analyzeSectionsAudits[T logging.ChainableErrorOrWarnLogger[T]](audits []*mo
 		return "", false
 	})
 
+	// Waiver survey updates are now included in the shared section filter so they
+	// appear in the combined "Updates to ..." digest line. Keep the explicit
+	// waiver completion check as well so COMPLETE transitions still get their
+	// own bullet alongside the aggregated update entry.
+	waiverAssessmentSurveyMarkedComplete := lo.FilterMap(filteredAudits, func(audit *models.AuditChange, index int) (models.TableName, bool) {
+		if audit == nil || audit.Fields == nil {
+			logger.Warn("audit or audit.Fields is nil in audit entry", zap.Int("index", index))
+			return "", false
+		}
+
+		// Many audited tables have a status field, so narrow this check to the
+		// waiver table before treating a COMPLETE transition as waiver-specific.
+		if audit.TableName != models.TNWaiverAssessmentSurvey {
+			return "", false
+		}
+
+		keys := lo.Keys(audit.Fields)
+		if lo.Contains(keys, "status") {
+			statusField, hasStatus := audit.Fields["status"]
+			if hasStatus && statusField.New != nil {
+				if statusStr, ok := statusField.New.(string); ok && statusStr == string(models.WaiverAssessmentSurveyStatusComplete) {
+					return audit.TableName, true
+				}
+			}
+		}
+		return "", false
+	})
+
 	analyzedPlanSections := models.AnalyzedPlanSections{
-		Updated:                            updatedSections,
-		ReadyForReview:                     readyForReview,
-		ReadyForClearance:                  readyForClearance,
-		DataExchangeApproachMarkedComplete: len(dataExchangeApproachMarkedComplete) > 0,
-		IDDOCQuestionnaireMarkedComplete:   len(iddocQuestionnaireMarkedComplete) > 0,
+		Updated:                              updatedSections,
+		ReadyForReview:                       readyForReview,
+		ReadyForClearance:                    readyForClearance,
+		DataExchangeApproachMarkedComplete:   len(dataExchangeApproachMarkedComplete) > 0,
+		IDDOCQuestionnaireMarkedComplete:     len(iddocQuestionnaireMarkedComplete) > 0,
+		WaiverAssessmentSurveyMarkedComplete: len(waiverAssessmentSurveyMarkedComplete) > 0,
 	}
 
 	if analyzedPlanSections.IsEmpty() {

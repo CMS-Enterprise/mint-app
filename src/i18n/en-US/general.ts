@@ -3,7 +3,12 @@ const general = {
   date: {
     day: 'Day',
     month: 'Month',
-    year: 'Year'
+    year: 'Year',
+    todayAt: 'Today at {{time}}',
+    todayComma: 'Today, {{time}}',
+    yesterday: 'Yesterday',
+    decadesAgo_one: '{{count}} decade ago',
+    decadesAgo_other: '{{count}} decades ago'
   },
   feedback: {
     improvement: 'Help us improve MINT',
@@ -13,6 +18,8 @@ const general = {
   edit: 'Edit',
   remove: 'Remove',
   pageLoading: 'Loading the page',
+  // TODO(MINT-3761): remove oktaWidget once the Sign-In Widget is removed.
+  // oktaErrorMessage is still used by Login (widget path) and OktaLoginCallback.
   oktaWidget: 'Sign in with your EUA or IDM credentials.',
   oktaErrorMessage: {
     noPermission:
@@ -42,6 +49,7 @@ const general = {
   tasklistBreadcrumb: 'Model Plan task list',
   cancel: 'Cancel',
   select: 'Select',
+  close: 'Close',
   additionalNote: 'Add an additional note',
   datePlaceholder: 'mm/dd/yyyy',
   yes: 'Yes',
@@ -81,7 +89,10 @@ const general = {
   datePicker: {
     label: 'Date picker',
     open: 'Open date picker',
-    warning: 'Date is in the past'
+    warning: 'Date is in the past',
+    fromDate: 'From',
+    toDate: 'To',
+    format: 'mm/dd/yyyy'
   },
   filter: {
     title: 'Filter',

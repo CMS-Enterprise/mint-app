@@ -1,8 +1,16 @@
 import { MockedResponse } from '@apollo/client/testing';
 import { KeyContactCategoryType } from 'features/HelpAndKnowledge/KeyContactDirectory/_components/CategoryModal';
 import {
+  CommonWaiverType,
   CustomTimelineDateType,
   DataExchangeApproachStatus,
+  DiscussionTopicType,
+  GetActiveModelWaiversDocument,
+  GetActiveModelWaiversQuery,
+  GetActiveModelWaiversQueryVariables,
+  GetAllCommonWaiversDocument,
+  GetAllCommonWaiversQuery,
+  GetAllCommonWaiversQueryVariables,
   GetAllKeyContactCategoriesDocument,
   GetAllKeyContactCategoriesQuery,
   GetAllKeyContactCategoriesQueryVariables,
@@ -32,6 +40,9 @@ import {
   GetModelPlanBaseDocument,
   GetModelPlanBaseQuery,
   GetModelPlanBaseQueryVariables,
+  GetModelPlanQuestionsDocument,
+  GetModelPlanQuestionsQuery,
+  GetModelPlanQuestionsQueryVariables,
   GetModelPlansByStatusGroupDocument,
   GetModelPlansByStatusGroupQuery,
   GetModelPlansByStatusGroupQueryVariables,
@@ -45,7 +56,9 @@ import {
   ModelPlanStatusGroup,
   ModelStatus,
   MtoStatus,
-  TaskStatus
+  NotSelectedReason,
+  TaskStatus,
+  WaiverAssessmentSurveyStatus
 } from 'gql/generated/graphql';
 
 import { GetModelPlanBaseModelPlan } from 'contexts/ModelInfoContext';
@@ -167,6 +180,13 @@ export const questionnairesMockData: QuestionnairesType = {
     modifiedByUserAccount: null,
     taskListStatus: IddocQuestionnaireTaskListStatus.NOT_NEEDED,
     needed: false
+  },
+  waiverAssessmentSurvey: {
+    __typename: 'WaiverAssessmentSurvey',
+    id: 'a1b2c3d4-0000-0000-0000-000000000001',
+    status: WaiverAssessmentSurveyStatus.READY,
+    modifiedDts: null,
+    modifiedByUserAccount: null
   }
 };
 
@@ -190,6 +210,178 @@ export const questionnairesMock: MockedResponse<
           questionnaires: questionnairesMockData
         }
       }
+    }
+  }
+];
+
+export const commonWaiversMockData: GetAllCommonWaiversQuery['commonWaivers'] =
+  [
+    {
+      __typename: 'CommonWaiver',
+      id: '123',
+      name: 'super long survey name Waiver 1',
+      description: 'Description of Waiver 1',
+      waiverType: CommonWaiverType.MEDICAID_PAYMENT,
+      waiverFocus: 'Focus 1',
+      hasStandardizationEffort: true,
+      hasClaimsDataOrRREGAnalysis: 'Yes'
+    },
+    {
+      __typename: 'CommonWaiver',
+      id: '456',
+      name: 'short Waiver 2',
+      description: 'Description of Waiver 2',
+      waiverType: CommonWaiverType.MEDICARE_PAYMENT,
+      waiverFocus: 'Focus 2',
+      hasStandardizationEffort: false,
+      hasClaimsDataOrRREGAnalysis: 'Yes'
+    },
+    {
+      __typename: 'CommonWaiver',
+      id: '789',
+      name: 'Waiver 3',
+      description: 'Description of Waiver 3',
+      waiverType: CommonWaiverType.PROGRAM_MEDICARE_BE,
+      waiverFocus: 'Focus 3',
+      hasStandardizationEffort: false,
+      hasClaimsDataOrRREGAnalysis: 'No'
+    }
+  ];
+
+export const allCommonWaiversMocks: MockedResponse<
+  GetAllCommonWaiversQuery,
+  GetAllCommonWaiversQueryVariables
+>[] = [
+  {
+    request: {
+      query: GetAllCommonWaiversDocument
+    },
+    result: {
+      data: {
+        __typename: 'Query',
+        commonWaivers: commonWaiversMockData
+      }
+    }
+  }
+];
+
+export const modelPlanQuestionsDataMocks: GetModelPlanQuestionsQuery = {
+  __typename: 'Query',
+  modelPlan: {
+    __typename: 'ModelPlan',
+    id: modelID,
+    basics: {
+      id: 'basics-123',
+      __typename: 'PlanBasics',
+      additionalModelCategories: [],
+      cmsCenters: [],
+      cmmiGroups: []
+    },
+    generalCharacteristics: {
+      id: 'char-456',
+      __typename: 'PlanGeneralCharacteristics',
+      existingModel: '12',
+      keyCharacteristics: [],
+      geographiesTargetedTypes: [],
+      geographiesStatesAndTerritories: [],
+      geographiesRegionTypes: [],
+      geographiesTargetedAppliedTo: [],
+      waiversRequiredTypes: []
+    }
+  },
+  modelPlanCollection: [
+    {
+      id: 'uuid-mint-1',
+      modelName: 'B. MINT Model Plan',
+      __typename: 'ModelPlan'
+    }
+  ],
+  existingModelCollection: [
+    {
+      id: 12,
+      modelName: 'A. Existing Model Plan',
+      __typename: 'ExistingModel'
+    }
+  ]
+};
+
+export const modelPlanQuestionsMocks: MockedResponse<
+  GetModelPlanQuestionsQuery,
+  GetModelPlanQuestionsQueryVariables
+>[] = [
+  {
+    request: {
+      query: GetModelPlanQuestionsDocument,
+      variables: { id: modelID }
+    },
+    result: {
+      data: modelPlanQuestionsDataMocks
+    }
+  }
+];
+
+const activeModelWaiversDataMocks: GetActiveModelWaiversQuery = {
+  __typename: 'Query',
+  modelPlan: {
+    __typename: 'ModelPlan',
+    id: modelID,
+    questionnaires: {
+      __typename: 'Questionnaires',
+      waiverAssessmentSurvey: {
+        id: '123',
+        __typename: 'WaiverAssessmentSurvey',
+        modifiesMedicareSavingsPrograms: true,
+        modifiesMedicareSavingsProgramsExample: 'Example',
+        modifiesMedicareSavingsProgramsWhyNot: null,
+        bundlesPayments: false,
+        bundlesPaymentsExample: '',
+        bundlesPaymentsWhyNot: NotSelectedReason.FEEDBACK_AGAINST_USE,
+        offersRiskSharingArrangements: null,
+        offersRiskSharingArrangementsExample: '',
+        offersRiskSharingArrangementsWhyNot: null,
+        impactsSiteOfCarePayments: true,
+        impactsSiteOfCarePaymentsExample: 'Example',
+        impactsSiteOfCarePaymentsWhyNot: null,
+        modifiesCareTeamScopeOfPractice: false,
+        modifiesCareTeamScopeOfPracticeExample: '',
+        modifiesCareTeamScopeOfPracticeWhyNot:
+          NotSelectedReason.FEEDBACK_AGAINST_USE,
+        modifiesCareDeliveryWithClaimsBasedPayments: false,
+        modifiesCareDeliveryWithClaimsBasedPaymentsExample: '',
+        modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot: null,
+        modifiesQualityMeasurementsOrPaymentsViaWaivers: false,
+        modifiesQualityMeasurementsOrPaymentsViaWaiversExample: '',
+        modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot: null,
+        impactsMedicaidOnlyBeneficiaries: true,
+        impactsMedicaidOnlyBeneficiariesExample: 'Example',
+        impactsMedicaidOnlyBeneficiariesWhyNot: null,
+        impactsHomeCommunityBasedServicePayments: false,
+        impactsHomeCommunityBasedServicePaymentsExample: '',
+        impactsHomeCommunityBasedServicePaymentsWhyNot:
+          NotSelectedReason.FEEDBACK_AGAINST_USE,
+        impactsManagedCareWaivers: false,
+        impactsManagedCareWaiversExample: '',
+        impactsManagedCareWaiversWhyNot: null
+      }
+    },
+    waiverInfo: {
+      __typename: 'WaiverInfo',
+      commonWaivers: [{ __typename: 'CommonWaiver', id: 'common_123' }]
+    }
+  }
+};
+
+export const ActiveModelWaiversMocks: MockedResponse<
+  GetActiveModelWaiversQuery,
+  GetActiveModelWaiversQueryVariables
+>[] = [
+  {
+    request: {
+      query: GetActiveModelWaiversDocument,
+      variables: { id: modelID }
+    },
+    result: {
+      data: activeModelWaiversDataMocks
     }
   }
 ];
@@ -222,6 +414,7 @@ export const collaborationAreaData: GetCollaborationAreaQuery['modelPlan'] = {
   taskListStatus: TaskStatus.IN_PROGRESS,
   tasks: [],
   modelName: 'Test',
+  abbreviation: 'TST',
   createdDts: '2022-05-12T15:01:39.190679Z',
   mostRecentEdit: {
     __typename: 'TranslatedAudit',
@@ -238,6 +431,8 @@ export const collaborationAreaData: GetCollaborationAreaQuery['modelPlan'] = {
     id: '123',
     modifiedDts: null,
     status: TaskStatus.READY,
+    readyForClearanceDts: null,
+    readyForClearanceByUserAccount: null,
     modifiedByUserAccount: {
       __typename: 'UserAccount',
       commonName: 'John Doe'
@@ -248,6 +443,8 @@ export const collaborationAreaData: GetCollaborationAreaQuery['modelPlan'] = {
     id: '7865676',
     modifiedDts: '',
     status: TaskStatus.IN_PROGRESS,
+    readyForClearanceDts: null,
+    readyForClearanceByUserAccount: null,
     modifiedByUserAccount: {
       __typename: 'UserAccount',
       commonName: 'John Doe'
@@ -258,6 +455,8 @@ export const collaborationAreaData: GetCollaborationAreaQuery['modelPlan'] = {
     id: '54234',
     modifiedDts: '',
     status: TaskStatus.IN_PROGRESS,
+    readyForClearanceDts: null,
+    readyForClearanceByUserAccount: null,
     modifiedByUserAccount: {
       __typename: 'UserAccount',
       commonName: 'John Doe'
@@ -268,6 +467,8 @@ export const collaborationAreaData: GetCollaborationAreaQuery['modelPlan'] = {
     id: '46246356',
     modifiedDts: '',
     status: TaskStatus.IN_PROGRESS,
+    readyForClearanceDts: null,
+    readyForClearanceByUserAccount: null,
     modifiedByUserAccount: {
       __typename: 'UserAccount',
       commonName: 'John Doe'
@@ -278,6 +479,8 @@ export const collaborationAreaData: GetCollaborationAreaQuery['modelPlan'] = {
     id: '09865643',
     modifiedDts: '',
     status: TaskStatus.IN_PROGRESS,
+    readyForClearanceDts: null,
+    readyForClearanceByUserAccount: null,
     modifiedByUserAccount: {
       __typename: 'UserAccount',
       commonName: 'John Doe'
@@ -288,6 +491,8 @@ export const collaborationAreaData: GetCollaborationAreaQuery['modelPlan'] = {
     id: '8756435235',
     modifiedDts: '',
     status: TaskStatus.IN_PROGRESS,
+    readyForClearanceDts: null,
+    readyForClearanceByUserAccount: null,
     modifiedByUserAccount: {
       __typename: 'UserAccount',
       commonName: 'John Doe'
@@ -318,6 +523,7 @@ export const collaborationAreaData: GetCollaborationAreaQuery['modelPlan'] = {
     {
       __typename: 'PlanDiscussion',
       id: '123',
+      topic: DiscussionTopicType.OTHER,
       content: {
         __typename: 'TaggedContent',
         rawContent: 'This is a question.'
@@ -329,6 +535,7 @@ export const collaborationAreaData: GetCollaborationAreaQuery['modelPlan'] = {
     {
       __typename: 'PlanDiscussion',
       id: '456',
+      topic: DiscussionTopicType.MODEL_PLAN_ALL,
       content: {
         __typename: 'TaggedContent',
         rawContent: 'This is a second question.'
@@ -360,6 +567,8 @@ export const collaborationAreaData: GetCollaborationAreaQuery['modelPlan'] = {
       commonName: 'Jane Doe'
     },
     status: TaskStatus.IN_PROGRESS,
+    readyForClearanceDts: null,
+    readyForClearanceByUserAccount: null,
     datesAddedCount: 3,
     upcomingTimelineDate: {
       __typename: 'UpcomingTimelineDate',

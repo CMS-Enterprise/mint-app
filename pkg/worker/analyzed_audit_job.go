@@ -12,6 +12,7 @@ import (
 
 	"github.com/cms-enterprise/mint-app/pkg/graph/resolvers"
 	"github.com/cms-enterprise/mint-app/pkg/logfields"
+	"github.com/cms-enterprise/mint-app/pkg/storage"
 )
 
 /*
@@ -66,7 +67,7 @@ func (w *Worker) AnalyzedAuditJob(ctx context.Context, args ...interface{}) erro
 	_, err = resolvers.AnalyzeModelPlanForAnalyzedAudit(ctx, w.Store, logger, dayToAnalyze, modelPlanID)
 
 	if err != nil {
-		logger.Error("issue executing analyzed audit job", zap.Error(err))
+		logger.ErrorOrWarn("issue executing analyzed audit job", zap.Error(err))
 		return err
 	}
 	return nil
@@ -85,7 +86,7 @@ func (w *Worker) AnalyzedAuditBatchJob(ctx context.Context, args ...interface{})
 	}
 
 	dayToAnalyze := args[0]
-	modelPlans, err := w.Store.ModelPlanCollection(logger, false)
+	modelPlans, err := storage.ModelPlanCollection(w.Store, logger, false)
 	if err != nil {
 		return err
 	}
@@ -109,7 +110,7 @@ func (w *Worker) AnalyzedAuditBatchJob(ctx context.Context, args ...interface{})
 				innerLogger.Info("pushing analyzed audit job")
 				err = batch.Push(job)
 				if err != nil {
-					innerLogger.Error("issue pushing the analyzed audit job", zap.Error(err))
+					innerLogger.ErrorOrWarn("issue pushing the analyzed audit job", zap.Error(err))
 					return err
 				}
 			}

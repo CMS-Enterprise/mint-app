@@ -11,6 +11,9 @@ var modelPlanUpdateSQL string
 //go:embed SQL/model_plan/get_by_id.sql
 var modelPlanGetByIDSQL string
 
+//go:embed SQL/model_plan/get_by_id_for_update.sql
+var modelPlanGetByIDForUpdateSQL string
+
 //go:embed SQL/model_plan/get_by_name.sql
 var modelPlanGetByNameSQL string
 
@@ -20,17 +23,11 @@ var modelPlanCollectionWhereArchivedSQL string
 //go:embed SQL/model_plan/collection_by_collaborator.sql
 var modelPlanCollectionByCollaboratorSQL string
 
-//go:embed SQL/model_plan/collection_with_crtdl.sql
-var modelPlanCollectionWithCRTDlSQL string
-
 //go:embed SQL/model_plan/collection_approaching_clearance.sql
 var modelPlanCollectionApproachingClearanceSQL string
 
 //go:embed SQL/model_plan/collection_where_newly_created.sql
 var modelPlanCollectionWhereNewlyCreatedSQL string
-
-//go:embed SQL/model_plan/delete_by_id.sql
-var modelPlanDeleteByID string
 
 //go:embed SQL/model_plan/get_by_id_LOADER.sql
 var modelPlanGetByIDLoaderSQL string
@@ -57,13 +54,12 @@ type modelPlanScripts struct {
 	Create                           string
 	Update                           string
 	GetByID                          string
+	GetByIDForUpdate                 string
 	GetByName                        string
 	CollectionWhereArchived          string
 	CollectionByCollaborator         string
-	CollectionWithCRTDL              string
 	CollectionApproachingClearance   string
 	CollectionWhereNewlyCreated      string
-	DeleteByID                       string
 	GetByIDLoader                    string
 	GetByCTATRequestIDLoader         string
 	GetByMTOSolutionKeyLoader        string
@@ -78,13 +74,12 @@ var ModelPlan = modelPlanScripts{
 	Create:                           modelPlanCreateSQL,
 	Update:                           modelPlanUpdateSQL,
 	GetByID:                          modelPlanGetByIDSQL,
+	GetByIDForUpdate:                 modelPlanGetByIDForUpdateSQL,
 	GetByName:                        modelPlanGetByNameSQL,
 	CollectionWhereArchived:          modelPlanCollectionWhereArchivedSQL,
 	CollectionByCollaborator:         modelPlanCollectionByCollaboratorSQL,
-	CollectionWithCRTDL:              modelPlanCollectionWithCRTDlSQL,
 	CollectionApproachingClearance:   modelPlanCollectionApproachingClearanceSQL,
 	CollectionWhereNewlyCreated:      modelPlanCollectionWhereNewlyCreatedSQL,
-	DeleteByID:                       modelPlanDeleteByID,
 	GetByIDLoader:                    modelPlanGetByIDLoaderSQL,
 	GetByCTATRequestIDLoader:         modelPlanGetByCTATRequestIDLoaderSQL,
 	GetByMTOSolutionKeyLoader:        modelPlanGetByMTOCommonSolutionKeySQL,

@@ -21,6 +21,7 @@ const (
 	TNActivity                         TableName = "activity"
 	TNAnalyzedAudit                    TableName = "analyzed_audit"
 	TNDiscussionReply                  TableName = "discussion_reply"
+	TNCTATDiscussion                   TableName = "ctat_discussion"
 	TNCTATRequest                      TableName = "ctat_request"
 	TNCTATRequestDocument              TableName = "ctat_request_document"
 	TNCTATRequestModelPlanLink         TableName = "ctat_request_model_plan_link"
@@ -35,6 +36,7 @@ const (
 	TNPlanDiscussion                   TableName = "plan_discussion"
 	TNPlanDocument                     TableName = "plan_document"
 	TNPlanDocumentSolutionLink         TableName = "plan_document_solution_link"
+	TNPlanTaskDocumentLink             TableName = "plan_task_document_link"
 	TNPlanFavorite                     TableName = "plan_favorite"
 	TNPlanGeneralCharacteristics       TableName = "plan_general_characteristics"
 	TNPlanOpsEvalAndLearning           TableName = "plan_ops_eval_and_learning"
@@ -53,6 +55,7 @@ const (
 	TNUserViewCustomization            TableName = "user_view_customization"
 	TNPlanDataExchangeApproach         TableName = "plan_data_exchange_approach"
 	TNIddocQuestionnaire               TableName = "iddoc_questionnaire"
+	TNWaiverAssessmentSurvey           TableName = "waiver_assessment_survey"
 	TNMTOCategory                      TableName = "mto_category"
 	TNMTOMilestone                     TableName = "mto_milestone"
 	TNMTOSolution                      TableName = "mto_solution"
@@ -75,6 +78,9 @@ const (
 	TNMTOMilestoneNote                 TableName = "mto_milestone_note"
 	TNKeyContact                       TableName = "key_contact"
 	TNKeyContactCategory               TableName = "key_contact_category"
+	TNWaiver                           TableName = "waiver"
+	TNSuggestedWaiver                  TableName = "suggested_waiver"
+	TNCommonWaiver                     TableName = "common_waiver"
 
 	/*************DEPRECATED****************/
 	TNOperationalNeed                    TableName = "operational_need"

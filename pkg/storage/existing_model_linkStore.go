@@ -3,7 +3,10 @@ package storage
 import (
 	"go.uber.org/zap"
 
+	"github.com/jmoiron/sqlx"
+
 	"github.com/cms-enterprise/mint-app/pkg/sqlqueries"
+	"github.com/cms-enterprise/mint-app/pkg/sqlutils"
 
 	"github.com/google/uuid"
 
@@ -15,14 +18,15 @@ import (
 )
 
 // GetExistingModelLinkNamesByModelPlanIDAndFieldNameLOADER returns the plan GeneralCharacteristics for a slice of model plan ids and field Names
-func (s *Store) GetExistingModelLinkNamesByModelPlanIDAndFieldNameLOADER(
+func GetExistingModelLinkNamesByModelPlanIDAndFieldNameLOADER(
+	np sqlutils.NamedPreparer,
 	logger *zap.Logger,
 	paramTableJSON string,
 ) ([]*models.ExistingModelLinks, error) {
 
 	var linkSlice []*models.ExistingModelLinks
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.ExistingModelLink.GetNamesByModelPlanIDAndFieldName)
+	stmt, err := np.PrepareNamed(sqlqueries.ExistingModelLink.GetNamesByModelPlanIDAndFieldName)
 	if err != nil {
 		return nil, err
 	}
@@ -42,14 +46,15 @@ func (s *Store) GetExistingModelLinkNamesByModelPlanIDAndFieldNameLOADER(
 }
 
 // ExistingModelLinkGetByModelPlanIDAndFieldNameLOADER returns the plan GeneralCharacteristics for a slice of model plan ids
-func (s *Store) ExistingModelLinkGetByModelPlanIDAndFieldNameLOADER(
+func ExistingModelLinkGetByModelPlanIDAndFieldNameLOADER(
+	np sqlutils.NamedPreparer,
 	logger *zap.Logger,
 	paramTableJSON string,
 ) ([]*models.ExistingModelLink, error) {
 
 	var linkSlice []*models.ExistingModelLink
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.ExistingModelLink.GetByModelPlanIDAndFieldNameLoader)
+	stmt, err := np.PrepareNamed(sqlqueries.ExistingModelLink.GetByModelPlanIDAndFieldNameLoader)
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +74,8 @@ func (s *Store) ExistingModelLinkGetByModelPlanIDAndFieldNameLOADER(
 }
 
 // ExistingModelLinksUpdate creates a new links that don't yet exist, deletes ones that are no longer provided,
-func (s *Store) ExistingModelLinksUpdate(
+func ExistingModelLinksUpdate(
+	tx *sqlx.Tx,
 	logger *zap.Logger,
 	userID uuid.UUID,
 	modelPlanID uuid.UUID,
@@ -77,9 +83,6 @@ func (s *Store) ExistingModelLinksUpdate(
 	existingModelIDs []int,
 	currentModelPlanIDs []uuid.UUID,
 ) ([]*models.ExistingModelLink, error) {
-
-	tx := s.db.MustBegin()
-	defer tx.Rollback()
 
 	err := setCurrentSessionUserVariable(tx, userID)
 	if err != nil {
@@ -110,20 +113,15 @@ func (s *Store) ExistingModelLinksUpdate(
 		return nil, err
 	}
 
-	err = tx.Commit()
-	if err != nil {
-		return nil, err
-	}
-
 	return linkSlice, nil
 }
 
 // ExistingModelLinkGetByID returns an an existing model link by ID
-func (s *Store) ExistingModelLinkGetByID(logger *zap.Logger, id uuid.UUID) (*models.ExistingModelLink, error) {
+func ExistingModelLinkGetByID(np sqlutils.NamedPreparer, logger *zap.Logger, id uuid.UUID) (*models.ExistingModelLink, error) {
 
 	link := models.ExistingModelLink{}
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.ExistingModelLink.GetByID)
+	stmt, err := np.PrepareNamed(sqlqueries.ExistingModelLink.GetByID)
 	if err != nil {
 		return nil, err
 	}

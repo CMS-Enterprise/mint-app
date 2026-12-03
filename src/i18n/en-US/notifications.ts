@@ -87,10 +87,41 @@ const notifications = {
         text: ' marked the 4i/ACO-OS questionnaire complete for {{-modelName}}.',
         cta: 'View questionnaire'
       },
+      WAIVER_ASSESSMENT_SURVEY_MARKED_COMPLETE: {
+        text: ' marked the waiver assessment survey complete for {{-modelName}}.',
+        cta: 'View questionnaire'
+      },
       MTO_READY_FOR_REVIEW: {
         text: ' marked the model-to-operations matrix (MTO) for {{-modelName}} as ready for review.',
         cta: 'View MTO'
+      },
+      NEW_TASK_ADDED: {
+        text: ' added a new task for {{-modelName}}.',
+        cta: 'View tasks'
+      },
+      TASK_COMPLETED: {
+        text: ' marked a task as complete for {{-modelName}}.',
+        cta: 'View tasks'
+      },
+      MODEL_FOLLOWER_UPDATE: {
+        text: ' sent a message about {{-modelName}}.',
+        cta: {
+          view: 'View message',
+          hide: 'Hide message'
+        }
       }
+    },
+    modelFollowerUpdate: {
+      heading: 'A model ({{-abbreviation}}) has shared a message',
+      category: 'Category',
+      status: 'Status',
+      lastUpdated: 'Last updated',
+      modelLeads: 'Model lead(s)',
+      toBeDetermined: 'To be determined',
+      viewDetails: 'View more details in MINT',
+      newMessage: 'New message:',
+      footer:
+        'You received this notification because you are currently following this model. To stop receiving notifications for this model, unfollow it in MINT or adjust your <link1>notification settings</link1>.'
     },
     dailyDigest: {
       heading: 'Your daily updates',
@@ -104,6 +135,8 @@ const notifications = {
       discussionActivity: 'New activity in Discussions',
       dataExchangeApproachComplete: 'Data exchange approach is complete',
       iddocQuestionnaireComplete: '4i and ACO-OS questionnaire is complete',
+      waiverAssessmentSurveyMarkedComplete:
+        'Waiver assessment survey is complete',
       readyForReview: '{{-taskSection}} is ready for review ',
       readyForClearance: '{{-taskSection}}  is ready for clearance',
       updatesTo: 'Updates to {{-taskSection}}',
@@ -116,6 +149,7 @@ const notifications = {
         plan_basics: 'Model Basics',
         plan_data_exchange_approach: 'Data exchange approach',
         plan_timeline: 'Model timeline',
+        waiver_assessment_survey: 'Waiver assessment survey',
         mto_category: 'Model-to-operations matrix (MTO)',
         mto_common_milestones: 'Model-to-operations matrix (MTO)',
         mto_common_solutions: 'Model-to-operations matrix (MTO)',
@@ -179,6 +213,11 @@ const notifications = {
             disable: ['IN_APP']
           },
           {
+            name: 'modelFollowerUpdate',
+            copy: 'When a model I follow sends an update message',
+            disable: ['IN_APP']
+          },
+          {
             name: 'addedAsCollaborator',
             copy: 'When I’m added as a collaborator to a Model Plan',
             disable: ['IN_APP']
@@ -209,6 +248,14 @@ const notifications = {
           {
             name: 'incorrectModelStatus',
             copy: 'When MINT detects an incorrect model status'
+          },
+          {
+            name: 'newTaskAdded',
+            copy: 'When there is a new task for your model'
+          },
+          {
+            name: 'taskCompleted',
+            copy: 'When a task has been completed for your model'
           }
         ]
       },
@@ -245,6 +292,13 @@ const notifications = {
             notificationType: 'iddocQuestionnaireCompletedNotificationType'
           },
           {
+            name: 'waiverAssessmentSurveyMarkedComplete',
+            copy: 'When a waiver assessment survey is completed',
+            modelSpecific: 'whichModelTypes',
+            notificationType:
+              'waiverAssessmentSurveyMarkedCompleteNotificationType'
+          },
+          {
             name: 'mtoReadyForReview',
             copy: 'When a model-to-operations matrix (MTO) is ready for review',
             modelSpecific: 'whichModelTypes',
@@ -276,12 +330,16 @@ const notifications = {
       activityType: {
         INCORRECT_MODEL_STATUS: 'when MINT detects an incorrect model status',
         NEW_MODEL_PLAN: 'when a new Model Plan is created',
+        NEW_TASK_ADDED: 'when new tasks are available for a model',
+        TASK_COMPLETED: 'when a task is completed',
         NEW_DISCUSSION_ADDED: 'when a new discussion is added',
         DATES_CHANGED: 'when model dates change',
         DATA_EXCHANGE_APPROACH_MARKED_COMPLETE:
           'when a data exchange approach is completed',
         IDDOC_QUESTIONNAIRE_COMPLETED:
           'when a 4i/ACO-OS questionnaire is completed',
+        WAIVER_ASSESSMENT_SURVEY_MARKED_COMPLETE:
+          'when a waiver assessment survey is completed',
         MTO_READY_FOR_REVIEW: 'when an MTO is marked ready for review'
       }
     }

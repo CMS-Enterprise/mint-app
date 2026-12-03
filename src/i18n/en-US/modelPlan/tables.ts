@@ -59,6 +59,7 @@ export const tables: Record<TableName, Omit<EnumTranslation, '__typename'>> = {
     generalName: 'Participants and providers'
   },
   [TableName.PLAN_PAYMENTS]: { generalName: 'Payments' },
+  [TableName.PLAN_TASK]: { generalName: 'Tasks' },
   [TableName.PLAN_TDL]: {
     generalName: 'TDLs',
     groupedName: 'FFS CRs and TDLs'
@@ -125,6 +126,12 @@ export const tables: Record<TableName, Omit<EnumTranslation, '__typename'>> = {
   },
   [TableName.PLAN_TIMELINE]: {
     generalName: 'Timeline'
+  },
+  [TableName.WAIVER_ASSESSMENT_SURVEY]: {
+    generalName: 'Waiver assessment survey'
+  },
+  [TableName.WAIVER]: {
+    generalName: 'Waiver assessment survey'
   },
   [TableName.MTO_MILESTONE_NOTE]: {
     generalName: 'MTO milestone note'

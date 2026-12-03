@@ -5,30 +5,26 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/samber/lo"
-	"github.com/spf13/viper"
-
-	"github.com/cms-enterprise/mint-app/pkg/echimpcache"
-	"github.com/cms-enterprise/mint-app/pkg/helpers"
-	"github.com/cms-enterprise/mint-app/pkg/notifications"
-	"github.com/cms-enterprise/mint-app/pkg/s3"
-
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
+	"github.com/samber/lo"
+	"github.com/spf13/viper"
 	"go.uber.org/zap"
-
-	"github.com/cms-enterprise/mint-app/pkg/email"
-	"github.com/cms-enterprise/mint-app/pkg/shared/oddmail"
-	"github.com/cms-enterprise/mint-app/pkg/sqlutils"
-	"github.com/cms-enterprise/mint-app/pkg/storage/loaders"
-
-	"github.com/cms-enterprise/mint-app/pkg/graph/model"
-	"github.com/cms-enterprise/mint-app/pkg/userhelpers"
 
 	"github.com/cms-enterprise/mint-app/pkg/authentication"
 	"github.com/cms-enterprise/mint-app/pkg/constants"
+	"github.com/cms-enterprise/mint-app/pkg/echimpcache"
+	"github.com/cms-enterprise/mint-app/pkg/email"
+	"github.com/cms-enterprise/mint-app/pkg/graph/model"
+	"github.com/cms-enterprise/mint-app/pkg/helpers"
 	"github.com/cms-enterprise/mint-app/pkg/models"
+	"github.com/cms-enterprise/mint-app/pkg/notifications"
+	"github.com/cms-enterprise/mint-app/pkg/s3"
+	"github.com/cms-enterprise/mint-app/pkg/shared/oddmail"
+	"github.com/cms-enterprise/mint-app/pkg/sqlutils"
 	"github.com/cms-enterprise/mint-app/pkg/storage"
+	"github.com/cms-enterprise/mint-app/pkg/storage/loaders"
+	"github.com/cms-enterprise/mint-app/pkg/userhelpers"
 )
 
 // ModelPlanRecentEditTables is a list of tables that are used to determine the most recent edits to a model plan.
@@ -92,18 +88,14 @@ func ModelPlanCreate(
 
 		userAccount := principal.Account()
 
-		createdPlan, err := store.ModelPlanCreate(tx, logger, plan)
+		createdPlan, err := storage.ModelPlanCreate(tx, logger, plan)
 		if err != nil {
 			return nil, err
 		}
 
-		// Create default tasks for the model plan
-		for _, key := range []models.PlanTaskKey{
-			models.PlanTaskKeyModelPlan,
-			models.PlanTaskKeyMto,
-			models.PlanTaskKeyDataExchange,
-		} {
-			task := models.NewPlanTask(userAccount.ID, createdPlan.ID, key, models.PlanTaskStatusToDo)
+		// Create default tasks for the model plan.
+		for _, defaultTask := range models.DefaultPlanTasks {
+			task := models.NewPlanTask(userAccount.ID, createdPlan.ID, defaultTask.Key, defaultTask.State)
 			_, err = storage.PlanTaskCreate(tx, logger, task)
 			if err != nil {
 				return nil, err
@@ -115,7 +107,7 @@ func ModelPlanCreate(
 		// Create a default plan basics object
 		basics := models.NewPlanBasics(baseTaskListUser)
 
-		_, err = store.PlanBasicsCreate(tx, logger, basics)
+		_, err = storage.PlanBasicsCreate(tx, logger, basics)
 		if err != nil {
 			return nil, err
 		}
@@ -123,7 +115,7 @@ func ModelPlanCreate(
 		// Create a default plan general characteristics object
 		generalCharacteristics := models.NewPlanGeneralCharacteristics(baseTaskListUser)
 
-		_, err = store.PlanGeneralCharacteristicsCreate(tx, logger, generalCharacteristics)
+		_, err = storage.PlanGeneralCharacteristicsCreate(tx, logger, generalCharacteristics)
 		if err != nil {
 			return nil, err
 		}
@@ -131,7 +123,7 @@ func ModelPlanCreate(
 		// Create a default Plan Beneficiaries object
 		beneficiaries := models.NewPlanBeneficiaries(baseTaskListUser)
 
-		_, err = store.PlanBeneficiariesCreate(tx, logger, beneficiaries)
+		_, err = storage.PlanBeneficiariesCreate(tx, logger, beneficiaries)
 		if err != nil {
 			return nil, err
 		}
@@ -139,7 +131,7 @@ func ModelPlanCreate(
 		//Create a default Plan Participants and Providers object
 		participantsAndProviders := models.NewPlanParticipantsAndProviders(baseTaskListUser)
 
-		_, err = store.PlanParticipantsAndProvidersCreate(tx, logger, participantsAndProviders)
+		_, err = storage.PlanParticipantsAndProvidersCreate(tx, logger, participantsAndProviders)
 		if err != nil {
 			return nil, err
 		}
@@ -147,7 +139,7 @@ func ModelPlanCreate(
 		//Create default Plan OpsEvalAndLearning object
 		opsEvalAndLearning := models.NewPlanOpsEvalAndLearning(baseTaskListUser)
 
-		_, err = store.PlanOpsEvalAndLearningCreate(tx, logger, opsEvalAndLearning)
+		_, err = storage.PlanOpsEvalAndLearningCreate(tx, logger, opsEvalAndLearning)
 		if err != nil {
 			return nil, err
 		}
@@ -155,7 +147,7 @@ func ModelPlanCreate(
 		//Create default PlanPayments object
 		planPayments := models.NewPlanPayments(baseTaskListUser)
 
-		_, err = store.PlanPaymentsCreate(tx, logger, planPayments)
+		_, err = storage.PlanPaymentsCreate(tx, logger, planPayments)
 		if err != nil {
 			return nil, err
 		}
@@ -182,10 +174,18 @@ func ModelPlanCreate(
 			return nil, err
 		}
 
+		// Create default Waiver Assessment Survey object
+		waiverAssessmentSurvey := models.NewWaiverAssessmentSurvey(baseTaskListUser.CreatedBy, baseTaskListUser.ModelPlanID)
+
+		_, err = storage.WaiverAssessmentSurveyCreate(tx, logger, waiverAssessmentSurvey)
+		if err != nil {
+			return nil, err
+		}
+
 		// Create a default planTimeline object
 		planTimeline := models.NewPlanTimeline(baseTaskListUser)
 
-		_, err = store.PlanTimelineCreate(tx, logger, planTimeline)
+		_, err = storage.PlanTimelineCreate(tx, logger, planTimeline)
 		if err != nil {
 			return nil, err
 		}
@@ -212,7 +212,7 @@ func ModelPlanCreate(
 			return nil, err
 		}
 
-		notifPreferences, err := store.UserAccountNotificationPreferencesNewModelPlan(tx)
+		notifPreferences, err := storage.UserAccountNotificationPreferencesNewModelPlan(tx)
 		if err != nil {
 			return nil, err
 		}
@@ -313,7 +313,7 @@ func sendModelPlanCreatedEmail(
 
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		[]string{},
+		nil,
 		nil,
 		emailSubject,
 		"text/html",
@@ -327,65 +327,104 @@ func sendModelPlanCreatedEmail(
 }
 
 // ModelPlanUpdate implements resolver logic to update a model plan
-func ModelPlanUpdate(logger *zap.Logger, id uuid.UUID, changes map[string]interface{}, principal authentication.Principal, store *storage.Store) (*models.ModelPlan, error) {
-	// Get existing plan
-	existingPlan, err := store.ModelPlanGetByID(store, logger, id)
+func ModelPlanUpdate(
+	ctx context.Context,
+	logger *zap.Logger,
+	id uuid.UUID,
+	changes map[string]interface{},
+	principal authentication.Principal,
+	store *storage.Store,
+	emailService oddmail.EmailService,
+	addressBook email.AddressBook,
+) (*models.ModelPlan, error) {
+	var taskUpdates []*models.PlanTaskWithPreviousState
+	updatedPlan, err := sqlutils.WithTransaction(store, func(tx *sqlx.Tx) (*models.ModelPlan, error) {
+		// Get existing plan
+		existingPlan, err := storage.ModelPlanGetByID(tx, logger, id)
+		if err != nil {
+			return nil, err
+		}
+
+		oldStatus := existingPlan.Status
+
+		err = BaseStructPreUpdate(logger, existingPlan, changes, principal, tx, true, true)
+		if err != nil {
+			return nil, err
+		}
+
+		retPlan, err := storage.ModelPlanUpdate(tx, logger, existingPlan)
+		if err != nil {
+			return nil, err
+		}
+
+		// Plan tasks: CLEARED model status completes MODEL_PLAN and DATA_EXCHANGE tasks
+		if oldStatus != models.ModelStatusCleared && retPlan.Status == models.ModelStatusCleared {
+			updates, updErr := updatePlanTaskStateOnModelCleared(ctx, tx, logger, retPlan.ID, principal)
+			if updErr != nil {
+				return nil, updErr
+			}
+			taskUpdates = append(taskUpdates, updates...)
+		}
+
+		// Plan tasks: Regress DATA_EXCHANGE and MODEL_PLAN tasks if model status moves backwards from CLEARED
+		if oldStatus == models.ModelStatusCleared &&
+			models.GetModelStatusChronologicalIndex(retPlan.Status) < models.GetModelStatusChronologicalIndex(models.ModelStatusCleared) {
+			updates, updErr := UpdatePlanTaskStateOnModelNoLongerCleared(ctx, tx, logger, retPlan.ID, principal)
+			if updErr != nil {
+				return nil, updErr
+			}
+			taskUpdates = append(taskUpdates, updates...)
+		}
+
+		// Plan tasks: ACTIVE model status completes MTO task
+		if oldStatus != models.ModelStatusActive && retPlan.Status == models.ModelStatusActive {
+			updates, updErr := UpdatePlanTaskStateOnModelActive(ctx, tx, logger, retPlan.ID, principal)
+			if updErr != nil {
+				return nil, updErr
+			}
+			taskUpdates = append(taskUpdates, updates...)
+		}
+		// Plan tasks: Regress MTO task if model status moves backwards from ACTIVE
+		if oldStatus == models.ModelStatusActive &&
+			models.GetModelStatusChronologicalIndex(retPlan.Status) < models.GetModelStatusChronologicalIndex(models.ModelStatusActive) {
+			updates, updErr := UpdatePlanTaskStateOnModelNoLongerActive(ctx, tx, logger, retPlan.ID, principal)
+			if updErr != nil {
+				return nil, updErr
+			}
+			taskUpdates = append(taskUpdates, updates...)
+		}
+
+		// Plan tasks: APPROVED_ICIP availability depends on the model status
+		if oldStatus != retPlan.Status {
+			update, updErr := UpdatePlanTaskStateOnApprovedIcipSync(ctx, tx, logger, retPlan.ID, principal)
+			if updErr != nil {
+				return nil, updErr
+			}
+			if update != nil {
+				taskUpdates = append(taskUpdates, update)
+			}
+		}
+
+		return retPlan, err
+	})
 	if err != nil {
 		return nil, err
 	}
-
-	oldStatus := existingPlan.Status
-
-	err = BaseStructPreUpdate(logger, existingPlan, changes, principal, store, true, true)
-	if err != nil {
-		return nil, err
-	}
-
-	retPlan, err := storage.ModelPlanUpdate(store, logger, existingPlan)
-	if err != nil {
-		return nil, err
-	}
-
-	// Plan tasks: CLEARED model status completes MODEL_PLAN and DATA_EXCHANGE tasks
-	if oldStatus != models.ModelStatusCleared && retPlan.Status == models.ModelStatusCleared {
-		updErr := UpdatePlanTaskStatusOnModelCleared(store, logger, retPlan.ID, principal, store)
-		if updErr != nil {
-			return nil, updErr
+	// Email delivery cannot be rolled back, so send only after the task updates commit.
+	for _, update := range taskUpdates {
+		if update.PreviousState != models.PlanTaskStateComplete && update.State == models.PlanTaskStateComplete {
+			trySendPlanTaskCompletedEmails(ctx, store, logger, id, &update.PlanTask, principal, emailService, addressBook)
+		}
+		if update.PreviousState != models.PlanTaskStateToDo && update.State == models.PlanTaskStateToDo {
+			trySendPlanTaskNewAvailableEmails(ctx, store, logger, id, &update.PlanTask, principal.Account().ID, emailService, addressBook)
 		}
 	}
-
-	// Plan tasks: Regress DATA_EXCHANGE and MODEL_PLAN tasks if model status moves backwards from CLEARED
-	if oldStatus == models.ModelStatusCleared &&
-		models.GetModelStatusChronologicalIndex(retPlan.Status) < models.GetModelStatusChronologicalIndex(models.ModelStatusCleared) {
-		updErr := UpdatePlanTaskStatusOnModelNoLongerCleared(store, logger, retPlan.ID, principal, store)
-		if updErr != nil {
-			return nil, updErr
-		}
-	}
-
-	// Plan tasks: ACTIVE model status completes MTO task
-	if oldStatus != models.ModelStatusActive && retPlan.Status == models.ModelStatusActive {
-		updErr := UpdatePlanTaskStatusOnModelActive(store, logger, retPlan.ID, principal, store)
-		if updErr != nil {
-			return nil, updErr
-		}
-	}
-	// Plan tasks: Regress MTO task if model status moves backwards from ACTIVE
-	if oldStatus == models.ModelStatusActive &&
-		models.GetModelStatusChronologicalIndex(retPlan.Status) < models.GetModelStatusChronologicalIndex(models.ModelStatusActive) {
-		updErr := UpdatePlanTaskStatusOnModelNoLongerActive(store, logger, retPlan.ID, principal, store)
-		if updErr != nil {
-			return nil, updErr
-		}
-	}
-
-	return retPlan, err
-
+	return updatedPlan, nil
 }
 
 // ModelPlanGetByID implements resolver logic to get a model plan by its ID
 func ModelPlanGetByID(logger *zap.Logger, id uuid.UUID, store *storage.Store) (*models.ModelPlan, error) {
-	plan, err := store.ModelPlanGetByID(store, logger, id)
+	plan, err := storage.ModelPlanGetByID(store, logger, id)
 	if err != nil {
 		return nil, err
 	}
@@ -400,7 +439,7 @@ func ModelPlanGetByIDLOADER(ctx context.Context, id uuid.UUID) (*models.ModelPla
 
 // ModelPlanGetSampleModel returns the sample model plan
 func ModelPlanGetSampleModel(logger *zap.Logger, store *storage.Store) (*models.ModelPlan, error) {
-	plan, err := store.ModelPlanGetByName(logger, constants.SampleModelName)
+	plan, err := storage.ModelPlanGetByName(store, logger, constants.SampleModelName)
 	if err != nil {
 		return nil, err
 	}
@@ -433,17 +472,17 @@ func ModelPlanCollection(ctx context.Context, echimpS3Client *s3.S3Client, viper
 	var err error
 	switch filter {
 	case model.ModelPlanFilterIncludeAll:
-		modelPlans, err = store.ModelPlanCollection(logger, false)
+		modelPlans, err = storage.ModelPlanCollection(store, logger, false)
 	case model.ModelPlanFilterCollabOnly:
-		modelPlans, err = store.ModelPlanCollectionCollaboratorOnly(logger, false, principal.Account().ID)
+		modelPlans, err = storage.ModelPlanCollectionCollaboratorOnly(store, logger, false, principal.Account().ID)
 	case model.ModelPlanFilterWithCrTdls:
 		modelPlans, err = ModelPlansWithEchimpCRAndTDLS(ctx, echimpS3Client, viperConfig, logger, store)
 	case model.ModelPlanFilterFavorited:
-		modelPlans, err = store.ModelPlanCollectionFavorited(logger, false, principal.Account().ID)
+		modelPlans, err = storage.ModelPlanCollectionFavorited(store, logger, false, principal.Account().ID)
 	case model.ModelPlanFilterApproachingClearance:
 		modelPlans, err = storage.ModelPlanCollectionApproachingClearance(store, logger)
 	case model.ModelPlanFilterNewlyCreated:
-		modelPlans, err = store.ModelPlanCollectionNewlyCreated(logger)
+		modelPlans, err = storage.ModelPlanCollectionNewlyCreated(store, logger)
 	default:
 		modelPlans = nil
 		err = fmt.Errorf("model plan filter not defined for filter: %s", filter)
@@ -456,7 +495,7 @@ func ModelPlanCollection(ctx context.Context, echimpS3Client *s3.S3Client, viper
 func ModelPlanNameHistory(logger *zap.Logger, modelPlanID uuid.UUID, sortDir models.SortDirection, store *storage.Store) ([]string, error) {
 	fieldName := "model_name"
 
-	changes, err := store.AuditChangeCollectionByIDAndTableAndField(logger, "model_plan", modelPlanID, fieldName, sortDir)
+	changes, err := storage.AuditChangeCollectionByIDAndTableAndField(store, logger, "model_plan", modelPlanID, fieldName, sortDir)
 	nameHistory := make([]string, len(changes)) // more efficient than appending
 	for i := 0; i < len(changes); i++ {
 
@@ -620,7 +659,15 @@ func ModelPlanShare(
 
 	// Send email
 	if len(receiverEmails) > 0 {
-		err = emailService.Send(addressBook.DefaultSender, receiverEmails, nil, emailSubject, "text/html", emailBody)
+		err = emailService.Send(
+			addressBook.DefaultSender,
+			nil,
+			nil,
+			emailSubject,
+			"text/html",
+			emailBody,
+			oddmail.WithBCC(receiverEmails),
+		)
 		if err != nil {
 			return false, fmt.Errorf("failed to send email: %w", err)
 		}
@@ -637,7 +684,7 @@ func ModelPlanGetTaskListStatus(
 	models.TaskStatus,
 	error,
 ) {
-	taskListStatus, err := store.ModelPlanGetTaskListStatus(logger, modelPlanID)
+	taskListStatus, err := storage.ModelPlanGetTaskListStatus(store, logger, modelPlanID)
 	if err != nil {
 		return "", err
 	}

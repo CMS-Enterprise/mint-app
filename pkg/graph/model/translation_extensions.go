@@ -44,6 +44,26 @@ func (pGct *PlanGeneralCharacteristicsTranslation) ToMap() (map[string]models.IT
 }
 
 // TableName returns the table name for this translation, satisfying the Translation interface
+func (wast *WaiverAssessmentSurveyTranslation) TableName() models.TableName {
+	return models.TNWaiverAssessmentSurvey
+}
+
+// ToMap translates this translation to a map, satisfying the Translation interface
+func (wast *WaiverAssessmentSurveyTranslation) ToMap() (map[string]models.ITranslationField, error) {
+	return models.StructToTranslationMap(*wast)
+}
+
+// TableName returns the table name for this translation, satisfying the Translation interface
+func (wt *WaiverTranslation) TableName() models.TableName {
+	return models.TNWaiver
+}
+
+// ToMap translates this translation to a map, satisfying the Translation interface
+func (wt *WaiverTranslation) ToMap() (map[string]models.ITranslationField, error) {
+	return models.StructToTranslationMap(*wt)
+}
+
+// TableName returns the table name for this translation, satisfying the Translation interface
 func (pOet *PlanOpsEvalAndLearningTranslation) TableName() models.TableName {
 	return models.TNPlanOpsEvalAndLearning
 }
@@ -290,6 +310,16 @@ func (ctd *CustomTimelineDateTranslation) TableName() models.TableName {
 // ToMap translates this translation to a map, satisfying the Translation interface
 func (ctd *CustomTimelineDateTranslation) ToMap() (map[string]models.ITranslationField, error) {
 	return models.StructToTranslationMap(*ctd)
+}
+
+// TableName returns the table name for this translation, satisfying the Translation interface
+func (ptt *PlanTaskTranslation) TableName() models.TableName {
+	return models.TNPlanTask
+}
+
+// ToMap translates this translation to a map, satisfying the Translation interface
+func (ptt *PlanTaskTranslation) ToMap() (map[string]models.ITranslationField, error) {
+	return models.StructToTranslationMap(*ptt)
 }
 
 // TableName returns the table name for this translation, satisfying the Translation interface

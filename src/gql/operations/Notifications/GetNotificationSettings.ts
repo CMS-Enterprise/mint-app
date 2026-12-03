@@ -6,6 +6,7 @@ export default gql(/* GraphQL */ `
       notificationPreferences {
         id
         dailyDigestComplete
+        modelFollowerUpdate
         addedAsCollaborator
         taggedInDiscussion
         taggedInDiscussionReply
@@ -13,6 +14,8 @@ export default gql(/* GraphQL */ `
         newDiscussionReply
         modelPlanShared
         newModelPlan
+        newTaskAdded
+        taskCompleted
         datesChanged
         newDiscussionAddedNotificationType
         datesChangedNotificationType
@@ -23,6 +26,8 @@ export default gql(/* GraphQL */ `
         incorrectModelStatus
         mtoReadyForReview
         mtoReadyForReviewNotificationType
+        waiverAssessmentSurveyMarkedComplete
+        waiverAssessmentSurveyMarkedCompleteNotificationType
       }
       leadModelPlanCount
     }

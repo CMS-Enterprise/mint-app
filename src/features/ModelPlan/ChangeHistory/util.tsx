@@ -5,6 +5,7 @@ import {
   DatabaseOperation,
   ExisitingModelLinkFieldType,
   GetChangeHistoryQuery,
+  PlanTaskKey,
   TableName,
   TranslatedAuditMetaBaseStruct,
   TranslatedAuditMetaData,
@@ -40,6 +41,7 @@ export type ChangeType =
   | 'newPlan'
   | 'statusUpdate'
   | 'taskListStatusUpdate'
+  | 'planTaskStateUpdate'
   | 'customTimelineUpdate'
   | 'questionnaireTaskListStatusUpdate'
   | 'mtoStatusUpdate'
@@ -85,7 +87,10 @@ export type TranslationTables =
   | TableName.OPERATIONAL_SOLUTION
   | TableName.OPERATIONAL_SOLUTION_SUBTASK
   | TableName.PLAN_DOCUMENT_SOLUTION_LINK
-  | TableName.EXISTING_MODEL_LINK;
+  | TableName.EXISTING_MODEL_LINK
+  | TableName.PLAN_TASK
+  | TableName.WAIVER
+  | TableName.WAIVER_ASSESSMENT_SURVEY;
 
 export type TableWithStatus =
   | TableName.PLAN_BASICS
@@ -96,7 +101,8 @@ export type TableWithStatus =
   | TableName.PLAN_OPS_EVAL_AND_LEARNING
   | TableName.PLAN_PAYMENTS
   | TableName.PLAN_DATA_EXCHANGE_APPROACH
-  | TableName.IDDOC_QUESTIONNAIRE;
+  | TableName.IDDOC_QUESTIONNAIRE
+  | TableName.WAIVER_ASSESSMENT_SURVEY;
 
 export const isTableWithStatus = (
   tableName: TableName
@@ -110,8 +116,51 @@ export const isTableWithStatus = (
     TableName.PLAN_OPS_EVAL_AND_LEARNING,
     TableName.PLAN_PAYMENTS,
     TableName.PLAN_DATA_EXCHANGE_APPROACH,
-    TableName.IDDOC_QUESTIONNAIRE
+    TableName.IDDOC_QUESTIONNAIRE,
+    TableName.WAIVER_ASSESSMENT_SURVEY
   ].includes(tableName);
+};
+
+// PlanTaskKey values whose status is set directly by a user (e.g. via a "mark complete" action),
+// rather than calculated automatically from other model state. Mirrors
+// models.manuallyMarkablePlanTaskKeys in pkg/models/plan_task.go — keep in sync.
+const manuallyMarkablePlanTaskKeys: PlanTaskKey[] = [
+  PlanTaskKey.TWO_PAGER,
+  PlanTaskKey.SIX_PAGER,
+  PlanTaskKey.DRAFT_ICIP,
+  PlanTaskKey.OA_PRESENTATION,
+  PlanTaskKey.APPROVED_ICIP
+];
+
+// The common_name of the MINT system user account (seeded in migrations/V45), used to attribute
+// automatic changes made to a manually-markable task (see below). Mirrors the same check in
+// src/features/Notifications/Home/_components/IndividualNotification.tsx — keep in sync.
+const systemAccountCommonName = 'Mint System Account';
+
+// isPlanTaskAutomaticChange determines whether a plan_task change record represents a status
+// calculated or activated automatically (e.g. MODEL_PLAN/MTO/DATA_EXCHANGE recalculating as a side
+// effect of other edits, SIX_PAGER activating from UPCOMING to TO_DO when TWO_PAGER is marked
+// complete, OA_PRESENTATION activating when SIX_PAGER is marked complete, or PREPARE_FOR_CLEARANCE
+// syncing from section/timeline changes or the daily clearance-date check) rather than a task the user
+// directly marked complete/to do. Automatic changes are attributed to "MINT" in change history
+// instead of the editing user (see ChangeRecord).
+//
+// Keys that are never manually markable (MODEL_PLAN/MTO/DATA_EXCHANGE) are always automatic. Keys
+// that are manually markable (TWO_PAGER/SIX_PAGER/OA_PRESENTATION) can *also*
+// change as an automatic side effect (e.g. SIX_PAGER or OA_PRESENTATION
+// activating) - the backend attributes that specific write to the MINT system account (see
+// activateUpcomingPlanTask and PrepareForClearanceActivateIfDue in pkg/graph/resolvers/plan_task.go),
+// so those are distinguished by actorName rather than by key alone.
+export const isPlanTaskAutomaticChange = (
+  change: ChangeRecordType
+): boolean => {
+  if (change.tableName !== TableName.PLAN_TASK) return false;
+  if (!change.metaData || !isGenericWithMetaData(change.metaData)) return false;
+
+  const key = change.metaData.relation as PlanTaskKey;
+  if (!manuallyMarkablePlanTaskKeys.includes(key)) return true;
+
+  return change.actorName === systemAccountCommonName;
 };
 
 // Type guard to check generic union type
@@ -393,8 +442,8 @@ export const getTranslatedFieldValue = (
   change.translatedFields.find(field => field.fieldName === fieldName)
     ?.oldTranslated;
 
-/* 
-  Returns the operation status of the solution.  
+/*
+  Returns the operation status of the solution.
   Solutions are not deleted, they are marked as not needed/needed
   Mimics the database operation based on the neeeded property
 */
@@ -838,6 +887,13 @@ export const identifyChangeType = (change: ChangeRecordType): ChangeType => {
   ) {
     return 'taskListStatusUpdate';
   }
+  // If the change is a plan task (Tasks section) state update, return 'planTaskStateUpdate'
+  if (
+    change.tableName === TableName.PLAN_TASK &&
+    change.translatedFields.find(field => field.fieldName === 'state')
+  ) {
+    return 'planTaskStateUpdate';
+  }
 
   if (change.tableName === TableName.CUSTOM_TIMELINE_DATE) {
     return 'customTimelineUpdate';
@@ -907,6 +963,32 @@ export const identifyChangeType = (change: ChangeRecordType): ChangeType => {
   return 'standardUpdate';
 };
 
+export const getDiscussionTopic = (change: ChangeRecordType): string => {
+  const topic = change.translatedFields.find(
+    field => field.fieldName === 'topic'
+  )?.newTranslated;
+
+  return typeof topic === 'string' ? topic : '';
+};
+
+export const isAssessmentDiscussionChange = (
+  change: ChangeRecordType
+): boolean => {
+  if (
+    change.tableName !== TableName.PLAN_DISCUSSION &&
+    change.tableName !== TableName.DISCUSSION_REPLY
+  ) {
+    return false;
+  }
+
+  const field = change.translatedFields.find(
+    f => f.fieldName === 'is_assessment'
+  );
+
+  const value = field?.new ?? field?.old;
+  return value === 'true' || value === true;
+};
+
 export const getHeaderText = (change: ChangeRecordType): string => {
   let headerText: string = '';
 
@@ -939,6 +1021,11 @@ export const getHeaderText = (change: ChangeRecordType): string => {
       } else {
         headerText = i18next.t(`changeHistory:taskStatusUpdate`);
       }
+      break;
+    case 'planTaskStateUpdate':
+      headerText = isPlanTaskAutomaticChange(change)
+        ? i18next.t(`changeHistory:taskCardAutoStatusUpdate`)
+        : i18next.t(`changeHistory:taskCardStatusUpdate`);
       break;
     case 'customTimelineUpdate':
       headerText = i18next.t(`changeHistory:customTimelineUpdate`);
@@ -1041,6 +1128,10 @@ export const isInitialCreatedSection = (
         field =>
           (field.fieldName === 'status' || field.fieldName === 'needed') &&
           field.old === null
+      )) ||
+    (changeType === 'planTaskStateUpdate' &&
+      change.translatedFields.find(
+        field => field.fieldName === 'state' && field.old === null
       )) ||
     identifyChangeType(change) === 'operationalNeedCreate'
   );

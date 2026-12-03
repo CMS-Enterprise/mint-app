@@ -33,6 +33,8 @@ func main() {
 	sendCTATSubmittedAdminTestEmail(emailService, addressBook)
 	sendCTATUpdateTestEmail(emailService, addressBook)
 	sendCTATUpdateAdminTestEmail(emailService, addressBook)
+	sendCTATDiscussionRequesterTestEmail(emailService, addressBook)
+	sendCTATDiscussionAdminTestEmail(emailService, addressBook)
 
 	//DiscussionReply email
 	sendDiscussionReplyOriginatorTestEmail(emailService, addressBook)
@@ -41,9 +43,12 @@ func main() {
 	sendModelPlanShareTest(emailService, addressBook)
 	sendDateChangedEmailsTest(emailService, addressBook)
 	sendCustomTimelineDateCreatedEmailTest(emailService, addressBook)
+	sendPlanTaskNewAvailableTestEmail(emailService, addressBook)
+	sendPlanTaskCompletedTestEmail(emailService, addressBook)
 	sendCollaboratorAddedEmailTest(emailService, addressBook)
 	sendDataExchangeApproachMarkedCompleteEmailNotificationTest(emailService, addressBook)
 	sendTestIddocQuestionnaireMarkedCompleteEmail(emailService, addressBook)
+	sendTestWaiverAssessmentSurveyMarkedCompleteEmail(emailService, addressBook)
 	sendFeedbackEmail(emailService, addressBook)
 	reportAProblemEmail(emailService, addressBook)
 
@@ -156,6 +161,7 @@ func sendPlanDiscussionCreatedTestEmail(
 		uuid.Nil,
 		false,
 		uuid.Nil,
+		models.DiscussionTopicTypeOther,
 		models.TaggedHTML(taggedContent),
 		&discussionUserRole,
 		models.StringPointer("Test User Role Description"),
@@ -210,7 +216,7 @@ func sendPlanDiscussionCreatedEmail(
 
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		[]string{receiverEmail},
+		&receiverEmail,
 		nil,
 		emailSubject,
 		"text/html",
@@ -243,7 +249,7 @@ func sendModelPlanCreatedEmailTest(
 
 	err = emailService.Send(
 		"test@mint.cms.gov",
-		[]string{"test@mint.cms.gov"},
+		new("test@mint.cms.gov"),
 		nil,
 		emailSubject,
 		"text/html",
@@ -292,7 +298,7 @@ func sendCTATSubmittedTestEmail(
 
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		[]string{bodyContent.RequesterEmail},
+		&bodyContent.RequesterEmail,
 		nil,
 		emailSubject,
 		"text/html",
@@ -350,7 +356,7 @@ func sendCTATUpdateTestEmail(
 
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		[]string{bodyContent.RequesterEmail},
+		&bodyContent.RequesterEmail,
 		nil,
 		emailSubject,
 		"text/html",
@@ -399,7 +405,7 @@ func sendCTATSubmittedAdminTestEmail(
 
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		[]string{addressBook.CTATTeamEmail},
+		&addressBook.CTATTeamEmail,
 		nil,
 		emailSubject,
 		"text/html",
@@ -460,7 +466,7 @@ func sendCTATUpdateAdminTestEmail(
 
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		[]string{addressBook.CTATTeamEmail},
+		&addressBook.CTATTeamEmail,
 		nil,
 		emailSubject,
 		"text/html",
@@ -471,7 +477,7 @@ func sendCTATUpdateAdminTestEmail(
 	if len(bodyContent.AssignedTeamMemberEmail) > 0 {
 		err = emailService.Send(
 			addressBook.DefaultSender,
-			[]string{bodyContent.AssignedTeamMemberEmail},
+			&bodyContent.AssignedTeamMemberEmail,
 			nil,
 			emailSubject,
 			"text/html",
@@ -479,6 +485,69 @@ func sendCTATUpdateAdminTestEmail(
 		)
 		noErr(err)
 	}
+}
+
+func sendCTATDiscussionRequesterTestEmail(
+	emailService oddmail.EmailService,
+	addressBook email.AddressBook,
+) {
+	subjectContent := email.CTATDiscussionRequesterSubjectContent{
+		TicketNumber: "CTAT-021",
+	}
+	bodyContent := email.CTATDiscussionRequesterBodyContent{
+		ClientAddress:     emailService.GetConfig().GetClientAddress(),
+		CTATTicketID:      "c7e0f03b-3c67-4940-9213-8b5d59e7cae4",
+		TicketNumber:      "CTAT-021",
+		PosterName:        "Audrey Abrams",
+		PosterRole:        "CTAT Admin",
+		DiscussionContent: "The CTAT team is reviewing your request and will follow up here with next steps. The CTAT team is reviewing your request and will follow up here with next steps. The CTAT team is reviewing your request and will follow up here with next steps. The CTAT team is reviewing your request and will follow up here with next steps. The CTAT team is reviewing your request and will follow up here with next steps.",
+		DatePosted:        "10/30/2026 at 8:30am EDT",
+	}
+
+	emailSubject, emailBody, err := email.CTAT.DiscussionRequester.GetContent(subjectContent, bodyContent)
+	noErr(err)
+
+	requesterEmail := "betty.alpha@mint.dev.cms.gov"
+	err = emailService.Send(
+		addressBook.DefaultSender,
+		&requesterEmail,
+		nil,
+		emailSubject,
+		"text/html",
+		emailBody,
+	)
+	noErr(err)
+}
+
+func sendCTATDiscussionAdminTestEmail(
+	emailService oddmail.EmailService,
+	addressBook email.AddressBook,
+) {
+	subjectContent := email.CTATDiscussionAdminSubjectContent{
+		TicketNumber: "CTAT-021",
+	}
+	bodyContent := email.CTATDiscussionAdminBodyContent{
+		ClientAddress:     emailService.GetConfig().GetClientAddress(),
+		CTATTicketID:      "c7e0f03b-3c67-4940-9213-8b5d59e7cae4",
+		TicketNumber:      "CTAT-021",
+		PosterName:        "Betty Alpha",
+		PosterRole:        "Requester",
+		DiscussionContent: "The CTAT team is reviewing your request and will follow up here with next steps. The CTAT team is reviewing your request and will follow up here with next steps. The CTAT team is reviewing your request and will follow up here with next steps. The CTAT team is reviewing your request and will follow up here with next steps. The CTAT team is reviewing your request and will follow up here with next steps.",
+		DatePosted:        "10/30/2026 at 8:30am EDT",
+	}
+
+	emailSubject, emailBody, err := email.CTAT.DiscussionAdmin.GetContent(subjectContent, bodyContent)
+	noErr(err)
+
+	err = emailService.Send(
+		addressBook.DefaultSender,
+		&addressBook.CTATTeamEmail,
+		nil,
+		emailSubject,
+		"text/html",
+		emailBody,
+	)
+	noErr(err)
 }
 
 func sendModelPlanShareTest(
@@ -539,11 +608,12 @@ func sendModelPlanShareTest(
 	// Send email
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		receiverEmails,
+		nil,
 		nil,
 		emailSubject,
 		"text/html",
 		emailBody,
+		oddmail.WithBCC(receiverEmails),
 	)
 	noErr(err)
 }
@@ -660,11 +730,12 @@ func sendDateChangedEmailsTest(
 
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		addressBook.ModelPlanDateChangedRecipients,
+		nil,
 		nil,
 		emailSubject,
 		"text/html",
 		emailBody,
+		oddmail.WithBCC(addressBook.ModelPlanDateChangedRecipients),
 	)
 	noErr(err)
 }
@@ -696,11 +767,12 @@ func sendCustomTimelineDateCreatedEmailTest(
 
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		addressBook.ModelPlanDateChangedRecipients,
+		nil,
 		nil,
 		emailSubject,
 		"text/html",
 		emailBody,
+		oddmail.WithBCC(addressBook.ModelPlanDateChangedRecipients),
 	)
 	noErr(err)
 }
@@ -724,7 +796,14 @@ func sendCollaboratorAddedEmailTest(
 	})
 	noErr(err)
 
-	err = emailService.Send(addressBook.DefaultSender, []string{receiverEmail}, nil, emailSubject, "text/html", emailBody)
+	err = emailService.Send(
+		addressBook.DefaultSender,
+		&receiverEmail,
+		nil,
+		emailSubject,
+		"text/html",
+		emailBody,
+	)
 	noErr(err)
 }
 
@@ -843,11 +922,12 @@ func sendModelPlanSuggestedPhaseEmailsTestWithPhaseInClearance(
 
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		addressBook.ModelPlanDateChangedRecipients,
+		nil,
 		nil,
 		emailSubject,
 		"text/html",
 		emailBody,
+		oddmail.WithBCC(addressBook.ModelPlanDateChangedRecipients),
 	)
 	noErr(err)
 }
@@ -883,11 +963,12 @@ func sendModelPlanSuggestedPhaseEmailsTestWithPhaseIcipComplete(
 
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		addressBook.ModelPlanDateChangedRecipients,
+		nil,
 		nil,
 		emailSubject,
 		"text/html",
 		emailBody,
+		oddmail.WithBCC(addressBook.ModelPlanDateChangedRecipients),
 	)
 	noErr(err)
 }
@@ -917,7 +998,7 @@ func sendTestIddocQuestionnaireMarkedCompleteEmail(
 
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		[]string{addressBook.MINTTeamEmail},
+		&addressBook.MINTTeamEmail,
 		nil,
 		emailSubject,
 		"text/html",

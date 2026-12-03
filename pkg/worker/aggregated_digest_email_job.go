@@ -39,7 +39,7 @@ func AggregatedDigestEmailJob[T logging.ChainableErrorOrWarnLogger[T]](
 	// Send generated email
 	err = emailService.Send(
 		addressBook.DefaultSender,
-		[]string{addressBook.MINTTeamEmail},
+		&addressBook.MINTTeamEmail,
 		nil,
 		emailSubject,
 		"text/html",
@@ -59,7 +59,7 @@ func getUserAgnosticDigestAnalyzedAudits(
 	logger logging.ILogger,
 ) ([]*models.AnalyzedAudit, error) {
 
-	analyzedAudits, err := store.AnalyzedAuditGetByDate(logger, date)
+	analyzedAudits, err := storage.AnalyzedAuditGetByDate(store, logger, date)
 	if err != nil {
 		return nil, err
 	}

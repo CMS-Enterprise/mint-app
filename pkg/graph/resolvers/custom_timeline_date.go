@@ -144,11 +144,12 @@ func sendCustomTimelineDateCreatedEmails(
 		go func() {
 			if err := emailService.Send(
 				addressBook.DefaultSender,
-				addressBook.ModelPlanDateChangedRecipients,
+				nil,
 				nil,
 				emailSubject,
 				"text/html",
 				emailBody,
+				oddmail.WithBCC(addressBook.ModelPlanDateChangedRecipients),
 			); err != nil {
 				logger.Error("problem sending custom timeline date created email to recipients",
 					zap.Error(err),
@@ -157,7 +158,7 @@ func sendCustomTimelineDateCreatedEmails(
 		}()
 	}
 
-	recipientUserAccounts, err := store.UserAccountsGetNotificationRecipientsForDatesChanged(customTimelineDate.ModelPlanID)
+	recipientUserAccounts, err := storage.UserAccountsGetNotificationRecipientsForDatesChanged(store, customTimelineDate.ModelPlanID)
 	if err != nil {
 		return fmt.Errorf("unable to get date change notification recipients for custom timeline date created email: %w", err)
 	}

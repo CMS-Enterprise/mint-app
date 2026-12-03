@@ -66,6 +66,11 @@ func (r *mTOReadyForReviewActivityMetaResolver) MarkedReadyForReviewByUserAccoun
 }
 
 // ModelPlan is the resolver for the modelPlan field.
+func (r *modelFollowerUpdateActivityMetaResolver) ModelPlan(ctx context.Context, obj *models.ModelFollowerUpdateActivityMeta) (*models.ModelPlan, error) {
+	return ModelPlanGetByIDLOADER(ctx, obj.ModelPlanID)
+}
+
+// ModelPlan is the resolver for the modelPlan field.
 func (r *modelPlanSharedActivityMetaResolver) ModelPlan(ctx context.Context, obj *models.ModelPlanSharedActivityMeta) (*models.ModelPlan, error) {
 	return ModelPlanGetByIDLOADER(ctx, obj.ModelPlanID)
 }
@@ -90,6 +95,16 @@ func (r *newDiscussionRepliedActivityMetaResolver) Reply(ctx context.Context, ob
 // ModelPlan is the resolver for the modelPlan field.
 func (r *newModelPlanActivityMetaResolver) ModelPlan(ctx context.Context, obj *models.NewModelPlanActivityMeta) (*models.ModelPlan, error) {
 	return ModelPlanGetByIDLOADER(ctx, obj.ModelPlanID)
+}
+
+// ModelPlan is the resolver for the modelPlan field.
+func (r *newTaskAddedActivityMetaResolver) ModelPlan(ctx context.Context, obj *models.NewTaskAddedActivityMeta) (*models.ModelPlan, error) {
+	return ModelPlanGetByIDLOADER(ctx, obj.ModelPlanID)
+}
+
+// PlanTask is the resolver for the planTask field.
+func (r *newTaskAddedActivityMetaResolver) PlanTask(ctx context.Context, obj *models.NewTaskAddedActivityMeta) (*models.PlanTask, error) {
+	return PlanTaskGetByIDLOADER(ctx, obj.PlanTaskID)
 }
 
 // DataExchangeApproach is the resolver for the dataExchangeApproach field.
@@ -135,6 +150,31 @@ func (r *taggedInPlanDiscussionActivityMetaResolver) Discussion(ctx context.Cont
 	return PlanDiscussionGetByID(ctx, r.store, logger, obj.DiscussionID)
 }
 
+// ModelPlan is the resolver for the modelPlan field.
+func (r *taskCompletedActivityMetaResolver) ModelPlan(ctx context.Context, obj *models.TaskCompletedActivityMeta) (*models.ModelPlan, error) {
+	return ModelPlanGetByIDLOADER(ctx, obj.ModelPlanID)
+}
+
+// PlanTask is the resolver for the planTask field.
+func (r *taskCompletedActivityMetaResolver) PlanTask(ctx context.Context, obj *models.TaskCompletedActivityMeta) (*models.PlanTask, error) {
+	return PlanTaskGetByIDLOADER(ctx, obj.PlanTaskID)
+}
+
+// CompletedByUserAccount is the resolver for the completedByUserAccount field.
+func (r *taskCompletedActivityMetaResolver) CompletedByUserAccount(ctx context.Context, obj *models.TaskCompletedActivityMeta) (*authentication.UserAccount, error) {
+	return UserAccountGetByIDLOADER(ctx, obj.CompletedBy)
+}
+
+// ModelPlan is the resolver for the modelPlan field.
+func (r *waiverAssessmentSurveyMarkedCompleteActivityMetaResolver) ModelPlan(ctx context.Context, obj *models.WaiverAssessmentSurveyMarkedCompleteActivityMeta) (*models.ModelPlan, error) {
+	return ModelPlanGetByIDLOADER(ctx, obj.ModelPlanID)
+}
+
+// MarkedCompleteByUserAccount is the resolver for the markedCompleteByUserAccount field.
+func (r *waiverAssessmentSurveyMarkedCompleteActivityMetaResolver) MarkedCompleteByUserAccount(ctx context.Context, obj *models.WaiverAssessmentSurveyMarkedCompleteActivityMeta) (*authentication.UserAccount, error) {
+	return UserAccountGetByIDLOADER(ctx, obj.MarkedCompleteBy)
+}
+
 // Activity returns generated.ActivityResolver implementation.
 func (r *Resolver) Activity() generated.ActivityResolver { return &activityResolver{r} }
 
@@ -168,6 +208,11 @@ func (r *Resolver) MTOReadyForReviewActivityMeta() generated.MTOReadyForReviewAc
 	return &mTOReadyForReviewActivityMetaResolver{r}
 }
 
+// ModelFollowerUpdateActivityMeta returns generated.ModelFollowerUpdateActivityMetaResolver implementation.
+func (r *Resolver) ModelFollowerUpdateActivityMeta() generated.ModelFollowerUpdateActivityMetaResolver {
+	return &modelFollowerUpdateActivityMetaResolver{r}
+}
+
 // ModelPlanSharedActivityMeta returns generated.ModelPlanSharedActivityMetaResolver implementation.
 func (r *Resolver) ModelPlanSharedActivityMeta() generated.ModelPlanSharedActivityMetaResolver {
 	return &modelPlanSharedActivityMetaResolver{r}
@@ -181,6 +226,11 @@ func (r *Resolver) NewDiscussionRepliedActivityMeta() generated.NewDiscussionRep
 // NewModelPlanActivityMeta returns generated.NewModelPlanActivityMetaResolver implementation.
 func (r *Resolver) NewModelPlanActivityMeta() generated.NewModelPlanActivityMetaResolver {
 	return &newModelPlanActivityMetaResolver{r}
+}
+
+// NewTaskAddedActivityMeta returns generated.NewTaskAddedActivityMetaResolver implementation.
+func (r *Resolver) NewTaskAddedActivityMeta() generated.NewTaskAddedActivityMetaResolver {
+	return &newTaskAddedActivityMetaResolver{r}
 }
 
 // PlanDataExchangeApproachMarkedCompleteActivityMeta returns generated.PlanDataExchangeApproachMarkedCompleteActivityMetaResolver implementation.
@@ -198,6 +248,16 @@ func (r *Resolver) TaggedInPlanDiscussionActivityMeta() generated.TaggedInPlanDi
 	return &taggedInPlanDiscussionActivityMetaResolver{r}
 }
 
+// TaskCompletedActivityMeta returns generated.TaskCompletedActivityMetaResolver implementation.
+func (r *Resolver) TaskCompletedActivityMeta() generated.TaskCompletedActivityMetaResolver {
+	return &taskCompletedActivityMetaResolver{r}
+}
+
+// WaiverAssessmentSurveyMarkedCompleteActivityMeta returns generated.WaiverAssessmentSurveyMarkedCompleteActivityMetaResolver implementation.
+func (r *Resolver) WaiverAssessmentSurveyMarkedCompleteActivityMeta() generated.WaiverAssessmentSurveyMarkedCompleteActivityMetaResolver {
+	return &waiverAssessmentSurveyMarkedCompleteActivityMetaResolver{r}
+}
+
 type (
 	activityResolver                                           struct{ *Resolver }
 	addedAsCollaboratorMetaResolver                            struct{ *Resolver }
@@ -206,10 +266,14 @@ type (
 	iddocQuestionnaireCompletedActivityMetaResolver            struct{ *Resolver }
 	incorrectModelStatusActivityMetaResolver                   struct{ *Resolver }
 	mTOReadyForReviewActivityMetaResolver                      struct{ *Resolver }
+	modelFollowerUpdateActivityMetaResolver                    struct{ *Resolver }
 	modelPlanSharedActivityMetaResolver                        struct{ *Resolver }
 	newDiscussionRepliedActivityMetaResolver                   struct{ *Resolver }
 	newModelPlanActivityMetaResolver                           struct{ *Resolver }
+	newTaskAddedActivityMetaResolver                           struct{ *Resolver }
 	planDataExchangeApproachMarkedCompleteActivityMetaResolver struct{ *Resolver }
 	taggedInDiscussionReplyActivityMetaResolver                struct{ *Resolver }
 	taggedInPlanDiscussionActivityMetaResolver                 struct{ *Resolver }
+	taskCompletedActivityMetaResolver                          struct{ *Resolver }
+	waiverAssessmentSurveyMarkedCompleteActivityMetaResolver   struct{ *Resolver }
 )

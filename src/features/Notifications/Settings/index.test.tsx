@@ -3,8 +3,10 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { MockedProvider } from '@apollo/client/testing';
 import { render, screen, waitFor } from '@testing-library/react';
 import {
+  DatesChangedNotificationType,
   GetNotificationSettingsDocument,
   GetNotificationSettingsQuery,
+  UpdateNotificationSettingsDocument,
   UserNotificationPreferenceFlag
 } from 'gql/generated/graphql';
 import setup from 'tests/util';
@@ -19,6 +21,10 @@ type NotificationPerferenceType =
 const notificationPreferences: NotificationPerferenceType = {
   __typename: 'UserNotificationPreferences',
   id: '123',
+  modelFollowerUpdate: [
+    UserNotificationPreferenceFlag.IN_APP,
+    UserNotificationPreferenceFlag.EMAIL
+  ],
   dailyDigestComplete: [
     UserNotificationPreferenceFlag.EMAIL,
     UserNotificationPreferenceFlag.IN_APP
@@ -48,6 +54,8 @@ const notificationPreferences: NotificationPerferenceType = {
     UserNotificationPreferenceFlag.IN_APP
   ],
   newModelPlan: [],
+  newTaskAdded: [UserNotificationPreferenceFlag.EMAIL],
+  taskCompleted: [UserNotificationPreferenceFlag.EMAIL],
   datesChanged: [],
   datesChangedNotificationType: null,
   dataExchangeApproachMarkedComplete: [
@@ -60,7 +68,9 @@ const notificationPreferences: NotificationPerferenceType = {
   iddocQuestionnaireComplete: [UserNotificationPreferenceFlag.EMAIL],
   iddocQuestionnaireCompletedNotificationType: null,
   mtoReadyForReview: [],
-  mtoReadyForReviewNotificationType: null
+  mtoReadyForReviewNotificationType: null,
+  waiverAssessmentSurveyMarkedComplete: [],
+  waiverAssessmentSurveyMarkedCompleteNotificationType: null
 };
 
 const notificationsSettingsMock = [
@@ -112,6 +122,15 @@ describe('Notification Settings Page', () => {
       expect(
         screen.getByTestId('notification-setting-in-app-dailyDigestComplete')
       ).toBeChecked();
+      expect(
+        screen.getByTestId('notification-setting-email-modelFollowerUpdate')
+      ).toBeChecked();
+      expect(
+        screen.getByTestId('notification-setting-in-app-modelFollowerUpdate')
+      ).toBeChecked();
+      expect(
+        screen.getByTestId('notification-setting-in-app-modelFollowerUpdate')
+      ).toBeDisabled();
 
       expect(
         screen.getByTestId('notification-setting-email-incorrectModelStatus')
@@ -122,11 +141,31 @@ describe('Notification Settings Page', () => {
       ).not.toBeChecked();
 
       expect(
+        screen.getByTestId('notification-setting-email-newTaskAdded')
+      ).toBeChecked();
+
+      expect(
+        screen.getByTestId('notification-setting-email-taskCompleted')
+      ).toBeChecked();
+
+      expect(
         screen.getByTestId('notification-setting-email-datesChanged')
       ).not.toBeChecked();
 
       expect(
         screen.getByTestId('notification-setting-whichModel-datesChanged')
+      ).toBeDisabled();
+
+      expect(
+        screen.getByTestId(
+          'notification-setting-email-waiverAssessmentSurveyMarkedComplete'
+        )
+      ).not.toBeChecked();
+
+      expect(
+        screen.getByTestId(
+          'notification-setting-whichModel-waiverAssessmentSurveyMarkedComplete'
+        )
       ).toBeDisabled();
     });
 
@@ -140,7 +179,18 @@ describe('Notification Settings Page', () => {
       screen.getByTestId('notification-setting-email-newModelPlan')
     );
     await user.click(
+      screen.getByTestId('notification-setting-email-newTaskAdded')
+    );
+    await user.click(
+      screen.getByTestId('notification-setting-email-taskCompleted')
+    );
+    await user.click(
       screen.getByTestId('notification-setting-email-datesChanged')
+    );
+    await user.click(
+      screen.getByTestId(
+        'notification-setting-email-waiverAssessmentSurveyMarkedComplete'
+      )
     );
 
     await waitFor(() => {
@@ -157,10 +207,30 @@ describe('Notification Settings Page', () => {
       ).toBeChecked();
 
       expect(
+        screen.getByTestId('notification-setting-email-newTaskAdded')
+      ).not.toBeChecked();
+
+      expect(
+        screen.getByTestId('notification-setting-email-taskCompleted')
+      ).not.toBeChecked();
+
+      expect(
         screen.getByTestId('notification-setting-email-datesChanged')
       ).toBeChecked();
       expect(
         screen.getByTestId('notification-setting-whichModel-datesChanged')
+      ).not.toBeDisabled();
+
+      expect(
+        screen.getByTestId(
+          'notification-setting-email-waiverAssessmentSurveyMarkedComplete'
+        )
+      ).toBeChecked();
+
+      expect(
+        screen.getByTestId(
+          'notification-setting-whichModel-waiverAssessmentSurveyMarkedComplete'
+        )
       ).not.toBeDisabled();
     });
   });
@@ -195,5 +265,87 @@ describe('Notification Settings Page', () => {
     });
 
     expect(asFragment()).toMatchSnapshot();
+  });
+
+  it('saves the model scope when a model-specific preference is enabled', async () => {
+    let savedChanges: Record<string, unknown> | undefined;
+
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/notifications/settings',
+          element: (
+            <MessageProvider>
+              <NotificationSettings />
+            </MessageProvider>
+          )
+        },
+        {
+          path: '/notifications',
+          element: <div>Notifications</div>
+        }
+      ],
+      {
+        initialEntries: ['/notifications/settings']
+      }
+    );
+
+    const { user } = setup(
+      <MockedProvider
+        mocks={[
+          ...notificationsSettingsMock,
+          {
+            request: {
+              query: UpdateNotificationSettingsDocument
+            },
+            variableMatcher: (variables: {
+              changes: Record<string, unknown>;
+            }) => {
+              savedChanges = variables.changes;
+              return (
+                variables.changes.datesChangedNotificationType ===
+                  DatesChangedNotificationType.ALL_MODELS &&
+                Array.isArray(variables.changes.datesChanged) &&
+                variables.changes.datesChanged.includes(
+                  UserNotificationPreferenceFlag.EMAIL
+                )
+              );
+            },
+            result: {
+              data: {
+                updateUserNotificationPreferences: {
+                  ...notificationPreferences,
+                  datesChanged: [UserNotificationPreferenceFlag.EMAIL],
+                  datesChangedNotificationType:
+                    DatesChangedNotificationType.ALL_MODELS
+                }
+              }
+            }
+          }
+        ]}
+      >
+        <RouterProvider router={router} />
+      </MockedProvider>
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId('notification-setting-email-datesChanged')
+      ).not.toBeChecked();
+    });
+
+    await user.click(
+      screen.getByTestId('notification-setting-email-datesChanged')
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/notifications');
+    });
+
+    expect(savedChanges?.datesChangedNotificationType).toBe(
+      DatesChangedNotificationType.ALL_MODELS
+    );
   });
 });

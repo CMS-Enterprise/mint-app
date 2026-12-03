@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button, CardGroup, Icon } from '@trussworks/react-uswds';
-import { CURRENT_TASK_ORDER } from 'features/ModelPlan/Tasks';
+import { FIXED_TASK_ORDER } from 'features/ModelPlan/Tasks';
 import {
   GetCollaborationAreaQuery,
   PlanTaskState
@@ -25,9 +25,11 @@ const TasksWrapper = ({ modelPlan, tasks }: TasksWrapperProps) => {
   const navigate = useNavigate();
 
   const incompleteTasks = tasks.filter(
-    incompleteTask => incompleteTask.state !== PlanTaskState.COMPLETE
+    incompleteTask =>
+      incompleteTask.state !== PlanTaskState.COMPLETE &&
+      incompleteTask.state !== PlanTaskState.UPCOMING
   );
-  const orderedTasks = CURRENT_TASK_ORDER.flatMap(key => {
+  const orderedTasks = FIXED_TASK_ORDER.flatMap(key => {
     const taskForKey = incompleteTasks.find(
       incompleteTask => incompleteTask.key === key
     );
@@ -87,7 +89,11 @@ const TasksWrapper = ({ modelPlan, tasks }: TasksWrapperProps) => {
   return (
     <div>
       <CardGroup>
-        <TaskCard task={currentTask} modelPlan={modelPlan} />
+        <TaskCard
+          task={currentTask}
+          modelPlan={modelPlan}
+          prepareForClearanceOrigin="collaborationArea"
+        />
       </CardGroup>
 
       <div className="display-flex flex-align-center flex-justify">

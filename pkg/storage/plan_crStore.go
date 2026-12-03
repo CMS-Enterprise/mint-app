@@ -1,27 +1,26 @@
 package storage
 
 import (
+	_ "embed"
 	"fmt"
 
-	"github.com/cms-enterprise/mint-app/pkg/sqlqueries"
-
 	"github.com/google/uuid"
+	"github.com/jmoiron/sqlx"
 	"go.uber.org/zap"
 
 	"github.com/cms-enterprise/mint-app/pkg/models"
+	"github.com/cms-enterprise/mint-app/pkg/sqlqueries"
 	"github.com/cms-enterprise/mint-app/pkg/sqlutils"
 	"github.com/cms-enterprise/mint-app/pkg/storage/genericmodel"
-
-	_ "embed"
 )
 
 // PlanCRCreate creates  returns a plan_cr_tdl object
-func (s *Store) PlanCRCreate(logger *zap.Logger, planCR *models.PlanCR) (*models.PlanCR, error) {
+func PlanCRCreate(np sqlutils.NamedPreparer, logger *zap.Logger, planCR *models.PlanCR) (*models.PlanCR, error) {
 	if planCR.ID == uuid.Nil {
 		planCR.ID = uuid.New()
 	}
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.PlanCR.Create)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanCR.Create)
 	if err != nil {
 		logger.Error(
 			fmt.Sprintf("Failed to create CR with error %s", err),
@@ -45,8 +44,8 @@ func (s *Store) PlanCRCreate(logger *zap.Logger, planCR *models.PlanCR) (*models
 }
 
 // PlanCRUpdate updates and returns a plan_cr_tdl object
-func (s *Store) PlanCRUpdate(logger *zap.Logger, planCR *models.PlanCR) (*models.PlanCR, error) {
-	stmt, err := s.db.PrepareNamed(sqlqueries.PlanCR.Update)
+func PlanCRUpdate(np sqlutils.NamedPreparer, logger *zap.Logger, planCR *models.PlanCR) (*models.PlanCR, error) {
+	stmt, err := np.PrepareNamed(sqlqueries.PlanCR.Update)
 	if err != nil {
 		return nil, genericmodel.HandleModelQueryError(logger, err, planCR)
 	}
@@ -61,11 +60,7 @@ func (s *Store) PlanCRUpdate(logger *zap.Logger, planCR *models.PlanCR) (*models
 }
 
 // PlanCRDelete deletes a plan_cr_tdl
-func (s *Store) PlanCRDelete(_ *zap.Logger, id uuid.UUID, userID uuid.UUID) (*models.PlanCR, error) {
-
-	tx := s.db.MustBegin()
-	defer tx.Rollback()
-
+func PlanCRDelete(tx *sqlx.Tx, _ *zap.Logger, id uuid.UUID, userID uuid.UUID) (*models.PlanCR, error) {
 	err := setCurrentSessionUserVariable(tx, userID)
 	if err != nil {
 		return nil, err
@@ -86,18 +81,14 @@ func (s *Store) PlanCRDelete(_ *zap.Logger, id uuid.UUID, userID uuid.UUID) (*mo
 	if err != nil {
 		return nil, err
 	}
-	err = tx.Commit()
-	if err != nil {
-		return nil, fmt.Errorf("could not commit cr tdl delete transaction: %w", err)
-	}
 
 	return &deletedCR, nil
 }
 
 // PlanCRGetByID returns a plan_cr_tdl
-func (s *Store) PlanCRGetByID(_ *zap.Logger, id uuid.UUID) (*models.PlanCR, error) {
+func PlanCRGetByID(np sqlutils.NamedPreparer, _ *zap.Logger, id uuid.UUID) (*models.PlanCR, error) {
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.PlanCR.Get)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanCR.Get)
 	if err != nil {
 		return nil, err
 	}
@@ -120,11 +111,11 @@ func (s *Store) PlanCRGetByID(_ *zap.Logger, id uuid.UUID) (*models.PlanCR, erro
 }
 
 // PlanCRsGetByModelPlanID returns all plan_cr_tdls associated with a model plan
-func (s *Store) PlanCRsGetByModelPlanID(_ *zap.Logger, modelPlanID uuid.UUID) ([]*models.PlanCR, error) {
+func PlanCRsGetByModelPlanID(np sqlutils.NamedPreparer, _ *zap.Logger, modelPlanID uuid.UUID) ([]*models.PlanCR, error) {
 
 	var planCRs []*models.PlanCR
 
-	stmt, err := s.db.PrepareNamed(sqlqueries.PlanCR.CollectionByModelPlanID)
+	stmt, err := np.PrepareNamed(sqlqueries.PlanCR.CollectionByModelPlanID)
 	if err != nil {
 		return nil, err
 	}
