@@ -118,6 +118,26 @@ func (k PlanTaskKey) ActivationTargets() ([]PlanTaskKey, bool) {
 	return targets, ok
 }
 
+// planTaskCharacteristicTriggers maps a selectable`KeyCharacteristic` to a `PlanTaskKey`
+// for example, when `KeyCharacteristicMedicareFfsModel` is selected on a Model, the task `PlanTaskKeyCRAndTDLs`
+// is enabled (i.e., remove `NOT_NEEDED` as the state and set back to `TO_DO`, `IN_PROGRESS`, or `COMPLETE`)
+//
+// `KeyCharacteristicMedicareFfsModel` is the only instance of this kind of trigger as of the writing of this feature (12/2026)
+var planTaskCharacteristicTriggers = map[KeyCharacteristic][]PlanTaskKey{
+	KeyCharacteristicMedicareFfsModel: {PlanTaskKeyCRAndTDLs},
+}
+
+// PlanTaskKeysForCharacteristics returns the tasks required by the selected key characteristics.
+func PlanTaskKeysForCharacteristics(characteristics []string) map[PlanTaskKey]bool {
+	required := make(map[PlanTaskKey]bool)
+	for _, characteristic := range characteristics {
+		for _, taskKey := range planTaskCharacteristicTriggers[KeyCharacteristic(characteristic)] {
+			required[taskKey] = true
+		}
+	}
+	return required
+}
+
 // ActivationTrigger returns what activates this given PlanTaskKey
 func (k PlanTaskKey) ActivationTrigger() PlanTaskKey {
 	for trigger, targets := range planTaskActivationTriggers {

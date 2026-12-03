@@ -3460,7 +3460,7 @@ type PlanGeneralCharacteristicsResolver interface {
 
 	AlternativePaymentModelTypes(ctx context.Context, obj *models.PlanGeneralCharacteristics) ([]model.AlternativePaymentModelType, error)
 
-	KeyCharacteristics(ctx context.Context, obj *models.PlanGeneralCharacteristics) ([]model.KeyCharacteristic, error)
+	KeyCharacteristics(ctx context.Context, obj *models.PlanGeneralCharacteristics) ([]models.KeyCharacteristic, error)
 
 	GeographiesTargetedTypes(ctx context.Context, obj *models.PlanGeneralCharacteristics) ([]model.GeographyType, error)
 	GeographiesStatesAndTerritories(ctx context.Context, obj *models.PlanGeneralCharacteristics) ([]models.StatesAndTerritories, error)
@@ -70024,8 +70024,8 @@ func (ec *executionContext) _PlanGeneralCharacteristics_keyCharacteristics(ctx c
 			return ec.Resolvers.PlanGeneralCharacteristics().KeyCharacteristics(ctx, obj)
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v []model.KeyCharacteristic) graphql.Marshaler {
-			return ec.marshalNKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristicᚄ(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v []models.KeyCharacteristic) graphql.Marshaler {
+			return ec.marshalNKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristicᚄ(ctx, selections, v)
 		},
 		true,
 		true,
@@ -107265,7 +107265,7 @@ func (ec *executionContext) unmarshalInputPlanGeneralCharacteristicsChanges(ctx 
 			it["alternativePaymentModelNote"] = data
 		case "keyCharacteristics":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("keyCharacteristics"))
-			data, err := ec.unmarshalOKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristicᚄ(ctx, v)
+			data, err := ec.unmarshalOKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristicᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -130558,23 +130558,28 @@ func (ec *executionContext) marshalNInt2ᚖint(ctx context.Context, sel ast.Sele
 	return res
 }
 
-func (ec *executionContext) unmarshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristic(ctx context.Context, v any) (model.KeyCharacteristic, error) {
-	var res model.KeyCharacteristic
-	err := res.UnmarshalGQL(v)
+func (ec *executionContext) unmarshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristic(ctx context.Context, v any) (models.KeyCharacteristic, error) {
+	tmp, err := graphql.UnmarshalString(v)
+	res := models.KeyCharacteristic(tmp)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristic(ctx context.Context, sel ast.SelectionSet, v model.KeyCharacteristic) graphql.Marshaler {
-	return v
+func (ec *executionContext) marshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristic(ctx context.Context, sel ast.SelectionSet, v models.KeyCharacteristic) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalString(string(v))
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "KeyCharacteristic!")
+	}
+	return res
 }
 
-func (ec *executionContext) unmarshalNKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristicᚄ(ctx context.Context, v any) ([]model.KeyCharacteristic, error) {
+func (ec *executionContext) unmarshalNKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristicᚄ(ctx context.Context, v any) ([]models.KeyCharacteristic, error) {
 	vSlice := graphql.CoerceList(v)
 	var err error
-	res := make([]model.KeyCharacteristic, len(vSlice))
+	res := make([]models.KeyCharacteristic, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristic(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristic(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -130582,11 +130587,11 @@ func (ec *executionContext) unmarshalNKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑ
 	return res, nil
 }
 
-func (ec *executionContext) marshalNKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristicᚄ(ctx context.Context, sel ast.SelectionSet, v []model.KeyCharacteristic) graphql.Marshaler {
+func (ec *executionContext) marshalNKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristicᚄ(ctx context.Context, sel ast.SelectionSet, v []models.KeyCharacteristic) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
 		fc.Result = &v[i]
-		return ec.marshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristic(ctx, sel, v[i])
+		return ec.marshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristic(ctx, sel, v[i])
 	})
 
 	for _, e := range ret {
@@ -135383,16 +135388,16 @@ func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.Sele
 	return res
 }
 
-func (ec *executionContext) unmarshalOKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristicᚄ(ctx context.Context, v any) ([]model.KeyCharacteristic, error) {
+func (ec *executionContext) unmarshalOKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristicᚄ(ctx context.Context, v any) ([]models.KeyCharacteristic, error) {
 	if v == nil {
 		return nil, nil
 	}
 	vSlice := graphql.CoerceList(v)
 	var err error
-	res := make([]model.KeyCharacteristic, len(vSlice))
+	res := make([]models.KeyCharacteristic, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristic(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristic(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
@@ -135400,14 +135405,14 @@ func (ec *executionContext) unmarshalOKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑ
 	return res, nil
 }
 
-func (ec *executionContext) marshalOKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristicᚄ(ctx context.Context, sel ast.SelectionSet, v []model.KeyCharacteristic) graphql.Marshaler {
+func (ec *executionContext) marshalOKeyCharacteristic2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristicᚄ(ctx context.Context, sel ast.SelectionSet, v []models.KeyCharacteristic) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
 		fc.Result = &v[i]
-		return ec.marshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐKeyCharacteristic(ctx, sel, v[i])
+		return ec.marshalNKeyCharacteristic2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐKeyCharacteristic(ctx, sel, v[i])
 	})
 
 	for _, e := range ret {

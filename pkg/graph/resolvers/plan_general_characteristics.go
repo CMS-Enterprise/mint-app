@@ -2,6 +2,7 @@ package resolvers
 
 import (
 	"context"
+	"slices"
 
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
@@ -38,6 +39,9 @@ func UpdatePlanGeneralCharacteristics(logger *zap.Logger, id uuid.UUID, changes 
 			return nil, err
 		}
 
+		// hold onto these for post-save trigger checks
+		oldKeyCharacteristics := slices.Clone(existing.KeyCharacteristics)
+
 		err = BaseTaskListSectionPreUpdate(logger, existing, changes, principal, tx)
 		if err != nil {
 			return nil, err
@@ -45,6 +49,18 @@ func UpdatePlanGeneralCharacteristics(logger *zap.Logger, id uuid.UUID, changes 
 
 		retGeneralCharacteristics, err := storage.PlanGeneralCharacteristicsUpdate(tx, logger, existing)
 		if err != nil {
+			return nil, err
+		}
+
+		if err := updatePlanTaskStateOnKeyCharacteristicsSync(
+			context.Background(),
+			tx,
+			logger,
+			existing.ModelPlanID,
+			oldKeyCharacteristics,
+			retGeneralCharacteristics.KeyCharacteristics,
+			principal,
+		); err != nil {
 			return nil, err
 		}
 
