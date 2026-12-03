@@ -229,7 +229,13 @@ describe('Notification Center', () => {
       cy.visit('/');
       cy.get('[data-testid="homepage"]').should('be.visible');
 
-      cy.contains('a', 'Plan with Timeline').click();
+      cy.get(
+        '[data-testid="all-model-plans-table-wrapper"] [role="searchbox"]'
+      ).type('Plan with Timeline');
+      cy.contains(
+        '[data-testid="all-model-plans-table-wrapper"] a',
+        'Plan with Timeline'
+      ).click();
       cy.url().should('include', '/collaboration-area');
       cy.contains('button', 'Edit timeline').click();
 
