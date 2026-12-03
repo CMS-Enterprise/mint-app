@@ -78,6 +78,7 @@ type PlanTaskDefault struct {
 // PlanTaskMarkComplete once TWO_PAGER is marked complete (see PlanTaskKey.ActivationTargets).
 // DRAFT_ICIP starts UPCOMING and is activated once SIX_PAGER is marked complete.
 // OA_PRESENTATION starts UPCOMING and is activated once SIX_PAGER is marked complete.
+// CR_AND_TDLS starts NOT_NEEDED until the model selects Medicare FFS.
 // PREPARE_FOR_CLEARANCE starts UPCOMING and is activated by the clearance-date job.
 // APPROVED_ICIP starts UPCOMING and moves to TO_DO once clearance starts (see
 // ApprovedIcipStateForModelStatus).
