@@ -34,6 +34,7 @@ const (
 	PlanTaskKeyWaiverAssessmentSurvey PlanTaskKey = "WAIVER_ASSESSMENT_SURVEY"
 	PlanTaskKeyDraftIcip              PlanTaskKey = "DRAFT_ICIP"
 	PlanTaskKeyMto                    PlanTaskKey = "MTO"
+	PlanTaskKeyCRAndTDLs              PlanTaskKey = "CR_AND_TDLS"
 	PlanTaskKeyPrepareForClearance    PlanTaskKey = "PREPARE_FOR_CLEARANCE"
 	PlanTaskKeyApprovedIcip           PlanTaskKey = "APPROVED_ICIP"
 	PlanTaskKeyOaPresentation         PlanTaskKey = "OA_PRESENTATION"
@@ -62,6 +63,7 @@ var manuallyMarkablePlanTaskKeys = map[PlanTaskKey]bool{
 	PlanTaskKeyDraftIcip:      true,
 	PlanTaskKeyOaPresentation: true,
 	PlanTaskKeyApprovedIcip:   true,
+	PlanTaskKeyCRAndTDLs:      true,
 }
 
 // PlanTaskDefault pairs a PlanTaskKey with the PlanTaskState it should start at when a model plan
@@ -76,6 +78,7 @@ type PlanTaskDefault struct {
 // PlanTaskMarkComplete once TWO_PAGER is marked complete (see PlanTaskKey.ActivationTargets).
 // DRAFT_ICIP starts UPCOMING and is activated once SIX_PAGER is marked complete.
 // OA_PRESENTATION starts UPCOMING and is activated once SIX_PAGER is marked complete.
+// CR_AND_TDLS starts NOT_NEEDED until the model selects Medicare FFS.
 // PREPARE_FOR_CLEARANCE starts UPCOMING and is activated by the clearance-date job.
 // APPROVED_ICIP starts UPCOMING and moves to TO_DO once clearance starts (see
 // ApprovedIcipStateForModelStatus).
@@ -86,6 +89,7 @@ var DefaultPlanTasks = []PlanTaskDefault{
 	{PlanTaskKeyDataExchange, PlanTaskStateToDo},
 	{PlanTaskKeyWaiverAssessmentSurvey, PlanTaskStateToDo},
 	{PlanTaskKeyDraftIcip, PlanTaskStateUpcoming},
+	{PlanTaskKeyCRAndTDLs, PlanTaskStateNotNeeded},
 	{PlanTaskKeyMto, PlanTaskStateToDo},
 	{PlanTaskKeyPrepareForClearance, PlanTaskStateUpcoming},
 	{PlanTaskKeyApprovedIcip, PlanTaskStateUpcoming},
@@ -136,6 +140,7 @@ var planTaskKeyDisplayNames = map[PlanTaskKey]string{
 	PlanTaskKeyWaiverAssessmentSurvey: "Complete your waiver assessment survey",
 	PlanTaskKeyDraftIcip:              "Start your ICIP",
 	PlanTaskKeyMto:                    "Model-to-operations matrix (MTO)",
+	PlanTaskKeyCRAndTDLs:              "Add your Original Medicare CRs and TDLs",
 	PlanTaskKeyPrepareForClearance:    "Prepare for clearance",
 	PlanTaskKeyOaPresentation:         "Office of the Administrator (OA) presentation",
 	PlanTaskKeyApprovedIcip:           "Add approved ICIP",
