@@ -1,0 +1,45 @@
+meta {
+  name: Get CR and TDL Trigger State
+  type: graphql
+  seq: 6
+}
+
+post {
+  url: {{url}}
+  body: graphql
+  auth: apikey
+}
+
+auth:apikey {
+  key: Authorization
+  value: Local {"EUAID":"{{EUAID}}","jobCodes":{{jobCodes}},"favorLocalAuth":true}
+  placement: header
+}
+
+body:graphql {
+  # Paste the Model Plan ID into the Variables id field below.
+  query modelPlan($id: UUID!) {
+    modelPlan(id: $id) {
+      id
+      modelName
+      generalCharacteristics {
+        id
+        keyCharacteristics
+      }
+      tasks {
+        id
+        key
+        state
+        status
+        completedBy
+        completedDts
+      }
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "id": "{{modelPlanID}}"
+  }
+}

@@ -182,6 +182,16 @@ func (s *Seeder) SeedData() {
 		"status":       models.ModelStatusActive,
 	})
 
+	// Seed a plan with the Medicare Fee-for-Service key characteristic selected.
+	planWithMedicareFFS := s.createModelPlan("Plan with Medicare FFS", "MINT", nil)
+	s.updatePlanGeneralCharacteristics(planWithMedicareFFS, map[string]interface{}{
+		"keyCharacteristics": []string{models.KeyCharacteristicMedicareFfsModel.String()},
+	})
+	s.updateModelPlan(planWithMedicareFFS, map[string]interface{}{
+		"abbreviation": "medicareFFS",
+		"status":       models.ModelStatusActive,
+	})
+
 	// Seed a plan with some information already in it
 	planWithTimeline := s.createModelPlan("Plan with Timeline", "MINT", nil)
 	s.updatePlanTimeline(
