@@ -39,6 +39,7 @@ export const FIXED_TASK_ORDER: PlanTaskKey[] = [
   PlanTaskKey.WAIVER_ASSESSMENT_SURVEY,
   PlanTaskKey.DRAFT_ICIP,
   PlanTaskKey.MTO,
+  PlanTaskKey.CR_AND_TDLS,
   PlanTaskKey.PREPARE_FOR_CLEARANCE,
   PlanTaskKey.APPROVED_ICIP,
   PlanTaskKey.OA_PRESENTATION
@@ -93,7 +94,8 @@ const Tasks = () => {
       (taskGroups, fixedTask) => {
         const task = tasks.find(singleTask => singleTask.key === fixedTask);
 
-        if (!task) return taskGroups;
+        // tasks with NOT_NEEDED state are not to be shown in UI
+        if (!task || task.state === PlanTaskState.NOT_NEEDED) return taskGroups;
 
         if (task.state === PlanTaskState.UPCOMING) {
           taskGroups.upcomingTasks.push(task);

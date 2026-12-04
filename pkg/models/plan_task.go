@@ -34,6 +34,7 @@ const (
 	PlanTaskKeyWaiverAssessmentSurvey PlanTaskKey = "WAIVER_ASSESSMENT_SURVEY"
 	PlanTaskKeyDraftIcip              PlanTaskKey = "DRAFT_ICIP"
 	PlanTaskKeyMto                    PlanTaskKey = "MTO"
+	PlanTaskKeyCRAndTDLs              PlanTaskKey = "CR_AND_TDLS"
 	PlanTaskKeyPrepareForClearance    PlanTaskKey = "PREPARE_FOR_CLEARANCE"
 	PlanTaskKeyApprovedIcip           PlanTaskKey = "APPROVED_ICIP"
 	PlanTaskKeyOaPresentation         PlanTaskKey = "OA_PRESENTATION"
@@ -62,6 +63,7 @@ var manuallyMarkablePlanTaskKeys = map[PlanTaskKey]bool{
 	PlanTaskKeyDraftIcip:      true,
 	PlanTaskKeyOaPresentation: true,
 	PlanTaskKeyApprovedIcip:   true,
+	PlanTaskKeyCRAndTDLs:      true,
 }
 
 // PlanTaskDefault pairs a PlanTaskKey with the PlanTaskState it should start at when a model plan
@@ -76,6 +78,7 @@ type PlanTaskDefault struct {
 // PlanTaskMarkComplete once TWO_PAGER is marked complete (see PlanTaskKey.ActivationTargets).
 // DRAFT_ICIP starts UPCOMING and is activated once SIX_PAGER is marked complete.
 // OA_PRESENTATION starts UPCOMING and is activated once SIX_PAGER is marked complete.
+// CR_AND_TDLS starts NOT_NEEDED until the model selects Medicare FFS.
 // PREPARE_FOR_CLEARANCE starts UPCOMING and is activated by the clearance-date job.
 // APPROVED_ICIP starts UPCOMING and moves to TO_DO once clearance starts (see
 // ApprovedIcipStateForModelStatus).
@@ -87,6 +90,7 @@ var DefaultPlanTasks = []PlanTaskDefault{
 	{PlanTaskKeyWaiverAssessmentSurvey, PlanTaskStateToDo},
 	{PlanTaskKeyDraftIcip, PlanTaskStateUpcoming},
 	{PlanTaskKeyMto, PlanTaskStateToDo},
+	{PlanTaskKeyCRAndTDLs, PlanTaskStateNotNeeded},
 	{PlanTaskKeyPrepareForClearance, PlanTaskStateUpcoming},
 	{PlanTaskKeyApprovedIcip, PlanTaskStateUpcoming},
 	{PlanTaskKeyOaPresentation, PlanTaskStateUpcoming},
@@ -114,6 +118,26 @@ func (k PlanTaskKey) ActivationTargets() ([]PlanTaskKey, bool) {
 	return targets, ok
 }
 
+// planTaskCharacteristicTriggers maps a selectable`KeyCharacteristic` to a `PlanTaskKey`
+// for example, when `KeyCharacteristicMedicareFfsModel` is selected on a Model, the task `PlanTaskKeyCRAndTDLs`
+// is enabled (i.e., remove `NOT_NEEDED` as the state and set back to `TO_DO`, `IN_PROGRESS`, or `COMPLETE`)
+//
+// `KeyCharacteristicMedicareFfsModel` is the only instance of this kind of trigger as of the writing of this feature (12/2026)
+var planTaskCharacteristicTriggers = map[KeyCharacteristic][]PlanTaskKey{
+	KeyCharacteristicMedicareFfsModel: {PlanTaskKeyCRAndTDLs},
+}
+
+// PlanTaskKeysForCharacteristics returns the tasks required by the selected key characteristics.
+func PlanTaskKeysForCharacteristics(characteristics []string) map[PlanTaskKey]bool {
+	required := make(map[PlanTaskKey]bool)
+	for _, characteristic := range characteristics {
+		for _, taskKey := range planTaskCharacteristicTriggers[KeyCharacteristic(characteristic)] {
+			required[taskKey] = true
+		}
+	}
+	return required
+}
+
 // ActivationTrigger returns what activates this given PlanTaskKey
 func (k PlanTaskKey) ActivationTrigger() PlanTaskKey {
 	for trigger, targets := range planTaskActivationTriggers {
@@ -136,6 +160,7 @@ var planTaskKeyDisplayNames = map[PlanTaskKey]string{
 	PlanTaskKeyWaiverAssessmentSurvey: "Complete your waiver assessment survey",
 	PlanTaskKeyDraftIcip:              "Start your ICIP",
 	PlanTaskKeyMto:                    "Model-to-operations matrix (MTO)",
+	PlanTaskKeyCRAndTDLs:              "Add your Original Medicare CRs and TDLs",
 	PlanTaskKeyPrepareForClearance:    "Prepare for clearance",
 	PlanTaskKeyOaPresentation:         "Office of the Administrator (OA) presentation",
 	PlanTaskKeyApprovedIcip:           "Add approved ICIP",
