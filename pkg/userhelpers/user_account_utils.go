@@ -43,8 +43,15 @@ type GetOktaAccountInfoFunc func(ctx context.Context, username string) (*OktaAcc
 type GetUserInfoFunc func(ctx context.Context, username string) (*models.UserInfo, error)
 
 // GetOrCreateUserAccount will return an account if it exists, or create and return a new one if not
-func GetOrCreateUserAccount(ctx context.Context, np sqlutils.NamedPreparer, txPreparer sqlutils.TransactionPreparer, username string, hasLoggedIn bool,
-	isMacUser bool, getAccountInformation GetAccountInfoFunc) (*authentication.UserAccount, error) {
+func GetOrCreateUserAccount(
+	ctx context.Context,
+	np sqlutils.NamedPreparer,
+	txPreparer sqlutils.TransactionPreparer,
+	username string,
+	hasLoggedIn bool,
+	isMacUser bool,
+	getAccountInformation GetAccountInfoFunc,
+) (*authentication.UserAccount, error) {
 	userAccount, accErr := storage.UserAccountGetByUsername(np, username)
 	if accErr != nil {
 		return nil, errors.New("failed to get user information from the database")

@@ -22,6 +22,7 @@ s
 **NOTE:** These ports are password protected in `production` set by the `FAKTORY_PASSWORD` environment variable.
 
 1. `7419` - A `TCP` connection that the [Faktory Worker Protocol (FWP)](https://github.com/contribsys/faktory/blob/main/docs/protocol-specification.md) server listens on.
+  - In deployed environments, only the mint-app tasks can reach it, not the CMS VPN. To push a job from your machine, see [Pushing a job to a deployed environment](#-pushing-a-job-to-a-deployed-environment).
 2. `7420` - The Web UI.
   - In deployed environments, Faktory sits behind an internal load balancer (`mint-faktory-<env>-nlb-int`), so the web UI is only reachable while you're on the CMS VPN. It isn't reachable from the public internet.
   - To open it, connect to the CMS VPN, find the internal load balancer's DNS name (EC2 → Load Balancers → `mint-faktory-<env>-nlb-int`, or the `faktory_internal_nlb_dns_name` output in mint-infra), and go to `http://<dns name>:7420`. Log in with any username and that environment's `FAKTORY_PASSWORD` (from `s3://<td-env-bucket>/mint-faktory-<env>.env`).
@@ -125,6 +126,62 @@ Faktory Docs:
 - [ECS](https://github.com/contribsys/faktory/wiki/AWS-ECS)
 - [Installation](https://github.com/contribsys/faktory/wiki/Ent-Installation)
 - [Docker](https://github.com/contribsys/faktory/wiki/Docker)
+
+### 🛰 Pushing a job to a deployed environment
+Use this to run a job now in dev or another lower environment, e.g. to test a cron job without waiting for its schedule.
+
+**Why the security group step:** the web UI can't add jobs to a queue, so you push them with `scripts/dev faktory:push_job`, which talks to port `7419`. In deployed environments the Faktory load balancer's security group only lets the mint-app tasks reach `7419`; the CMS VPN can only reach the web UI on `7420`. So you add a temporary rule that lets the VPN reach `7419`, push the job, and remove the rule. The port is still password protected while the rule is in place. The rule is a manual change outside the Terraform in mint-infra, so always remove it.
+
+Avoid doing this in `prod`.
+
+**You need:**
+- The CMS VPN.
+- AWS credentials for that environment's account with permission to change security groups (the read-only role can't).
+- The region set with `AWS_REGION`, which wins over `AWS_DEFAULT_REGION`.
+
+1. Look up the environment's values:
+   ```sh
+   export AWS_REGION=us-east-1
+   ENV=dev
+   LB_NAME=mint-faktory-$ENV-nlb-int
+   SG=$(aws elbv2 describe-load-balancers --names $LB_NAME --query 'LoadBalancers[0].SecurityGroups[0]' --output text)
+   HOST=$(aws elbv2 describe-load-balancers --names $LB_NAME --query 'LoadBalancers[0].DNSName' --output text)
+   # the VPN prefix list that the web UI (7420) rule already allows
+   VPN_PL=$(aws ec2 describe-security-group-rules --filters Name=group-id,Values=$SG \
+     --query 'SecurityGroupRules[?!IsEgress && FromPort==`7420`].PrefixListId | [0]' --output text)
+   BUCKET=$(aws s3 ls | awk '/td-env-bucket/ {print $3}')
+   FAKTORY_PASSWORD=$(aws s3 cp s3://$BUCKET/mint-faktory-$ENV.env - | grep '^FAKTORY_PASSWORD=' | cut -d= -f2- | tr -d '"')
+   ```
+2. Open `7419` to the VPN:
+   ```sh
+   RULE=$(aws ec2 authorize-security-group-ingress --group-id $SG \
+     --ip-permissions "IpProtocol=tcp,FromPort=7419,ToPort=7419,PrefixListIds=[{PrefixListId=$VPN_PL,Description=\"TEMP faktory push from VPN\"}]" \
+     --query 'SecurityGroupRules[0].SecurityGroupRuleId' --output text) && echo "added $RULE"
+   ```
+3. Push the job:
+   ```sh
+   FAKTORY_URL="tcp://:$FAKTORY_PASSWORD@$HOST:7419" scripts/dev faktory:push_job <job_name> [job args...]
+   ```
+   - **Job names:** a job can be pushed if it's registered in `Work()` in `pkg/worker/worker.go`. Each `Name` there is a `...JobName` constant defined next to the job's function in `pkg/worker`, and its string value is what you pass as `<job_name>`. To list them:
+     ```sh
+     grep -rhoE 'JobName[[:space:]]+(string[[:space:]]+)?=[[:space:]]+"[A-Za-z]+"' pkg/worker | sed -E 's/.*"(.*)"/\1/' | sort
+     ```
+     Skip the `...BatchJobSuccess` callbacks; Faktory runs those when a batch finishes.
+   - **Job arguments:** the job function's comment lists its arguments, e.g. `UpdateUserAccountJob` takes a username. A `...CronJob` (the same names as the Cron page in the web UI) takes no arguments and queues its own follow-up jobs, the same as when it runs on schedule.
+
+   If it worked, it prints `pushed job ... to critical queue`. Watch the job in the web UI at `http://$HOST:7420`. A job that failed shows up under Retries or Dead.
+4. **Always** remove the rule, even if the push failed:
+   ```sh
+   aws ec2 revoke-security-group-ingress --group-id $SG --security-group-rule-ids $RULE
+   # $RULE is gone if you're in a new shell; find leftover rules by description:
+   aws ec2 describe-security-group-rules --filters Name=group-id,Values=$SG \
+     --query "SecurityGroupRules[?Description=='TEMP faktory push from VPN'].SecurityGroupRuleId" --output text
+   ```
+
+**Troubleshooting:**
+- `read: connection reset by peer`: the `7419` rule isn't in place.
+- `InvalidGroup.NotFound`: wrong region or account. Check with `aws sts get-caller-identity` and `echo $AWS_REGION`.
+- `UnauthorizedOperation`: your role can't change security groups.
 
 ## ⚙️ Jobs
 
