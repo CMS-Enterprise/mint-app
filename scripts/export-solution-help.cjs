@@ -276,7 +276,45 @@ function makeRows(backend, frontend) {
   return keys.map(key => {
     const db = byKey.get(key);
     const catalog = frontend.catalog[key];
-    const translation = frontend.translations[key];
+    const { about, timeline, ...other } = frontend.translations[key] ?? {};
+    let description;
+    let capabilities;
+    let aboutSections;
+    let timelineDescription;
+    let timelineSteps;
+
+    if (about && typeof about === 'object' && !Array.isArray(about)) {
+      const { description: text, components, ...rest } = about;
+      description = text;
+      if (Array.isArray(components)) {
+        const isCapability = section =>
+          typeof section?.header === 'string' &&
+          /\bcapabilit(?:y|ies)\b/i.test(section.header);
+        const matching = components.filter(isCapability);
+        const remaining = components.filter(section => !isCapability(section));
+        if (matching.length) capabilities = matching;
+        if (remaining.length || !components.length) aboutSections = remaining;
+      } else if (components !== undefined) {
+        rest.components = components;
+      }
+      if (Object.keys(rest).length || !Object.keys(about).length) {
+        other.about = rest;
+      }
+    } else if (about !== undefined) {
+      other.about = about;
+    }
+
+    if (timeline && typeof timeline === 'object' && !Array.isArray(timeline)) {
+      const { description: text, items, ...rest } = timeline;
+      timelineDescription = text;
+      timelineSteps = items;
+      if (Object.keys(rest).length || !Object.keys(timeline).length) {
+        other.timeline = rest;
+      }
+    } else if (timeline !== undefined) {
+      other.timeline = timeline;
+    }
+
     return {
       key,
       name: db?.name ?? catalog?.name,
@@ -284,7 +322,12 @@ function makeRows(backend, frontend) {
       type: db?.type,
       subjects: db?.subjects,
       filter_view: db?.filterView,
-      help: translation
+      help_description: description,
+      help_capabilities: capabilities,
+      help_about_sections: aboutSections,
+      help_timeline_description: timelineDescription,
+      help_timeline_steps: timelineSteps,
+      help_other: Object.keys(other).length ? other : undefined
     };
   });
 }
@@ -297,7 +340,12 @@ function toCsv(rows) {
     'type',
     'subjects',
     'filter_view',
-    'help'
+    'help_description',
+    'help_capabilities',
+    'help_about_sections',
+    'help_timeline_description',
+    'help_timeline_steps',
+    'help_other'
   ];
   const cell = value => {
     if (value === undefined || value === null) return '';

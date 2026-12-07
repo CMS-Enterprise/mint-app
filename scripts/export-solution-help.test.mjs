@@ -72,9 +72,25 @@ test('joins all keys and preserves requested fields and CSV content', () => {
     },
     translations: {
       A: {
-        about: { description: 'If you’re using "GovDelivery",\ncontact us.' }
+        about: {
+          description: 'If you’re using "GovDelivery",\ncontact us.',
+          components: [
+            { header: 'Product capabilities', items: ['Feature 1'] },
+            { header: 'Functions', items: ['Function 1'], links: ['link'] },
+            { header: 'Data collection capability', items: ['Feature 2'] }
+          ],
+          links: [{ link: 'https://example.com' }],
+          subDescription: 'More information'
+        },
+        timeline: {
+          description: 'Setup',
+          items: [{ header: 'First step', items: ['detail'] }],
+          items2: [{ header: 'Further step' }],
+          footer: 'More timeline information'
+        },
+        futureSection: { details: 'Kept' }
       },
-      C: { about: {} }
+      C: { about: {}, timeline: null }
     }
   };
   const rows = makeRows(
@@ -107,7 +123,12 @@ test('joins all keys and preserves requested fields and CSV content', () => {
     'type',
     'subjects',
     'filter_view',
-    'help'
+    'help_description',
+    'help_capabilities',
+    'help_about_sections',
+    'help_timeline_description',
+    'help_timeline_steps',
+    'help_other'
   ]);
   const first = Object.fromEntries(csv[0].map((name, i) => [name, csv[1][i]]));
   assert.equal(first.name, 'backend');
@@ -116,9 +137,33 @@ test('joins all keys and preserves requested fields and CSV content', () => {
   assert.deepEqual(JSON.parse(first.subjects), ['DATA']);
   assert.equal(first.filter_view, 'CCW');
   assert.equal(
-    JSON.parse(first.help).about.description,
+    first.help_description,
     'If you’re using "GovDelivery",\ncontact us.'
   );
+  assert.deepEqual(JSON.parse(first.help_capabilities), [
+    { header: 'Product capabilities', items: ['Feature 1'] },
+    { header: 'Data collection capability', items: ['Feature 2'] }
+  ]);
+  assert.deepEqual(JSON.parse(first.help_about_sections), [
+    { header: 'Functions', items: ['Function 1'], links: ['link'] }
+  ]);
+  assert.equal(first.help_timeline_description, 'Setup');
+  assert.deepEqual(JSON.parse(first.help_timeline_steps), [
+    { header: 'First step', items: ['detail'] }
+  ]);
+  assert.deepEqual(JSON.parse(first.help_other), {
+    futureSection: { details: 'Kept' },
+    about: {
+      links: [{ link: 'https://example.com' }],
+      subDescription: 'More information'
+    },
+    timeline: {
+      items2: [{ header: 'Further step' }],
+      footer: 'More timeline information'
+    }
+  });
+  assert.deepEqual(rows[2].help_other, { about: {}, timeline: null });
+  assert.equal(rows[3].help_description, undefined);
   assert.equal(rows[1].name, 'only frontend');
   assert.throws(
     () => makeRows([{ key: 'A' }, { key: 'A' }], frontend),
@@ -293,10 +338,20 @@ test('dev task queries GraphQL and emits content-focused CSV', async () => {
     assert.equal(innovation.type, 'IT_SYSTEM');
     assert.deepEqual(JSON.parse(innovation.subjects), ['DATA']);
     assert.equal(innovation.filter_view, 'CCW');
-    assert.ok(JSON.parse(innovation.help).timeline.items.length > 1);
+    assert.ok(JSON.parse(innovation.help_capabilities).length > 0);
+    assert.ok(JSON.parse(innovation.help_timeline_steps).length > 1);
     assert.deepEqual(
-      JSON.parse(entries.find(row => row.key === 'ACO_OS').help).timeline,
-      JSON.parse(innovation.help).timeline
+      JSON.parse(entries.find(row => row.key === 'ACO_OS').help_timeline_steps),
+      JSON.parse(innovation.help_timeline_steps)
+    );
+    const govDelivery = entries.find(row => row.key === 'GOVDELIVERY');
+    assert.equal(
+      JSON.parse(govDelivery.help_capabilities)[0].header,
+      'Capabilities'
+    );
+    assert.match(
+      JSON.parse(govDelivery.help_timeline_steps)[0].description,
+      /If you’re/
     );
     assert.equal(
       entries.find(row => row.key === 'BACKEND_ONLY').name,
