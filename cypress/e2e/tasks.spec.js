@@ -231,5 +231,11 @@ describe('Tasks page', () => {
     );
 
     cy.contains('h3', 'BSG model kick off meeting').should('not.exist');
+
+    cy.get('[data-testid="upcoming-tab"]').click();
+
+    cy.url().should('include', 'tab=upcoming');
+
+    cy.contains('h3', 'BSG model kick off meeting').should('be.visible');
   });
 });
