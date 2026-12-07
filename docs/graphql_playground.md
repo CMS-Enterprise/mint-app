@@ -6,10 +6,10 @@ You can visit `http://localhost:8085/api/graph/playground` to access a GraphQL p
 
 ### Authorization
 
-The GraphQL endpoints require a valid `Authorization` header to use, which can be set in the "HTTP Headers" section in the lower-left of the playground. The value for this header is `"Local <JSON string>"` with quotes in the JSON string escaped. At a minimum, you'll need to set `favorLocalAuth: true` in the JSON payload, like so:
+The GraphQL endpoints require a valid `Authorization` header to use, which can be set in the "HTTP Headers" section in the lower-left of the playground. The value for this header is `"Local <JSON string>"` with quotes in the JSON string escaped. Include a local user ID, like so:
 
 ```
-{ "Authorization":"Local {\"favorLocalAuth\":true}"}
+{ "Authorization":"Local {\"euaId\":\"ABCD\",\"favorLocalAuth\":true}"}
 ```
 
 #### Job Codes
@@ -17,16 +17,16 @@ The GraphQL endpoints require a valid `Authorization` header to use, which can b
 Job codes can be included in an array for querying endpoints such as `systemIntake` that require them:
 
 ```
-{ "Authorization":"Local {\"favorLocalAuth\":true, \"jobCodes\":[\"MINT_USER_NONPROD\"]}"}
+{ "Authorization":"Local {\"euaId\":\"ABCD\", \"favorLocalAuth\":true, \"jobCodes\":[\"MINT_USER_NONPROD\"]}"}
 ```
 Additional job codes beyond/instead of `MINT_USER_NONPROD` can be included in the `jobCodes` array, just make sure to escape the `"`'s around the job code names.
 
 #### EUA ID
 
-An EUA ID is needed for some endpoints such as creating system intakes; this can be added with the `EUAID` field:
+Use the `euaId` field to select a local user. Some operations also require additional job codes:
 
 ```
-{ "Authorization":"Local {\"EUAID\":\"ABCD\",\"favorLocalAuth\":true, \"jobCodes\":[\"MINT_USER_NONPROD\", \"MINT_ASSESSMENT_NONPROD\"]}"}
+{ "Authorization":"Local {\"euaId\":\"ABCD\",\"favorLocalAuth\":true, \"jobCodes\":[\"MINT_USER_NONPROD\", \"MINT_ASSESSMENT_NONPROD\"]}"}
 ```
 
 
@@ -52,10 +52,17 @@ Copy the string (_without_ the surrounding quotes). In the GraphQL playground, p
 From the repository root, with frontend dependencies installed, run:
 
 ```sh
-MINT_GRAPHQL_AUTH='Local {"favorLocalAuth":true,"jobCodes":["MINT_USER_NONPROD"]}' \
-  node scripts/export-solution-help.cjs http://localhost:8085/api/graph/query > solution-help.csv
+scripts/dev export:solution_help
 ```
 
-For a deployed environment, use its HTTPS GraphQL URL and set `MINT_GRAPHQL_AUTH` to a valid `Bearer <token>` authorization header. Do not commit the token or the export. Local authorization requires a locally configured user with access to the query.
+This uses `http://localhost:8085/api/graph/query`, local authorization with the mock user `ABCD`, and writes `solution-help.csv` in the repository root, replacing it if it already exists. Local authorization must be enabled in the backend. Set `MINT_GRAPHQL_AUTH` to override the default authorization header.
 
-The export joins GraphQL configuration with English frontend catalog and help translations by solution key. It includes keys missing from either source and flags their presence. Arrays and structured help are JSON inside CSV cells; translation markup and links are preserved. References to `window.location.origin` remain literal. React component factories and their import locations are recorded rather than rendered, so component-specific hardcoded content and reused timelines may require consulting those components. The query does not request contacts, contractors, owners, or model usage, although help text itself may mention contacts.
+For a deployed environment, pass its HTTPS GraphQL URL and set `MINT_GRAPHQL_AUTH` to a valid `Bearer <token>` authorization header. With an explicit URL, the CSV is written to stdout; redirect it or pass a second argument as the output filename:
+
+```sh
+MINT_GRAPHQL_AUTH='Bearer <token>' scripts/dev export:solution_help https://example.com/api/graph/query solution-help.csv
+```
+
+Do not commit the token or the export.
+
+The CSV is UTF-8 with a byte order mark so Excel recognizes its encoding. The CSV contains the solution key, name, acronym, GraphQL type, subjects and filter view, and English help content. It includes solutions found in either source; when GraphQL has no entry, the name comes from the frontend and GraphQL fields are empty. Shared help sections use the referenced solution's content. Arrays and structured help are JSON inside CSV cells; translation markup and links are preserved. References to `window.location.origin` remain literal. Component-specific hardcoded content and links are not rendered. The query does not request contacts, contractors, owners, or model usage, although help text itself may mention contacts.

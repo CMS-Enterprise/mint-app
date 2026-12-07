@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 
-// Usage: MINT_GRAPHQL_AUTH='Bearer ...' node scripts/export-solution-help.cjs \
+// Usage: scripts/dev export:solution_help
+// Or: MINT_GRAPHQL_AUTH='Bearer ...' scripts/dev export:solution_help \
 //   https://mint.example/graphql > solution-help.csv
 // MINT_GRAPHQL_AUTH is optional and may also contain a Local authorization header.
 // JSON cells preserve the English translation structure and markup. References to
-// window.location.origin remain literal; component code is identified, not rendered.
+// window.location.origin remain literal.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -130,20 +131,32 @@ function evaluate(node, enums, source) {
       })
     );
   }
-  // React component factories cannot be represented as data. Keep their source
-  // and referenced components so the relevant implementation can be located.
   if (ts.isArrowFunction(node)) {
-    const components = new Set();
+    let translationKey;
     function visit(child) {
-      if (
-        (ts.isJsxSelfClosingElement(child) || ts.isJsxOpeningElement(child)) &&
-        ts.isIdentifier(child.tagName)
-      )
-        components.add(child.tagName.text);
+      if (ts.isJsxAttribute(child) && child.name.text === 'solution') {
+        if (
+          !child.initializer ||
+          !ts.isJsxExpression(child.initializer) ||
+          !child.initializer.expression ||
+          translationKey
+        ) {
+          throw new Error(
+            `Unsupported solution prop: ${child.getText(source)}`
+          );
+        }
+        const solution = evaluate(child.initializer.expression, enums, source);
+        if (!solution || typeof solution.key !== 'string') {
+          throw new Error(
+            `Unsupported solution prop: ${child.getText(source)}`
+          );
+        }
+        translationKey = solution.key;
+      }
       ts.forEachChild(child, visit);
     }
     visit(node);
-    return { components: [...components], source: node.getText(source) };
+    return { translationKey };
   }
   const position = source.getLineAndCharacterOfPosition(node.getStart(source));
   throw new Error(
@@ -164,48 +177,29 @@ function readFrontend() {
   };
   const mapSource = sourceFile(mapPath);
   const translationsSource = sourceFile(translationsPath);
-  const imports = new Map();
-  for (const statement of mapSource.statements) {
-    if (
-      ts.isImportDeclaration(statement) &&
-      statement.importClause?.name &&
-      ts.isStringLiteral(statement.moduleSpecifier)
-    ) {
-      imports.set(
-        statement.importClause.name.text,
-        statement.moduleSpecifier.text
-      );
-    }
-  }
   const catalog = evaluate(
     findVariable(mapSource, 'helpSolutions'),
     enums,
     mapSource
   );
-  for (const solution of Object.values(catalog)) {
-    for (const component of Object.values(solution.components)) {
-      component.components = component.components.map(name => {
-        if (!imports.has(name))
-          throw new Error(
-            `Component ${name} has no default import in ${mapPath}`
-          );
-        return { name, module: imports.get(name) };
-      });
+  const translations = evaluate(
+    findVariable(translationsSource, 'solutions'),
+    enums,
+    translationsSource
+  );
+  for (const [key, solution] of Object.entries(catalog)) {
+    for (const [section, component] of Object.entries(solution.components)) {
+      if (!component.translationKey) continue;
+      const content = translations[component.translationKey]?.[section];
+      if (content === undefined) {
+        throw new Error(
+          `Missing ${section} content for ${key}: ${component.translationKey}`
+        );
+      }
+      translations[key] = { ...translations[key], [section]: content };
     }
   }
-  return {
-    catalog,
-    translations: evaluate(
-      findVariable(translationsSource, 'solutions'),
-      enums,
-      translationsSource
-    ),
-    route: evaluate(
-      findVariable(mapSource, 'solutionHelpRoute'),
-      enums,
-      mapSource
-    )
-  };
+  return { catalog, translations };
 }
 
 async function fetchSolutions(url, authorization, fetchImpl = fetch) {
@@ -228,8 +222,24 @@ async function fetchSolutions(url, authorization, fetchImpl = fetch) {
     },
     body: JSON.stringify({ query })
   });
-  if (!response.ok)
-    throw new Error(`GraphQL request failed with HTTP ${response.status}`);
+  if (!response.ok) {
+    const body = await response.text();
+    let messages = [];
+    try {
+      const result = JSON.parse(body);
+      if (Array.isArray(result?.errors)) {
+        messages = result.errors
+          .map(error => error?.message)
+          .filter(message => typeof message === 'string');
+      }
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+    }
+    const detail = messages.length ? `: ${messages.join('; ')}` : '';
+    throw new Error(
+      `GraphQL request failed with HTTP ${response.status}${detail}`
+    );
+  }
   const result = await response.json();
   if (result.errors?.length) {
     throw new Error(
@@ -269,23 +279,12 @@ function makeRows(backend, frontend) {
     const translation = frontend.translations[key];
     return {
       key,
-      in_graphql: !!db,
-      in_frontend_catalog: !!catalog,
-      in_frontend_translations: !!translation,
-      graphql_name: db?.name,
-      graphql_type: db?.type,
-      graphql_subjects: db?.subjects,
-      graphql_filter_view: db?.filterView,
-      frontend_name: catalog?.name,
-      frontend_acronym: catalog?.acronym,
-      frontend_type: catalog?.type,
-      frontend_categories: catalog?.categories,
-      frontend_subcategories: catalog?.subCategories,
-      frontend_components: catalog?.components,
-      frontend_help: translation,
-      help_url: catalog
-        ? `${frontend.route}?solution-key=${encodeURIComponent(key)}&section=about`
-        : undefined
+      name: db?.name ?? catalog?.name,
+      acronym: catalog?.acronym,
+      type: db?.type,
+      subjects: db?.subjects,
+      filter_view: db?.filterView,
+      help: translation
     };
   });
 }
@@ -293,21 +292,12 @@ function makeRows(backend, frontend) {
 function toCsv(rows) {
   const columns = [
     'key',
-    'in_graphql',
-    'in_frontend_catalog',
-    'in_frontend_translations',
-    'graphql_name',
-    'graphql_type',
-    'graphql_subjects',
-    'graphql_filter_view',
-    'frontend_name',
-    'frontend_acronym',
-    'frontend_type',
-    'frontend_categories',
-    'frontend_subcategories',
-    'frontend_components',
-    'frontend_help',
-    'help_url'
+    'name',
+    'acronym',
+    'type',
+    'subjects',
+    'filter_view',
+    'help'
   ];
   const cell = value => {
     if (value === undefined || value === null) return '';
@@ -315,27 +305,32 @@ function toCsv(rows) {
       typeof value === 'object' ? JSON.stringify(value) : String(value);
     return `"${text.replace(/"/g, '""')}"`;
   };
-  return `${[
+  return `\uFEFF${[
     columns.join(','),
     ...rows.map(row => columns.map(column => cell(row[column])).join(','))
   ].join('\r\n')}\r\n`;
 }
 
 async function main() {
-  const url = process.argv[2];
-  if (!url || url === '--help' || process.argv.length !== 3) {
+  const [url, output] = process.argv.slice(2);
+  if (!url || url === '--help' || process.argv.length > 4) {
     console.error(
-      'Usage: MINT_GRAPHQL_AUTH="Bearer <token>" node scripts/export-solution-help.cjs <graphql-url> > solution-help.csv'
+      'Usage: scripts/dev export:solution_help [<graphql-url> [<output-file>]]'
     );
     console.error(
-      'Use a Local authorization header for local auth. Structured frontend help and component references are JSON cells.'
+      'With a URL and no output file, CSV is written to stdout. Use MINT_GRAPHQL_AUTH for authorization.'
     );
     process.exitCode = url === '--help' && process.argv.length === 3 ? 0 : 1;
     return;
   }
   const frontend = readFrontend();
   const backend = await fetchSolutions(url, process.env.MINT_GRAPHQL_AUTH);
-  process.stdout.write(toCsv(makeRows(backend, frontend)));
+  const csv = toCsv(makeRows(backend, frontend));
+  if (output) {
+    fs.writeFileSync(output, csv);
+  } else {
+    process.stdout.write(csv);
+  }
 }
 
 if (require.main === module) {
