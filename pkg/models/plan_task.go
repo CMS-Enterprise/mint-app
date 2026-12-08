@@ -29,6 +29,7 @@ type PlanTaskKey string
 const (
 	PlanTaskKeyModelPlan              PlanTaskKey = "MODEL_PLAN"
 	PlanTaskKeyTwoPager               PlanTaskKey = "TWO_PAGER"
+	PlanTaskKeyBsgModel               PlanTaskKey = "BSG_MODEL"
 	PlanTaskKeySixPager               PlanTaskKey = "SIX_PAGER"
 	PlanTaskKeyDataExchange           PlanTaskKey = "DATA_EXCHANGE"
 	PlanTaskKeyWaiverAssessmentSurvey PlanTaskKey = "WAIVER_ASSESSMENT_SURVEY"
@@ -58,6 +59,7 @@ const PrepareForClearanceTriggerDays = 20
 // plan_task_status_updates.go or reuse of PlanTaskMarkComplete.
 var manuallyMarkablePlanTaskKeys = map[PlanTaskKey]bool{
 	PlanTaskKeyTwoPager:       true,
+	PlanTaskKeyBsgModel:       true,
 	PlanTaskKeySixPager:       true,
 	PlanTaskKeyDraftIcip:      true,
 	PlanTaskKeyOaPresentation: true,
@@ -82,6 +84,7 @@ type PlanTaskDefault struct {
 var DefaultPlanTasks = []PlanTaskDefault{
 	{PlanTaskKeyModelPlan, PlanTaskStateToDo},
 	{PlanTaskKeyTwoPager, PlanTaskStateToDo},
+	{PlanTaskKeyBsgModel, PlanTaskStateUpcoming},
 	{PlanTaskKeySixPager, PlanTaskStateUpcoming},
 	{PlanTaskKeyDataExchange, PlanTaskStateToDo},
 	{PlanTaskKeyWaiverAssessmentSurvey, PlanTaskStateToDo},
@@ -103,7 +106,7 @@ func (k PlanTaskKey) IsManuallyMarkable() bool {
 // one-way transition: the target task is never moved back to UPCOMING, even if the triggering task
 // is later marked incomplete again (see PlanTaskMarkComplete in pkg/graph/resolvers/plan_task.go).
 var planTaskActivationTriggers = map[PlanTaskKey][]PlanTaskKey{
-	PlanTaskKeyTwoPager: {PlanTaskKeySixPager},
+	PlanTaskKeyTwoPager: {PlanTaskKeyBsgModel, PlanTaskKeySixPager},
 	PlanTaskKeySixPager: {PlanTaskKeyDraftIcip, PlanTaskKeyOaPresentation},
 }
 
@@ -131,6 +134,7 @@ func (k PlanTaskKey) ActivationTrigger() PlanTaskKey {
 var planTaskKeyDisplayNames = map[PlanTaskKey]string{
 	PlanTaskKeyModelPlan:              "Model Plan",
 	PlanTaskKeyTwoPager:               "Prepare for your 2-page review meeting with CMMI Front Office",
+	PlanTaskKeyBsgModel:               "BSG model kick off meeting",
 	PlanTaskKeySixPager:               "Prepare for your 6-page review meeting with CMMI Front Office",
 	PlanTaskKeyDataExchange:           "Data exchange approach",
 	PlanTaskKeyWaiverAssessmentSurvey: "Complete your waiver assessment survey",

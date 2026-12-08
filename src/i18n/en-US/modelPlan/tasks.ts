@@ -87,6 +87,28 @@ const tasks = {
         '<bold>Prepare for your 2-page review meeting with CMMI Front Office</bold> is now to-do.'
     }
   },
+  [PlanTaskKey.BSG_MODEL]: {
+    copy: 'The Business Services Group (BSG) model kick off meeting occurs while the model team develops the ICIP before clearance. After you’ve added your model to MINT, someone from the MINT Team (formerly the Model Intake Team) within BSG will contact you to schedule the meeting. BSG works with models to assign an IT Lead, help teams identify the initial operational requirements for new models, complete IT and implementation cost estimates to support ICIP development, and plan sessions with IT and operational teams.',
+    primaryPath: 'MINTTeam@cms.hhs.gov',
+    secondaryPath:
+      'https://cmsgovonline.sharepoint.com/sites/cms-sharepoint-CMMI-Home/SitePages/CMMI-Process-Manuals.aspx',
+    secondaryAction: 'View CMMI planning resources on SharePoint',
+    [PlanTaskState.UPCOMING]: {
+      heading: 'BSG model kick off meeting',
+      primaryAction: 'Email the MINT Team',
+      success: '<bold>BSG model kick off meeting</bold> is now complete.'
+    },
+    [PlanTaskState.TO_DO]: {
+      heading: 'BSG model kick off meeting',
+      primaryAction: 'Email the MINT Team',
+      success: '<bold>BSG model kick off meeting</bold> is now complete.'
+    },
+    [PlanTaskState.COMPLETE]: {
+      heading: 'BSG model kick off meeting',
+      primaryAction: 'Email the MINT Team',
+      success: '<bold>BSG model kick off meeting</bold> is now to-do.'
+    }
+  },
   [PlanTaskKey.SIX_PAGER]: {
     copy: 'After completing your 2-page concept review meeting and receiving a green light from CMMI FO, it’s time to start your 6-pager concept paper. View the help article to understand what to include in your concept paper, access example 6-pagers, discover what other considerations to make for additional resources, and what to expect for your review meeting with CMMI FO. Please remember that 6-pager submission to FO requires sign off from QV/RREG/LDG leadership prior to submission. Team leads can utilize the email group <email>CMMINewModelDesign@cms.hhs.gov</email> to ensure all cross-cutting teams are engaged early in the process. When you finish your 6-pager, please upload it to MINT.',
     email: 'CMMINewModelDesign@cms.hhs.gov',
