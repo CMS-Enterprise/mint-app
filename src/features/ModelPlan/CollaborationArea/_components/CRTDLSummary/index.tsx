@@ -8,8 +8,8 @@ type CRTDLSummaryProps = {
   >;
 };
 
-// Matches the number of IDs shown by CRTDLCard before "+ N more"
-const MAX_SHOWN = 5;
+// Number of IDs shown per list before "+ N more"
+const MAX_SHOWN = 2;
 
 const CRTDLSummary = ({ crtdls }: CRTDLSummaryProps) => {
   const { t } = useTranslation('tasks');

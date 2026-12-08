@@ -604,7 +604,7 @@ describe('TaskCard', () => {
     ).toBeInTheDocument();
   });
 
-  it('lists CRs and TDLs separately and truncates after five', async () => {
+  it('lists CRs and TDLs separately and truncates after two', async () => {
     const crs = [1, 2, 3, 4, 5, 6, 7].map(n => ({
       __typename: 'EChimpCR' as const,
       id: `CR ${n}`
@@ -623,9 +623,7 @@ describe('TaskCard', () => {
 
     await findByText('Add your Original Medicare CRs and TDLs');
 
-    expect(
-      getByText(/CR 1, CR 2, CR 3, CR 4, CR 5 \+ 2 more/)
-    ).toBeInTheDocument();
+    expect(getByText(/CR 1, CR 2 \+ 5 more/)).toBeInTheDocument();
     expect(getByText(/TDL-1/)).toBeInTheDocument();
   });
 });
