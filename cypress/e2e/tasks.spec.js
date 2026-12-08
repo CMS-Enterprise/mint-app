@@ -189,7 +189,7 @@ describe('Tasks page', () => {
     cy.contains('h3', 'Add approved ICIP').should('not.exist');
   });
 
-  it('shows BSG Model Task in current, then marks the task complete and to-do', () => {
+  it('shows BSG Model Task in upcoming, then marks the task complete and to-do', () => {
     cy.enterModelPlanCollaborationArea('Plan with Data Exchange');
 
     cy.contains('button', /See all \(\d+\)/).click();
