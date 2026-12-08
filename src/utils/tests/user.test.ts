@@ -47,7 +47,8 @@ describe('user', () => {
             modelsApproachingClearanceEnabled: false,
             mintAnalyticsEnabled: true,
             sandbox: true,
-            ctatEnabled: false
+            ctatEnabled: false,
+            echimpTdlIntegration: false
           })
         ).toBe(false);
       });
