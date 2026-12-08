@@ -317,6 +317,48 @@ func BuildCTATSubmittedBodyContent(
 	return bodyContent, nil
 }
 
+// ctatRequesterCanReceiveEmail reports whether the ticket's requester should be emailed about it.
+// The CTAT team inbox is still emailed either way.
+func ctatRequesterCanReceiveEmail(ctx context.Context, ctatRequest *models.CTATRequest) (bool, error) {
+	requesterAccount, err := ctatRequest.RequesterUserAccount(ctx)
+	if err != nil {
+		return false, err
+	}
+	return requesterAccount.CanReceiveEmail(), nil
+}
+
+// sendCTATSubmittedRequesterEmail sends the submitted email to the requester, skipping it when their account can't receive email
+func sendCTATSubmittedRequesterEmail(
+	ctx context.Context,
+	emailService oddmail.EmailService,
+	addressBook AddressBook,
+	ctatRequest *models.CTATRequest,
+	subjectContent CTATSubmittedSubjectContent,
+	bodyContent CTATSubmittedBodyContent,
+) error {
+	requesterCanReceiveEmail, err := ctatRequesterCanReceiveEmail(ctx, ctatRequest)
+	if err != nil {
+		return err
+	}
+	if !requesterCanReceiveEmail {
+		return nil
+	}
+
+	requesterEmailSubject, requesterEmailBody, err := CTAT.Submitted.GetContent(subjectContent, bodyContent)
+	if err != nil {
+		return err
+	}
+
+	return emailService.Send(
+		addressBook.DefaultSender,
+		&bodyContent.RequesterEmail,
+		nil,
+		requesterEmailSubject,
+		"text/html",
+		requesterEmailBody,
+	)
+}
+
 // SendCTATSubmittedEmails sends the CTAT submitted emails to the requester and admin
 func SendCTATSubmittedEmails(
 	ctx context.Context,
@@ -348,19 +390,7 @@ func SendCTATSubmittedEmails(
 		return nil
 	}
 
-	requesterEmailSubject, requesterEmailBody, err := CTAT.Submitted.GetContent(subjectContent, bodyContent)
-	if err != nil {
-		return err
-	}
-
-	if err := emailService.Send(
-		addressBook.DefaultSender,
-		&bodyContent.RequesterEmail,
-		nil,
-		requesterEmailSubject,
-		"text/html",
-		requesterEmailBody,
-	); err != nil {
+	if err := sendCTATSubmittedRequesterEmail(ctx, emailService, addressBook, ctatRequest, subjectContent, bodyContent); err != nil {
 		return err
 	}
 
@@ -494,7 +524,12 @@ func SendCTATUpdateEmails(
 
 	// we want to check if any data that the requester can see (i.e., not progress notes) was updated. if *only* the progress notes
 	// were updated, we don't have to send the requester an email
-	if statusUpdated || assignedAdminUpdated || resolutionUpdated {
+	requesterCanReceiveEmail, err := ctatRequesterCanReceiveEmail(ctx, updatedRequest)
+	if err != nil {
+		return err
+	}
+
+	if requesterCanReceiveEmail && (statusUpdated || assignedAdminUpdated || resolutionUpdated) {
 		requesterEmailSubject, requesterEmailBody, err := CTAT.Update.GetContent(subjectContent, bodyContent)
 		if err != nil {
 			return err
@@ -542,7 +577,7 @@ func SendCTATUpdateEmails(
 		return err
 	}
 
-	if assignedAdminAccount != nil && len(assignedAdminAccount.Email) > 0 {
+	if assignedAdminAccount.CanReceiveEmail() {
 		// send email to the assigned admin on the CTAT request
 		if err := emailService.Send(
 			addressBook.DefaultSender,
