@@ -75,6 +75,7 @@ const PLAN_TASK_KEYS_ORDER = [
   PlanTaskKey.WAIVER_ASSESSMENT_SURVEY,
   PlanTaskKey.DRAFT_ICIP,
   PlanTaskKey.MTO,
+  PlanTaskKey.CR_AND_TDLS,
   PlanTaskKey.PREPARE_FOR_CLEARANCE,
   PlanTaskKey.APPROVED_ICIP,
   PlanTaskKey.OA_PRESENTATION
@@ -113,9 +114,13 @@ export function makePlanTasks(
   >
 ): PlanTaskEntry[] {
   return PLAN_TASK_KEYS_ORDER.map(key => {
-    const defaultState = KEYS_DEFAULTING_TO_UPCOMING.has(key)
+    let defaultState = KEYS_DEFAULTING_TO_UPCOMING.has(key)
       ? PlanTaskState.UPCOMING
       : PlanTaskState.TO_DO;
+    // Not needed until the model selects Medicare FFS
+    if (key === PlanTaskKey.CR_AND_TDLS) {
+      defaultState = PlanTaskState.NOT_NEEDED;
+    }
     const defaultStatus = PlanTaskStatus.TO_DO;
 
     const resolvedState =
