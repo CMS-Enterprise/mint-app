@@ -129,7 +129,8 @@ const manuallyMarkablePlanTaskKeys: PlanTaskKey[] = [
   PlanTaskKey.SIX_PAGER,
   PlanTaskKey.DRAFT_ICIP,
   PlanTaskKey.OA_PRESENTATION,
-  PlanTaskKey.APPROVED_ICIP
+  PlanTaskKey.APPROVED_ICIP,
+  PlanTaskKey.CR_AND_TDLS
 ];
 
 // The common_name of the MINT system user account (seeded in migrations/V45), used to attribute

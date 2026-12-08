@@ -578,4 +578,52 @@ describe('TaskCard', () => {
       }
     );
   });
+
+  it('renders the CR and TDL task with none added and both actions', async () => {
+    const { findByText, getByRole, getAllByText } = renderTaskCard(
+      getTask(PlanTaskKey.CR_AND_TDLS, { state: PlanTaskState.TO_DO }),
+      { ...collaborationAreaData, echimpCRsAndTDLs: [] }
+    );
+
+    await findByText('Add your Original Medicare CRs and TDLs');
+
+    expect(getAllByText('None added')).toHaveLength(2);
+    expect(
+      getByRole('button', { name: /Add CRs or TDLs in ECHIMP/ })
+    ).toBeInTheDocument();
+    const viewLink = getByRole('link', {
+      name: 'View added CRs or TDLs in MINT'
+    });
+    expect(viewLink).toHaveAttribute(
+      'href',
+      `/models/${modelID}/collaboration-area/cr-and-tdl`
+    );
+    expect(viewLink).not.toHaveAttribute('target');
+    expect(
+      getByRole('checkbox', { name: 'Mark this task complete' })
+    ).toBeInTheDocument();
+  });
+
+  it('lists CRs and TDLs separately and truncates after two', async () => {
+    const crs = [1, 2, 3, 4, 5, 6, 7].map(n => ({
+      __typename: 'EChimpCR' as const,
+      id: `CR ${n}`
+    }));
+
+    const { findByText, getByText } = renderTaskCard(
+      getTask(PlanTaskKey.CR_AND_TDLS, { state: PlanTaskState.TO_DO }),
+      {
+        ...collaborationAreaData,
+        echimpCRsAndTDLs: [
+          ...crs,
+          { __typename: 'EChimpTDL' as const, id: 'TDL-1' }
+        ]
+      }
+    );
+
+    await findByText('Add your Original Medicare CRs and TDLs');
+
+    expect(getByText(/CR 1, CR 2 \+ 5 more/)).toBeInTheDocument();
+    expect(getByText(/TDL-1/)).toBeInTheDocument();
+  });
 });
