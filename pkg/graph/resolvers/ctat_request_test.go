@@ -13,6 +13,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/cms-enterprise/mint-app/pkg/appcontext"
+	"github.com/cms-enterprise/mint-app/pkg/authentication"
 	"github.com/cms-enterprise/mint-app/pkg/email"
 	"github.com/cms-enterprise/mint-app/pkg/graph/model"
 	"github.com/cms-enterprise/mint-app/pkg/models"
@@ -731,6 +732,151 @@ func (suite *ResolverSuite) TestSendCTATUpdateEmailRoutesNotesOnlyAndMixedChange
 		CTATRequestDocumentGetByCTATRequestIDLOADER,
 	)
 	suite.NoError(err)
+}
+
+func (suite *ResolverSuite) TestSendCTATSubmittedEmailsSkipsDeactivatedRequester() {
+	mockController := gomock.NewController(suite.T())
+	defer mockController.Finish()
+
+	mockEmailService := oddmail.NewMockEmailService(mockController)
+	mockEmailService.EXPECT().GetConfig().Return(&oddmail.GoSimpleMailServiceConfig{
+		ClientAddress: "http://localhost:3005",
+	}).AnyTimes()
+
+	request := suite.createTestCTATRequest(
+		suite.testConfigs.Principal.Account().ID,
+		time.Now().UTC().Add(24*time.Hour),
+		"CTAT submitted deactivated requester",
+		[]models.CTATHelpNeededType{models.CTATHelpNeededTypeRequestForInformationRFI},
+		models.CTATStatusNew,
+	)
+	requester := suite.deactivateUserAccount(request.Requester)
+
+	// only the CTAT team inbox is emailed
+	mockEmailService.EXPECT().Send(
+		gomock.Eq("unit-test-execution@mint.cms.gov"),
+		gomock.Eq(new("test.ctat.team@mint.dev.cms.gov")),
+		gomock.Nil(), gomock.Any(), gomock.Eq("text/html"), gomock.Any(),
+	).Times(1)
+	mockEmailService.EXPECT().Send(
+		gomock.Any(), gomock.Eq(&requester.Email), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(),
+	).Times(0)
+
+	err := email.SendCTATSubmittedEmails(
+		suite.testConfigs.Context,
+		mockEmailService,
+		email.AddressBook{
+			DefaultSender: "unit-test-execution@mint.cms.gov",
+			CTATTeamEmail: "test.ctat.team@mint.dev.cms.gov",
+		},
+		request,
+		CTATRelatedMINTModelsGetByCTATRequestIDLOADER,
+		CTATRequestDocumentGetByCTATRequestIDLOADER,
+	)
+	suite.NoError(err)
+}
+
+func (suite *ResolverSuite) TestSendCTATUpdateEmailsSkipsDeactivatedRecipients() {
+	const (
+		sender    = "unit-test-execution@mint.cms.gov"
+		teamInbox = "test.ctat.team@mint.dev.cms.gov"
+	)
+
+	testCases := []struct {
+		name                   string
+		deactivateRequester    bool
+		deactivateAssignedUser bool
+	}{
+		{name: "deactivated requester", deactivateRequester: true},
+		{name: "deactivated assigned admin", deactivateAssignedUser: true},
+		{name: "both deactivated", deactivateRequester: true, deactivateAssignedUser: true},
+	}
+
+	for _, tc := range testCases {
+		suite.Run(tc.name, func() {
+			suite.SetupTest()
+
+			mockController := gomock.NewController(suite.T())
+			defer mockController.Finish()
+
+			mockEmailService := oddmail.NewMockEmailService(mockController)
+			mockEmailService.EXPECT().GetConfig().Return(&oddmail.GoSimpleMailServiceConfig{
+				ClientAddress: "http://localhost:3005",
+			}).AnyTimes()
+
+			originalRequest := suite.createTestCTATRequest(
+				suite.testConfigs.Principal.Account().ID,
+				time.Now().UTC().Add(24*time.Hour),
+				"CTAT update deactivated recipients",
+				[]models.CTATHelpNeededType{models.CTATHelpNeededTypeRequestForInformationRFI},
+				models.CTATStatusNew,
+			)
+
+			adminPrincipal := suite.getTestPrincipal(suite.testConfigs.Store, "ADMI")
+			suite.Require().NotNil(adminPrincipal.Account())
+			adminID := adminPrincipal.Account().ID
+			originalRequest.AssignedAdmin = &adminID
+
+			// a status change is visible to the requester, so everyone would normally be emailed
+			updatedRequest := *originalRequest
+			updatedRequest.Status = models.CTATStatusInProgress
+
+			requester, err := storage.UserAccountGetByID(suite.testConfigs.Store, originalRequest.Requester)
+			suite.Require().NoError(err)
+			admin := adminPrincipal.Account()
+			if tc.deactivateRequester {
+				requester = suite.deactivateUserAccount(requester.ID)
+			}
+			if tc.deactivateAssignedUser {
+				admin = suite.deactivateUserAccount(adminID)
+			}
+
+			expectedSends := func(active bool) int {
+				if active {
+					return 1
+				}
+				return 0
+			}
+
+			// the CTAT team inbox always gets its copy
+			mockEmailService.EXPECT().Send(
+				gomock.Eq(sender), gomock.Eq(new(teamInbox)),
+				gomock.Nil(), gomock.Any(), gomock.Eq("text/html"), gomock.Any(),
+			).Times(1)
+			mockEmailService.EXPECT().Send(
+				gomock.Eq(sender), gomock.Eq(new(requester.Email)),
+				gomock.Nil(), gomock.Any(), gomock.Eq("text/html"), gomock.Any(),
+			).Times(expectedSends(!tc.deactivateRequester))
+			mockEmailService.EXPECT().Send(
+				gomock.Eq(sender), gomock.Eq(new(admin.Email)),
+				gomock.Nil(), gomock.Any(), gomock.Eq("text/html"), gomock.Any(),
+			).Times(expectedSends(!tc.deactivateAssignedUser))
+
+			err = email.SendCTATUpdateEmails(
+				appcontext.WithPrincipal(suite.testConfigs.Context, adminPrincipal),
+				mockEmailService,
+				email.AddressBook{DefaultSender: sender, CTATTeamEmail: teamInbox},
+				originalRequest,
+				&updatedRequest,
+				CTATRelatedMINTModelsGetByCTATRequestIDLOADER,
+				CTATRequestDocumentGetByCTATRequestIDLOADER,
+			)
+			suite.NoError(err)
+		})
+	}
+}
+
+// deactivateUserAccount marks a user account deactivated and returns the updated account
+func (suite *ResolverSuite) deactivateUserAccount(id uuid.UUID) *authentication.UserAccount {
+	suite.T().Helper()
+
+	account, err := storage.UserAccountGetByID(suite.testConfigs.Store, id)
+	suite.Require().NoError(err)
+	account.IsDeactivated = true
+	updated, err := storage.UserAccountUpdateByUserName(suite.testConfigs.Store, account)
+	suite.Require().NoError(err)
+	suite.Require().True(updated.IsDeactivated)
+	return updated
 }
 
 func (suite *ResolverSuite) TestCTATRequestCreateDeduplicatesRelatedModelLinks() {
