@@ -684,7 +684,7 @@ const waiverAssessmentSurveyMisc = {
   waiverInfoPanel: {
     heading: 'Waiver information',
     participationAgreementLanguage: 'Link to Participation Agreement Language',
-    cmmiWaiverPointOfContact: 'CMMI Waiver Point Of Contact',
+    cmmiWaiverPointOfContact: 'CMMI waiver point of contact',
     noPointOfContactListed: 'No point of contact listed',
     waiverType: 'Waiver type',
     waiverTypeLabels: {

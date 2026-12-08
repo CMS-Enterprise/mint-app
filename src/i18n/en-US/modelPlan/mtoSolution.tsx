@@ -18,7 +18,7 @@ export const mtoSolution: TranslationMTOSolutionCustom = {
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: {
-      IT_SYSTEM: 'IT System',
+      IT_SYSTEM: 'IT system',
       CONTRACTOR: 'Contract vehicle, contractor, or other contract',
       CROSS_CUTTING_GROUP: 'Cross-cutting group',
       OTHER: 'Other'
@@ -59,7 +59,7 @@ export const mtoSolution: TranslationMTOSolutionCustom = {
     gqlField: 'key',
     goField: 'Key',
     dbField: 'mto_common_solution_key',
-    label: 'MTO Common Solution',
+    label: 'Common solution',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXT,
     tableReference: TableName.MTO_COMMON_SOLUTION,

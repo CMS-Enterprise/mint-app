@@ -150,7 +150,7 @@ exports[`Model Plan Documents page > matches snapshot 1`] = `
                           title="Toggle SortBy"
                           type="button"
                         >
-                          File Name
+                          File name
                           <svg
                             aria-label="unfold"
                             class="usa-icon margin-left-05"
@@ -182,7 +182,7 @@ exports[`Model Plan Documents page > matches snapshot 1`] = `
                           title="Toggle SortBy"
                           type="button"
                         >
-                          Document Type
+                          Document type
                           <svg
                             aria-label="unfold"
                             class="usa-icon margin-left-05"

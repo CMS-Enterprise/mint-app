@@ -330,7 +330,7 @@ exports[`Read Only Model Plan Summary -- Payment > matches snapshot 1`] = `
             <li
               class="mint-body-normal"
             >
-              Claims-Based Payments
+              Claims-based payments
             </li>
             <ul />
           </ul>
@@ -370,7 +370,7 @@ exports[`Read Only Model Plan Summary -- Payment > matches snapshot 1`] = `
       <h3
         class="margin-top-0"
       >
-        Claims-Based Payments
+        Claims-based payments
       </h3>
       <div
         class=""
@@ -1185,7 +1185,7 @@ exports[`Read Only Model Plan Summary -- Payment > matches snapshot 1`] = `
       <h3
         class="margin-top-0"
       >
-        Non-Claims-Based Payments
+        Non-claims-based payments
       </h3>
       <div
         class="usa-alert usa-alert--info usa-alert--no-icon flex margin-bottom-3"

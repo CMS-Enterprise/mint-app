@@ -109,7 +109,7 @@
     "groupedName": "Operational solutions and implementation status tracker"
   },
   "possible_operational_solution_contact": {
-    "generalName": "Possible Operational Solution Contact"
+    "generalName": "Possible operational solution contact"
   },
   "tag": {
     "generalName": "Tags"
@@ -157,13 +157,13 @@
     "generalName": "MTO common milestone"
   },
   "mto_common_solution": {
-    "generalName": "MTO common solution"
+    "generalName": "Common solution"
   },
   "mto_milestone_solution_link": {
     "generalName": "MTO milestone solution link"
   },
   "mto_common_solution_contact": {
-    "generalName": "MTO common solution contact"
+    "generalName": "Common solution contact"
   },
   "plan_timeline": {
     "generalName": "Timeline"
@@ -194,6 +194,6 @@
   },
   "model_plan_mto_template_link": {
     "generalName": "Model plan MTO template link",
-    "groupedName": "Model to Operations"
+    "groupedName": "Model to operations"
   }
 }

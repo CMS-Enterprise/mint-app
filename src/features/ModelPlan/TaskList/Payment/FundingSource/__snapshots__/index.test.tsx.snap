@@ -926,7 +926,7 @@ exports[`Model Plan Payment > matches snapshot 1`] = `
                         for="payment-pay-recipients-CLAIMS_BASED_PAYMENTS"
                         style="width: fit-content;"
                       >
-                        Claims-Based Payments
+                        Claims-based payments
                       </label>
                       <p
                         class="margin-y-1 margin-left-4 line-height-body-3 font-body-2xs text-pre-line"
@@ -947,7 +947,7 @@ exports[`Model Plan Payment > matches snapshot 1`] = `
                         for="payment-pay-recipients-NON_CLAIMS_BASED_PAYMENTS"
                         style="width: fit-content;"
                       >
-                        Non-Claims-Based Payments
+                        Non-claims-based payments
                       </label>
                       <p
                         class="margin-y-1 margin-left-4 line-height-body-3 font-body-2xs text-pre-line"

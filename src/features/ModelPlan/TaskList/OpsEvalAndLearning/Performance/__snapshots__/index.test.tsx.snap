@@ -451,7 +451,7 @@ exports[`Model Plan Ops Eval and Learning Performance > matches snapshot 1`] = `
               data-testid="label"
               for="ops-eval-and-learning-risk-adjustment-performance"
             >
-              Performance Scores
+              Performance scores
             </label>
             <fieldset
               class="usa-fieldset"
@@ -501,7 +501,7 @@ exports[`Model Plan Ops Eval and Learning Performance > matches snapshot 1`] = `
               data-testid="label"
               for="ops-eval-and-learning-risk-adjustment-feedback"
             >
-              Feedback Results
+              Feedback results
             </label>
             <fieldset
               class="usa-fieldset"
@@ -730,7 +730,7 @@ exports[`Model Plan Ops Eval and Learning Performance > matches snapshot 1`] = `
               data-testid="label"
               for="ops-eval-and-learning-appeal-performance"
             >
-              Performance Scores
+              Performance scores
             </label>
             <fieldset
               class="usa-fieldset"
@@ -780,7 +780,7 @@ exports[`Model Plan Ops Eval and Learning Performance > matches snapshot 1`] = `
               data-testid="label"
               for="ops-eval-and-learning-appeal-feedback"
             >
-              Feedback Results
+              Feedback results
             </label>
             <fieldset
               class="usa-fieldset"

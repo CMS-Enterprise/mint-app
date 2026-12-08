@@ -12,7 +12,7 @@ const mtoCommonSolutionContractor: TranslationMTOCommonSolutionContractorCustom 
       gqlField: 'key',
       goField: 'Key',
       dbField: 'mto_common_solution_key',
-      label: 'MTO Common Solution',
+      label: 'Common solution',
       dataType: TranslationDataType.ENUM,
       formType: TranslationFormType.TEXT,
       tableReference: TableName.MTO_COMMON_SOLUTION,

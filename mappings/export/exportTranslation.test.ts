@@ -186,7 +186,7 @@ describe('exportTranslation Util', () => {
         gqlField: 'testInterventions',
         goField: 'TestInterventions',
         dbField: 'test_interventions',
-        label: 'Test Interventions',
+        label: 'Test interventions',
         dataType: 'STRING',
         formType: 'TEXTAREA',
         order: 2.05

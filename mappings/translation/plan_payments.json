@@ -200,8 +200,8 @@
     "formType": "CHECKBOX",
     "order": 1.14,
     "options": {
-      "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-      "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+      "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+      "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
       "GRANTS": "Grants"
     },
     "childRelation": {
@@ -552,8 +552,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -602,8 +602,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -644,8 +644,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -685,8 +685,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -732,8 +732,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -763,8 +763,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -803,8 +803,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -845,8 +845,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -886,8 +886,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -915,8 +915,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -1079,8 +1079,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -1125,8 +1125,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -1151,8 +1151,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -1191,8 +1191,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }
@@ -1233,8 +1233,8 @@
       "formType": "CHECKBOX",
       "order": 1.14,
       "options": {
-        "CLAIMS_BASED_PAYMENTS": "Claims-Based Payments",
-        "NON_CLAIMS_BASED_PAYMENTS": "Non-Claims-Based Payments",
+        "CLAIMS_BASED_PAYMENTS": "Claims-based payments",
+        "NON_CLAIMS_BASED_PAYMENTS": "Non-claims-based payments",
         "GRANTS": "Grants"
       }
     }

@@ -44,7 +44,7 @@ export const documents: TranslationDocuments = {
     gqlField: 'fileType',
     goField: 'FileType',
     dbField: 'file_type',
-    label: 'File Type',
+    label: 'File type',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXT,
     order: 1.04
@@ -115,15 +115,15 @@ export const documentsMisc = {
   heading: 'Documents',
   subheading: 'for <1>{{modelName}}</1>',
   breadcrumb: 'Model Plan task list',
-  breadcrumb2: 'Upload Document',
+  breadcrumb2: 'Upload document',
   itTracker: 'Operational solutions tracker',
   solutionDetails: 'Solution details',
   description:
     'Upload any documents relevant to your Model Plan.  This could include recent concept documents, policy papers, or any additional model background information.',
   addADocument: 'Add a document',
   documentTable: {
-    name: 'File Name',
-    type: 'Document Type',
+    name: 'File name',
+    type: 'Document type',
     notes: 'Notes',
     uploadDate: 'Upload date',
     actions: 'Actions',

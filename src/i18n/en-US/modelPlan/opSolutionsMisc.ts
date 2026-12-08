@@ -42,7 +42,7 @@ const opSolutionsMisc = {
   },
   itSolutionsTable: {
     id: 'operational-needs',
-    title: 'Operational Needs Table',
+    title: 'Operational needs table',
     needs: 'Selected operational needs and solutions',
     needsInfo:
       'The operational needs below have been selected based on your answers to questions in your Model Plan. You may use the table below to select operational solutions and track the implementation status of those solutions.',
@@ -145,7 +145,7 @@ const opSolutionsMisc = {
   solutionEmailInfo: 'Email',
   otherSolution: 'Other',
   selectedSectionHeading: 'Selected solution: ',
-  addDetails: 'Add Details',
+  addDetails: 'Add details',
   updateTheseDetails: 'Update these details',
   removeTheseDetails: 'Remove these details',
   addError:
