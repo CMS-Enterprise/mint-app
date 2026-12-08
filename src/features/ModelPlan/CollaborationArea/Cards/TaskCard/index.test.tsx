@@ -438,6 +438,10 @@ describe('TaskCard', () => {
         key: PlanTaskKey.OA_PRESENTATION,
         heading:
           'Prepare for your presentation to the Office of the Administrator (OA)'
+      },
+      {
+        key: PlanTaskKey.CR_AND_TDLS,
+        heading: 'Add your Original Medicare CRs and TDLs'
       }
     ])(
       'uses the shared default messages for $key in both directions',
@@ -501,6 +505,20 @@ describe('TaskCard', () => {
       },
       {
         key: PlanTaskKey.OA_PRESENTATION,
+        state: PlanTaskState.COMPLETE,
+        status: PlanTaskStatus.COMPLETE,
+        control: { role: 'button', name: 'Mark this task to do' },
+        error: MARK_TODO_ERROR
+      },
+      {
+        key: PlanTaskKey.CR_AND_TDLS,
+        state: PlanTaskState.TO_DO,
+        status: PlanTaskStatus.TO_DO,
+        control: { role: 'checkbox', name: 'Mark this task complete' },
+        error: MARK_COMPLETE_ERROR
+      },
+      {
+        key: PlanTaskKey.CR_AND_TDLS,
         state: PlanTaskState.COMPLETE,
         status: PlanTaskStatus.COMPLETE,
         control: { role: 'button', name: 'Mark this task to do' },
@@ -625,5 +643,39 @@ describe('TaskCard', () => {
 
     expect(getByText(/CR 1, CR 2 \+ 5 more/)).toBeInTheDocument();
     expect(getByText(/TDL-1/)).toBeInTheDocument();
+  });
+
+  it('shows no "more" count when there are exactly two', async () => {
+    const { findByText, queryByText, getByText } = renderTaskCard(
+      getTask(PlanTaskKey.CR_AND_TDLS, { state: PlanTaskState.TO_DO }),
+      {
+        ...collaborationAreaData,
+        echimpCRsAndTDLs: [
+          { __typename: 'EChimpCR' as const, id: 'CR 1' },
+          { __typename: 'EChimpCR' as const, id: 'CR 2' }
+        ]
+      }
+    );
+
+    await findByText('Add your Original Medicare CRs and TDLs');
+
+    expect(getByText(/CR 1, CR 2/)).toBeInTheDocument();
+    expect(getByText(/None added/)).toBeInTheDocument();
+    expect(queryByText(/more/)).not.toBeInTheDocument();
+  });
+
+  it('warns about leaving for ECHIMP before linking out', async () => {
+    const { findByRole, getByRole, user } = renderTaskCard(
+      getTask(PlanTaskKey.CR_AND_TDLS, { state: PlanTaskState.TO_DO })
+    );
+
+    await user.click(
+      await findByRole('button', { name: /Add CRs or TDLs in ECHIMP/ })
+    );
+
+    expect(getByRole('link', { name: /ECHIMP/ })).toHaveAttribute(
+      'target',
+      '_blank'
+    );
   });
 });
