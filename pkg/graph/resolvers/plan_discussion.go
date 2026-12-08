@@ -261,7 +261,7 @@ func sendPlanDiscussionTaggedUserEmail(
 	createdByUserRole string,
 ) error {
 
-	if emailService == nil {
+	if emailService == nil || !taggedUser.CanReceiveEmail() {
 		return nil
 	}
 
