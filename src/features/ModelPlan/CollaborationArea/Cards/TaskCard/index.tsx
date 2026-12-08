@@ -25,10 +25,12 @@ import CheckboxField from 'components/CheckboxField';
 import ExternalLink from 'components/ExternalLink';
 import UswdsReactLink from 'components/LinkWrapper';
 import toastSuccess from 'components/ToastSuccess';
+import { ECHIMP_URL_SSO } from 'constants/echimp';
 import { getStatusAlertBody } from 'contexts/ErrorContext';
 import { setCurrentErrorMeta } from 'contexts/ErrorContext/errorMetaStore';
 
 import type { PrepareForClearanceOrigin } from '../../../TaskList/PrepareForClearance/navigation';
+import CRTDLSummary from '../../_components/CRTDLSummary';
 import LastModifiedSection from '../../_components/LastModifiedSection';
 import {
   getLastEditSectionForTask,
@@ -63,7 +65,8 @@ const USER_MARK_STATUS_TASKS = [
   PlanTaskKey.SIX_PAGER,
   PlanTaskKey.DRAFT_ICIP,
   PlanTaskKey.OA_PRESENTATION,
-  PlanTaskKey.APPROVED_ICIP
+  PlanTaskKey.APPROVED_ICIP,
+  PlanTaskKey.CR_AND_TDLS
 ];
 
 const TASK_DOCUMENT_TYPE: Partial<Record<PlanTaskKey, DocumentType>> = {
@@ -118,6 +121,7 @@ const TaskCard = ({
   const secondaryAction = t(`${key}.secondaryAction`, { defaultValue: '' });
   const upcomingAlert = t(`${key}.upcomingAlert`, { defaultValue: '' });
 
+  const isCRAndTDLs = key === PlanTaskKey.CR_AND_TDLS;
   const isPrepareForClearance = key === PlanTaskKey.PREPARE_FOR_CLEARANCE;
   const showClearanceProgress =
     isPrepareForClearance &&
@@ -191,7 +195,8 @@ const TaskCard = ({
       ) : (
         <UswdsReactLink
           to={secondaryPath}
-          target="_blank"
+          // The CR and TDL page is part of the workflow, so it stays in this tab
+          target={isCRAndTDLs ? undefined : '_blank'}
           rel="noopener noreferrer"
           className="usa-button usa-button--outline margin-right-2"
           variant="unstyled"
@@ -223,6 +228,10 @@ const TaskCard = ({
             }}
           />
         </p>
+
+        {isCRAndTDLs && (
+          <CRTDLSummary crtdls={modelPlan.echimpCRsAndTDLs ?? []} />
+        )}
 
         {state === PlanTaskState.UPCOMING && upcomingAlert !== '' && (
           <Alert type="info" className="margin-top-2">
@@ -266,7 +275,18 @@ const TaskCard = ({
       </CardBody>
 
       <CardFooter className="display-flex border-top-0 padding-top-1">
-        {primaryAction !== '' && (
+        {isCRAndTDLs && primaryAction !== '' && (
+          <ExternalLink
+            href={ECHIMP_URL_SSO}
+            className="usa-button margin-right-2"
+            variant="unstyled"
+            asButton
+            toEchimp
+          >
+            {primaryAction}
+          </ExternalLink>
+        )}
+        {!isCRAndTDLs && primaryAction !== '' && (
           <Button
             type="button"
             className="margin-right-2"
