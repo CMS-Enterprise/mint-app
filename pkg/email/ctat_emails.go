@@ -271,6 +271,38 @@ func ctatRequesterCanReceiveEmail(ctx context.Context, ctatRequest *models.CTATR
 	return requesterAccount.CanReceiveEmail(), nil
 }
 
+// sendCTATSubmittedRequesterEmail sends the submitted email to the requester, skipping it when their account can't receive email
+func sendCTATSubmittedRequesterEmail(
+	ctx context.Context,
+	emailService oddmail.EmailService,
+	addressBook AddressBook,
+	ctatRequest *models.CTATRequest,
+	subjectContent CTATSubmittedSubjectContent,
+	bodyContent CTATSubmittedBodyContent,
+) error {
+	requesterCanReceiveEmail, err := ctatRequesterCanReceiveEmail(ctx, ctatRequest)
+	if err != nil {
+		return err
+	}
+	if !requesterCanReceiveEmail {
+		return nil
+	}
+
+	requesterEmailSubject, requesterEmailBody, err := CTAT.Submitted.GetContent(subjectContent, bodyContent)
+	if err != nil {
+		return err
+	}
+
+	return emailService.Send(
+		addressBook.DefaultSender,
+		&bodyContent.RequesterEmail,
+		nil,
+		requesterEmailSubject,
+		"text/html",
+		requesterEmailBody,
+	)
+}
+
 // SendCTATSubmittedEmails sends the CTAT submitted emails to the requester and admin
 func SendCTATSubmittedEmails(
 	ctx context.Context,
@@ -302,27 +334,8 @@ func SendCTATSubmittedEmails(
 		return nil
 	}
 
-	requesterCanReceiveEmail, err := ctatRequesterCanReceiveEmail(ctx, ctatRequest)
-	if err != nil {
+	if err := sendCTATSubmittedRequesterEmail(ctx, emailService, addressBook, ctatRequest, subjectContent, bodyContent); err != nil {
 		return err
-	}
-
-	if requesterCanReceiveEmail {
-		requesterEmailSubject, requesterEmailBody, err := CTAT.Submitted.GetContent(subjectContent, bodyContent)
-		if err != nil {
-			return err
-		}
-
-		if err := emailService.Send(
-			addressBook.DefaultSender,
-			&bodyContent.RequesterEmail,
-			nil,
-			requesterEmailSubject,
-			"text/html",
-			requesterEmailBody,
-		); err != nil {
-			return err
-		}
 	}
 
 	// if unset, exit here

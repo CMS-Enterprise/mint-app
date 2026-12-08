@@ -20,7 +20,6 @@ import (
 	"github.com/cms-enterprise/mint-app/pkg/shared/oddmail"
 	"github.com/cms-enterprise/mint-app/pkg/storage"
 	"github.com/cms-enterprise/mint-app/pkg/storage/loaders"
-	"github.com/cms-enterprise/mint-app/pkg/testconfig/dataloadertestconfigs"
 	"github.com/cms-enterprise/mint-app/pkg/testconfig/emailtestconfigs"
 	"github.com/cms-enterprise/mint-app/pkg/userhelpers"
 )
@@ -764,7 +763,7 @@ func (suite *ResolverSuite) TestSendCTATSubmittedEmailsSkipsDeactivatedRequester
 	).Times(0)
 
 	err := email.SendCTATSubmittedEmails(
-		suite.freshLoaderContext(suite.testConfigs.Principal),
+		suite.testConfigs.Context,
 		mockEmailService,
 		email.AddressBook{
 			DefaultSender: "unit-test-execution@mint.cms.gov",
@@ -854,7 +853,7 @@ func (suite *ResolverSuite) TestSendCTATUpdateEmailsSkipsDeactivatedRecipients()
 			).Times(expectedSends(!tc.deactivateAssignedUser))
 
 			err = email.SendCTATUpdateEmails(
-				suite.freshLoaderContext(adminPrincipal),
+				appcontext.WithPrincipal(suite.testConfigs.Context, adminPrincipal),
 				mockEmailService,
 				email.AddressBook{DefaultSender: sender, CTATTeamEmail: teamInbox},
 				originalRequest,
@@ -878,13 +877,6 @@ func (suite *ResolverSuite) deactivateUserAccount(id uuid.UUID) *authentication.
 	suite.Require().NoError(err)
 	suite.Require().True(updated.IsDeactivated)
 	return updated
-}
-
-// freshLoaderContext returns the suite context with the given principal and new dataloaders, so
-// accounts changed earlier in the test aren't served from a stale loader cache
-func (suite *ResolverSuite) freshLoaderContext(principal authentication.Principal) context.Context {
-	ctx := appcontext.WithPrincipal(suite.testConfigs.Context, principal)
-	return dataloadertestconfigs.DecorateTestContextWithDataLoader(ctx, suite.testConfigs.Store)
 }
 
 func (suite *ResolverSuite) TestCTATRequestCreateDeduplicatesRelatedModelLinks() {
