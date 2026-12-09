@@ -725,6 +725,108 @@ func (suite *ResolverSuite) TestBSGModelStatusStaysToDoThroughActivation() {
 	suite.Equal(model.PlanTaskStatusToDo, status)
 }
 
+func (suite *ResolverSuite) TestPlanTaskMarkCompleteReviewRREG() {
+	plan := suite.createModelPlan("Plan For Review RREG Manual Task Marking")
+
+	// REVIEW_RREG starts UPCOMING and isn't activated to TO_DO until TWO_PAGER is marked complete
+	_, err := PlanTaskMarkComplete(
+		suite.testConfigs.Context,
+		suite.testConfigs.Logger,
+		plan.ID,
+		models.PlanTaskKeyTwoPager,
+		true,
+		suite.testConfigs.Principal,
+		suite.testConfigs.Store,
+		nil,
+		email.AddressBook{},
+	)
+	suite.NoError(err)
+
+	reviewRregTask := suite.getPlanTaskByKey(plan.ID, models.PlanTaskKeyReviewRreg)
+	suite.Equal(models.PlanTaskStateToDo, reviewRregTask.State)
+
+	// mark the REVIEW_RREG task complete
+	updated, err := PlanTaskMarkComplete(
+		suite.testConfigs.Context,
+		suite.testConfigs.Logger,
+		plan.ID,
+		models.PlanTaskKeyReviewRreg,
+		true,
+		suite.testConfigs.Principal,
+		suite.testConfigs.Store,
+		nil,
+		email.AddressBook{},
+	)
+	suite.NoError(err)
+	if suite.NotNil(updated) {
+		suite.Equal(models.PlanTaskStateComplete, updated.State)
+		if suite.NotNil(updated.CompletedBy) {
+			suite.EqualValues(suite.testConfigs.Principal.Account().ID, *updated.CompletedBy)
+		}
+		suite.NotNil(updated.CompletedDts)
+		if suite.NotNil(updated.ModifiedBy) {
+			suite.Equal(suite.testConfigs.Principal.Account().ID, *updated.ModifiedBy)
+		}
+	}
+
+	reviewRregTask = suite.getPlanTaskByKey(plan.ID, models.PlanTaskKeyReviewRreg)
+	suite.Equal(models.PlanTaskStateComplete, reviewRregTask.State)
+
+	// mark it back to TO_DO
+	updated, err = PlanTaskMarkComplete(
+		suite.testConfigs.Context,
+		suite.testConfigs.Logger,
+		plan.ID,
+		models.PlanTaskKeyReviewRreg,
+		false,
+		suite.testConfigs.Principal,
+		suite.testConfigs.Store,
+		nil,
+		email.AddressBook{},
+	)
+	suite.NoError(err)
+	if suite.NotNil(updated) {
+		suite.Equal(models.PlanTaskStateToDo, updated.State)
+		suite.Nil(updated.CompletedBy)
+		suite.Nil(updated.CompletedDts)
+	}
+
+	reviewRregTask = suite.getPlanTaskByKey(plan.ID, models.PlanTaskKeyReviewRreg)
+	suite.Equal(models.PlanTaskStateToDo, reviewRregTask.State)
+	suite.Nil(reviewRregTask.CompletedBy)
+	suite.Nil(reviewRregTask.CompletedDts)
+}
+
+func (suite *ResolverSuite) TestReviewRREGStatusStaysToDoThroughActivation() {
+	plan := suite.createModelPlan("Plan For Review RREG Status Display")
+	r := &planTaskResolver{&Resolver{}}
+
+	reviewRregTask := suite.getPlanTaskByKey(plan.ID, models.PlanTaskKeyReviewRreg)
+	suite.Equal(models.PlanTaskStateUpcoming, reviewRregTask.State)
+	status, err := r.Status(suite.testConfigs.Context, reviewRregTask)
+	suite.NoError(err)
+	suite.Equal(model.PlanTaskStatusToDo, status)
+
+	_, err = PlanTaskMarkComplete(
+		suite.testConfigs.Context,
+		suite.testConfigs.Logger,
+		plan.ID,
+		models.PlanTaskKeyTwoPager,
+		true,
+		suite.testConfigs.Principal,
+		suite.testConfigs.Store,
+		nil,
+		email.AddressBook{},
+	)
+	suite.NoError(err)
+
+	reviewRregTask = suite.getPlanTaskByKey(plan.ID, models.PlanTaskKeyReviewRreg)
+	suite.Equal(models.PlanTaskStateToDo, reviewRregTask.State)
+	status, err = r.Status(suite.testConfigs.Context, reviewRregTask)
+	suite.NoError(err)
+	suite.Equal(model.PlanTaskStatusToDo, status)
+}
+
 func (suite *ResolverSuite) TestPlanTaskMarkCompleteRejectsCalculatedKeys() {
 	plan := suite.createModelPlan("Plan For Rejected Manual Task Marking")
 
@@ -766,6 +868,7 @@ func (suite *ResolverSuite) TestModelPlanCreateCreatesDefaultTasks() {
 	suite.NotNil(taskByKey[models.PlanTaskKeyModelPlan])
 	suite.NotNil(taskByKey[models.PlanTaskKeyMto])
 	suite.NotNil(taskByKey[models.PlanTaskKeyBsgModel])
+	suite.NotNil(taskByKey[models.PlanTaskKeyReviewRreg])
 	suite.NotNil(taskByKey[models.PlanTaskKeyDataExchange])
 	suite.NotNil(taskByKey[models.PlanTaskKeyWaiverAssessmentSurvey])
 	suite.NotNil(taskByKey[models.PlanTaskKeyTwoPager])
@@ -779,6 +882,7 @@ func (suite *ResolverSuite) TestModelPlanCreateCreatesDefaultTasks() {
 	upcomingKeys := map[models.PlanTaskKey]bool{
 		models.PlanTaskKeyApprovedIcip:        true,
 		models.PlanTaskKeyBsgModel:            true,
+		models.PlanTaskKeyReviewRreg:          true,
 		models.PlanTaskKeySixPager:            true,
 		models.PlanTaskKeyOaPresentation:      true,
 		models.PlanTaskKeyPrepareForClearance: true,

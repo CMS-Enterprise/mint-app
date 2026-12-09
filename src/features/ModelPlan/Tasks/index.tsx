@@ -35,6 +35,7 @@ export const FIXED_TASK_ORDER: PlanTaskKey[] = [
   PlanTaskKey.MODEL_PLAN,
   PlanTaskKey.TWO_PAGER,
   PlanTaskKey.BSG_MODEL,
+  PlanTaskKey.REVIEW_RREG,
   PlanTaskKey.SIX_PAGER,
   PlanTaskKey.DATA_EXCHANGE,
   PlanTaskKey.WAIVER_ASSESSMENT_SURVEY,
