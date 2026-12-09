@@ -8,6 +8,7 @@ import (
 	"github.com/jmoiron/sqlx"
 	"go.uber.org/zap"
 
+	"github.com/cms-enterprise/mint-app/pkg/accesscontrol"
 	"github.com/cms-enterprise/mint-app/pkg/authentication"
 	"github.com/cms-enterprise/mint-app/pkg/email"
 	"github.com/cms-enterprise/mint-app/pkg/models"
@@ -33,7 +34,23 @@ func UpdatePlanGeneralCharacteristics(logger *zap.Logger, id uuid.UUID, changes 
 	// The pre-update, save, and post-update calls share a transaction so a failed save can never
 	// leave the model plan task advanced or the edit partially committed.
 	return sqlutils.WithTransaction(store, func(tx *sqlx.Tx) (*models.PlanGeneralCharacteristics, error) {
-		// Get existing plan general characteristics
+		// Read once to find the model plan this section belongs to
+		section, err := storage.PlanGeneralCharacteristicsGetByID(tx, logger, id)
+		if err != nil {
+			return nil, err
+		}
+
+		// Authorize before taking the plan-row lock, so a non-collaborator can't take (or queue behind) it
+		if err := accesscontrol.ErrorIfNotCollaborator(section, logger, principal, tx); err != nil {
+			return nil, err
+		}
+
+		// Concurrent saves must not compare key characteristics against a stale snapshot, so lock the
+		// model plan and then read the section again. Manual task completion takes the same lock.
+		if _, err := storage.ModelPlanGetByIDForUpdate(tx, section.ModelPlanID); err != nil {
+			return nil, err
+		}
+
 		existing, err := storage.PlanGeneralCharacteristicsGetByID(tx, logger, id)
 		if err != nil {
 			return nil, err

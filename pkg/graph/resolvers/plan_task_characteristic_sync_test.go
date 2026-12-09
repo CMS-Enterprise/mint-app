@@ -71,6 +71,8 @@ func (suite *ResolverSuite) TestCRAndTDLsTaskReturnsToDoWhenNeverCompleted() {
 	gc, err := PlanGeneralCharacteristicsGetByModelPlanIDLOADER(suite.testConfigs.Context, plan.ID)
 	suite.Require().NoError(err)
 
+	unreadBefore := suite.numUnreadNotifications(suite.testConfigs.Principal)
+
 	for _, characteristics := range [][]string{
 		{models.KeyCharacteristicMedicareFfsModel.String()},
 		{},
@@ -88,6 +90,8 @@ func (suite *ResolverSuite) TestCRAndTDLsTaskReturnsToDoWhenNeverCompleted() {
 	suite.Equal(models.PlanTaskStateToDo, task.State)
 	suite.Nil(task.CompletedBy)
 	suite.Nil(task.CompletedDts)
+	// one "new task available" notification each time the task becomes TO_DO
+	suite.Equal(unreadBefore+2, suite.numUnreadNotifications(suite.testConfigs.Principal))
 }
 
 func (suite *ResolverSuite) TestCRAndTDLsTaskIgnoresOtherCharacteristicChanges() {

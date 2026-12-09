@@ -55,6 +55,7 @@ import (
 // updatePlanTaskStateOnKeyCharacteristicsSync keeps characteristic-triggered tasks available
 // only while their triggering characteristic is selected. Completion metadata is retained while
 // hidden so a completed task can return to COMPLETE if the characteristic is selected again.
+// The caller must hold the model plan row lock (storage.ModelPlanGetByIDForUpdate).
 func updatePlanTaskStateOnKeyCharacteristicsSync(
 	ctx context.Context,
 	tx *sqlx.Tx,
@@ -82,12 +83,6 @@ func updatePlanTaskStateOnKeyCharacteristicsSync(
 		return nil
 	}
 
-	// Manual task completion takes this lock before writing a task. Use the same order so a
-	// completion cannot race with a characteristic-driven availability change.
-	if _, err := storage.ModelPlanGetByIDForUpdate(tx, modelPlanID); err != nil {
-		return err
-	}
-
 	systemAccountID := constants.GetSystemAccountUUID()
 	for key := range changedKeys {
 		task, err := storage.PlanTaskGetByModelPlanIDAndKey(tx, logger, modelPlanID, key)
@@ -109,7 +104,11 @@ func updatePlanTaskStateOnKeyCharacteristicsSync(
 				newState = models.PlanTaskStateComplete
 			}
 			// Preserve the original completion date and actor when restoring a completed task.
-			_, err = storage.PlanTaskUpdateStateByKey(tx, logger, modelPlanID, key, newState, task.CompletedBy, task.CompletedDts, systemAccountID, false)
+			var result *models.PlanTaskWithPreviousState
+			result, err = storage.PlanTaskUpdateStateByKey(tx, logger, modelPlanID, key, newState, task.CompletedBy, task.CompletedDts, systemAccountID, false)
+			if err == nil && result != nil && result.PreviousState != models.PlanTaskStateToDo && newState == models.PlanTaskStateToDo {
+				trySendPlanTaskNewAvailableNotifications(ctx, tx, logger, modelPlanID, &result.PlanTask, principal.Account().ID, nil, email.AddressBook{})
+			}
 		}
 		if err != nil {
 			return err
