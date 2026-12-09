@@ -623,6 +623,108 @@ func (suite *ResolverSuite) TestDraftIcipStatusStaysToDoThroughActivation() {
 	suite.Equal(model.PlanTaskStatusToDo, status)
 }
 
+func (suite *ResolverSuite) TestPlanTaskMarkCompleteBSGModel() {
+	plan := suite.createModelPlan("Plan For BSG Model Manual Task Marking")
+
+	// BSG_MODEL starts UPCOMING and isn't activated to TO_DO until TWO_PAGER is marked complete
+	_, err := PlanTaskMarkComplete(
+		suite.testConfigs.Context,
+		suite.testConfigs.Logger,
+		plan.ID,
+		models.PlanTaskKeyTwoPager,
+		true,
+		suite.testConfigs.Principal,
+		suite.testConfigs.Store,
+		nil,
+		email.AddressBook{},
+	)
+	suite.NoError(err)
+
+	bsgModelTask := suite.getPlanTaskByKey(plan.ID, models.PlanTaskKeyBsgModel)
+	suite.Equal(models.PlanTaskStateToDo, bsgModelTask.State)
+
+	// mark the BSG_MODEL task complete
+	updated, err := PlanTaskMarkComplete(
+		suite.testConfigs.Context,
+		suite.testConfigs.Logger,
+		plan.ID,
+		models.PlanTaskKeyBsgModel,
+		true,
+		suite.testConfigs.Principal,
+		suite.testConfigs.Store,
+		nil,
+		email.AddressBook{},
+	)
+	suite.NoError(err)
+	if suite.NotNil(updated) {
+		suite.Equal(models.PlanTaskStateComplete, updated.State)
+		if suite.NotNil(updated.CompletedBy) {
+			suite.EqualValues(suite.testConfigs.Principal.Account().ID, *updated.CompletedBy)
+		}
+		suite.NotNil(updated.CompletedDts)
+		if suite.NotNil(updated.ModifiedBy) {
+			suite.Equal(suite.testConfigs.Principal.Account().ID, *updated.ModifiedBy)
+		}
+	}
+
+	bsgModelTask = suite.getPlanTaskByKey(plan.ID, models.PlanTaskKeyBsgModel)
+	suite.Equal(models.PlanTaskStateComplete, bsgModelTask.State)
+
+	// mark it back to TO_DO
+	updated, err = PlanTaskMarkComplete(
+		suite.testConfigs.Context,
+		suite.testConfigs.Logger,
+		plan.ID,
+		models.PlanTaskKeyBsgModel,
+		false,
+		suite.testConfigs.Principal,
+		suite.testConfigs.Store,
+		nil,
+		email.AddressBook{},
+	)
+	suite.NoError(err)
+	if suite.NotNil(updated) {
+		suite.Equal(models.PlanTaskStateToDo, updated.State)
+		suite.Nil(updated.CompletedBy)
+		suite.Nil(updated.CompletedDts)
+	}
+
+	bsgModelTask = suite.getPlanTaskByKey(plan.ID, models.PlanTaskKeyBsgModel)
+	suite.Equal(models.PlanTaskStateToDo, bsgModelTask.State)
+	suite.Nil(bsgModelTask.CompletedBy)
+	suite.Nil(bsgModelTask.CompletedDts)
+}
+
+func (suite *ResolverSuite) TestBSGModelStatusStaysToDoThroughActivation() {
+	plan := suite.createModelPlan("Plan For BSG Model Status Display")
+	r := &planTaskResolver{&Resolver{}}
+
+	bsgModel := suite.getPlanTaskByKey(plan.ID, models.PlanTaskKeyBsgModel)
+	suite.Equal(models.PlanTaskStateUpcoming, bsgModel.State)
+	status, err := r.Status(suite.testConfigs.Context, bsgModel)
+	suite.NoError(err)
+	suite.Equal(model.PlanTaskStatusToDo, status)
+
+	_, err = PlanTaskMarkComplete(
+		suite.testConfigs.Context,
+		suite.testConfigs.Logger,
+		plan.ID,
+		models.PlanTaskKeyTwoPager,
+		true,
+		suite.testConfigs.Principal,
+		suite.testConfigs.Store,
+		nil,
+		email.AddressBook{},
+	)
+	suite.NoError(err)
+
+	bsgModel = suite.getPlanTaskByKey(plan.ID, models.PlanTaskKeyBsgModel)
+	suite.Equal(models.PlanTaskStateToDo, bsgModel.State)
+	status, err = r.Status(suite.testConfigs.Context, bsgModel)
+	suite.NoError(err)
+	suite.Equal(model.PlanTaskStatusToDo, status)
+}
+
 func (suite *ResolverSuite) TestPlanTaskMarkCompleteRejectsCalculatedKeys() {
 	plan := suite.createModelPlan("Plan For Rejected Manual Task Marking")
 
@@ -663,6 +765,7 @@ func (suite *ResolverSuite) TestModelPlanCreateCreatesDefaultTasks() {
 	taskByKey := planTasksByKey(tasks)
 	suite.NotNil(taskByKey[models.PlanTaskKeyModelPlan])
 	suite.NotNil(taskByKey[models.PlanTaskKeyMto])
+	suite.NotNil(taskByKey[models.PlanTaskKeyBsgModel])
 	suite.NotNil(taskByKey[models.PlanTaskKeyDataExchange])
 	suite.NotNil(taskByKey[models.PlanTaskKeyWaiverAssessmentSurvey])
 	suite.NotNil(taskByKey[models.PlanTaskKeyTwoPager])
@@ -675,6 +778,7 @@ func (suite *ResolverSuite) TestModelPlanCreateCreatesDefaultTasks() {
 
 	upcomingKeys := map[models.PlanTaskKey]bool{
 		models.PlanTaskKeyApprovedIcip:        true,
+		models.PlanTaskKeyBsgModel:            true,
 		models.PlanTaskKeySixPager:            true,
 		models.PlanTaskKeyOaPresentation:      true,
 		models.PlanTaskKeyPrepareForClearance: true,

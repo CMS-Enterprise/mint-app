@@ -5182,6 +5182,7 @@ export type PlanTask = {
 /** PlanTaskKey identifies which of the plan tasks this row represents. */
 export enum PlanTaskKey {
   APPROVED_ICIP = 'APPROVED_ICIP',
+  BSG_MODEL = 'BSG_MODEL',
   CR_AND_TDLS = 'CR_AND_TDLS',
   DATA_EXCHANGE = 'DATA_EXCHANGE',
   DRAFT_ICIP = 'DRAFT_ICIP',

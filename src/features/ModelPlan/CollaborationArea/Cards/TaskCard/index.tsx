@@ -62,6 +62,7 @@ const TASK_STATUS_CONFIG: Partial<Record<PlanTaskStatus, TaskStatusConfig>> = {
 
 const USER_MARK_STATUS_TASKS = [
   PlanTaskKey.TWO_PAGER,
+  PlanTaskKey.BSG_MODEL,
   PlanTaskKey.SIX_PAGER,
   PlanTaskKey.DRAFT_ICIP,
   PlanTaskKey.OA_PRESENTATION,
@@ -79,6 +80,8 @@ const TASK_DOCUMENT_TYPE: Partial<Record<PlanTaskKey, DocumentType>> = {
 };
 
 const isExternalUrl = (path: string) => /^https?:\/\//i.test(path);
+
+const isEmailUrl = (path: string) => path.includes('@');
 
 function TaskStatusTag({ status }: { status: PlanTaskStatus }) {
   const { t } = useTranslation('tasks');
@@ -181,6 +184,55 @@ const TaskCard = ({
       });
   };
 
+  const renderPrimaryLink = () => {
+    if (primaryAction === '') return null;
+
+    if (isCRAndTDLs) {
+      return (
+        <ExternalLink
+          href={ECHIMP_URL_SSO}
+          className="usa-button margin-right-2"
+          variant="unstyled"
+          asButton
+          toEchimp
+        >
+          {primaryAction}
+        </ExternalLink>
+      );
+    }
+
+    if (isEmailUrl(t(`${key}.primaryPath`))) {
+      return (
+        <Link
+          href={`mailto:${t(`${key}.primaryPath`)}`}
+          className="usa-button"
+          variant="unstyled"
+        >
+          {primaryAction}
+          <Icon.Launch aria-label="launch" />
+        </Link>
+      );
+    }
+
+    return (
+      <Button
+        type="button"
+        className="margin-right-2"
+        onClick={() =>
+          navigate(t(`${key}.primaryPath`, { modelID, planTaskID: task.id }), {
+            state: {
+              fromCollaborationArea: true,
+              prepareForClearanceOrigin,
+              documentType: TASK_DOCUMENT_TYPE[key]
+            }
+          })
+        }
+      >
+        {primaryAction}
+      </Button>
+    );
+  };
+
   const secondaryLink = secondaryAction !== '' && (
     <>
       {isExternalUrl(secondaryPath) ? (
@@ -275,37 +327,8 @@ const TaskCard = ({
       </CardBody>
 
       <CardFooter className="display-flex border-top-0 padding-top-1">
-        {isCRAndTDLs && primaryAction !== '' && (
-          <ExternalLink
-            href={ECHIMP_URL_SSO}
-            className="usa-button margin-right-2"
-            variant="unstyled"
-            asButton
-            toEchimp
-          >
-            {primaryAction}
-          </ExternalLink>
-        )}
-        {!isCRAndTDLs && primaryAction !== '' && (
-          <Button
-            type="button"
-            className="margin-right-2"
-            onClick={() =>
-              navigate(
-                t(`${key}.primaryPath`, { modelID, planTaskID: task.id }),
-                {
-                  state: {
-                    fromCollaborationArea: true,
-                    prepareForClearanceOrigin,
-                    documentType: TASK_DOCUMENT_TYPE[key]
-                  }
-                }
-              )
-            }
-          >
-            {primaryAction}
-          </Button>
-        )}
+        {renderPrimaryLink()}
+
         {secondaryLink}
 
         {USER_MARK_STATUS_TASKS.includes(key) && (

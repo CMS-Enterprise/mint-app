@@ -188,4 +188,54 @@ describe('Tasks page', () => {
 
     cy.contains('h3', 'Add approved ICIP').should('not.exist');
   });
+
+  it('shows BSG Model Task in upcoming, then marks the task complete and to-do', () => {
+    cy.enterModelPlanCollaborationArea('Plan with Data Exchange');
+
+    cy.contains('button', /See all \(\d+\)/).click();
+
+    cy.get('[data-testid="upcoming-tab"]').click();
+
+    cy.url().should('include', 'tab=upcoming');
+
+    cy.contains('h3', 'BSG model kick off meeting')
+      .closest('.collaboration-area__card')
+      .as('bsgModelCard');
+
+    cy.get('@bsgModelCard')
+      .contains('button', /View CMMI planning resources on SharePoint/i)
+      .should('be.visible');
+
+    // Mark complete: success toast, then the task moves to the Completed tab
+    cy.get('@bsgModelCard')
+      .contains('label', 'Mark this task complete')
+      .click();
+
+    cy.get('[data-testid="toast-success"]').contains(
+      'BSG model kick off meeting is now complete.'
+    );
+
+    cy.contains('h3', 'BSG model kick off meeting').should('not.exist');
+
+    cy.get('[data-testid="completed-tab"]').click();
+
+    cy.url().should('include', 'tab=completed');
+
+    cy.contains('h3', 'BSG model kick off meeting').should('be.visible');
+
+    // Revert to to-do, back to UPCOMING tab
+    cy.get('@bsgModelCard').contains('button', 'Mark this task to do').click();
+
+    cy.get('[data-testid="toast-success"]').contains(
+      'BSG model kick off meeting is now to-do.'
+    );
+
+    cy.contains('h3', 'BSG model kick off meeting').should('not.exist');
+
+    cy.get('[data-testid="upcoming-tab"]').click();
+
+    cy.url().should('include', 'tab=upcoming');
+
+    cy.contains('h3', 'BSG model kick off meeting').should('be.visible');
+  });
 });
