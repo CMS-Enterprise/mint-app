@@ -186,18 +186,20 @@ const StickyModelNameWrapper = ({
       </div>
 
       {/* Sticky header - always rendered but faded in/out smoothly */}
-      <div
-        className={classNames(
-          'sticky-header-wrapper z-300 shadow-2 bg-white',
-          className,
-          {
-            'sticky-header-wrapper--visible': isStickyHeaderVisible
-          }
-        )}
-        aria-hidden={!isStickyHeaderVisible}
-        role="banner"
-      >
-        {stickyContent}
+      <div className="sticky-header-anchor z-300">
+        <div
+          className={classNames(
+            'sticky-header-wrapper shadow-2 bg-white',
+            className,
+            {
+              'sticky-header-wrapper--visible': isStickyHeaderVisible
+            }
+          )}
+          aria-hidden={!isStickyHeaderVisible}
+          role="banner"
+        >
+          {stickyContent}
+        </div>
       </div>
     </>
   );
