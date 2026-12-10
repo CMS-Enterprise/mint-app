@@ -238,4 +238,96 @@ describe('Tasks page', () => {
 
     cy.contains('h3', 'BSG model kick off meeting').should('be.visible');
   });
+
+  it('shows the CR and TDL task, links out and in, then marks it complete and to-do', () => {
+    const heading = 'Add your Original Medicare CRs and TDLs';
+
+    // Search first: the plan is not on the first page of the table
+    cy.get(
+      '[data-testid="all-model-plans-table-wrapper"] [role="searchbox"]'
+    ).type('Plan with FFS CRs and TDLs');
+    cy.contains(
+      '[data-testid="all-model-plans-table-wrapper"] a',
+      'Plan with FFS CRs and TDLs'
+    ).click();
+    cy.url().should('include', '/collaboration-area');
+
+    cy.contains('button', /See all \(\d+\)/).click();
+
+    // A previous failed run can leave the task Completed, so revert it first
+    cy.get('[data-testid="completed-tab"]').click();
+    cy.url().should('include', 'tab=completed');
+
+    cy.get('body').then($body => {
+      if ($body.find(`h3:contains("${heading}")`).length > 0) {
+        cy.contains('button', 'Mark this task to do').click();
+        cy.contains('h3', heading).should('not.exist');
+      }
+    });
+
+    cy.get('[data-testid="current-tab"]').click();
+
+    cy.contains('h3', heading)
+      .closest('.collaboration-area__card')
+      .as('crtdlCard');
+
+    cy.get('@crtdlCard').contains('FFS9001, FFS9002 + 1 more');
+    cy.get('@crtdlCard').contains('TDL9001, TDL9002 + 1 more');
+
+    // Primary action warns before leaving MINT
+    cy.get('@crtdlCard')
+      .contains('button', 'Add CRs or TDLs in ECHIMP')
+      .click();
+    cy.get('.external-link-modal').within(() => {
+      cy.get('a[target="_blank"]').should('have.attr', 'href');
+      cy.get('button').last().click();
+    });
+
+    // Secondary action stays in MINT
+    cy.contains('a', 'View added CRs or TDLs in MINT').click();
+    cy.location('pathname').should(
+      'match',
+      /\/models\/[^/]+\/collaboration-area\/cr-and-tdl$/
+    );
+    cy.contains('h4', 'FFS9001');
+
+    cy.go('back');
+
+    cy.contains('h3', heading)
+      .closest('.collaboration-area__card')
+      .contains('label', 'Mark this task complete')
+      .click();
+
+    cy.get('[data-testid="toast-success"]').contains(
+      `${heading} is now complete.`
+    );
+
+    cy.get('[data-testid="completed-tab"]').click();
+    cy.url().should('include', 'tab=completed');
+
+    cy.contains('h3', heading)
+      .closest('.collaboration-area__card')
+      .contains('button', 'Mark this task to do')
+      .click();
+
+    cy.get('[data-testid="toast-success"]').contains(
+      `${heading} is now to-do.`
+    );
+    cy.contains('h3', heading).should('not.exist');
+  });
+
+  it('hides the CR and TDL task for a plan without Medicare FFS', () => {
+    cy.enterModelPlanCollaborationArea('Empty Plan');
+
+    cy.contains('button', /See all \(\d+\)/).click();
+
+    cy.get('[data-testid="tasks-page"]').should('be.visible');
+
+    ['current', 'upcoming', 'completed'].forEach(tab => {
+      cy.get(`[data-testid="${tab}-tab"]`).click();
+      cy.contains('h3', 'Add your Original Medicare CRs and TDLs').should(
+        'not.exist'
+      );
+    });
+  });
 });

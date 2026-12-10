@@ -147,6 +147,27 @@ describe('Tasks page', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('excludes NOT_NEEDED tasks from the current and upcoming tabs and counts', async () => {
+    const tasks = makePlanTasks({
+      [PlanTaskKey.TWO_PAGER]: { state: PlanTaskState.NOT_NEEDED },
+      [PlanTaskKey.SIX_PAGER]: { state: PlanTaskState.NOT_NEEDED }
+    });
+    const { container, user } = renderWithMock(tasks);
+
+    await waitFor(() => {
+      expect(screen.getByText('Current tasks (4)')).toBeInTheDocument();
+    });
+    expect(screen.getByText('Upcoming tasks (4)')).toBeInTheDocument();
+    expect(getCardHeadings(container)).not.toContain(
+      'Prepare for your 2-page review meeting with CMMI Front Office (FO)'
+    );
+
+    await user.click(screen.getByTestId('upcoming-tab'));
+    expect(getCardHeadings(container)).not.toContain(
+      'Prepare for your 6-page review meeting with CMMI Front Office (FO)'
+    );
+  });
+
   it('lists approved ICIP under Upcoming until clearance starts, then under Current', async () => {
     const { unmount } = renderWithMock(planTasksAllToDo);
 
