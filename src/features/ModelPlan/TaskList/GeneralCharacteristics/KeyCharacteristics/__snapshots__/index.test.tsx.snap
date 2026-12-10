@@ -325,7 +325,7 @@ exports[`Model Plan Characteristics > matches snapshot 1`] = `
               data-testid="label"
               for="plan-characteristics-agency-or-state-help"
             >
-              Will another Agency or State help design/operate the model? Select all that apply.
+              Will another agency or state help design/operate the model? Select all that apply.
             </label>
             <div
               class="mint-checkbox usa-checkbox"

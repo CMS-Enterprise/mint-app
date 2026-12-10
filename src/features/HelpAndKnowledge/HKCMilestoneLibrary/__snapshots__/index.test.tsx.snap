@@ -119,7 +119,7 @@ exports[`HKC Milestone library Component > renders correctly and matches snapsho
                 data-testid="label"
                 for="milestone-library-table-search"
               >
-                Search Table
+                Search table
               </label>
               <input
                 class="usa-input height-5"

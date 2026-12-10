@@ -84,7 +84,7 @@ const settings: HomepageSettingsType = {
     heading: 'Models approaching clearance',
     description:
       'These models are scheduled for clearance within the next six months.',
-    noResultsHeading: 'There are no Models approaching clearance.',
+    noResultsHeading: 'There are no models approaching clearance.',
     noResultsDescription: 'Check back later.'
   },
   [ViewCustomizationType.MODELS_BY_SOLUTION]: {

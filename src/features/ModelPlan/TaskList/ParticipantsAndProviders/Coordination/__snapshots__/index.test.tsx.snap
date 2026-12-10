@@ -358,7 +358,7 @@ exports[`Model Plan Coordination > matches snapshot 1`] = `
                   for="participants-and-providers-participant-require-financial-guarantee-type-SURETY_BOND"
                   style="width: fit-content;"
                 >
-                  Surety Bond
+                  Surety bond
                 </label>
                 <p
                   class="margin-y-1 margin-left-4 line-height-body-3 font-body-2xs text-pre-line"
@@ -379,7 +379,7 @@ exports[`Model Plan Coordination > matches snapshot 1`] = `
                   for="participants-and-providers-participant-require-financial-guarantee-type-LETTER_OF_CREDIT"
                   style="width: fit-content;"
                 >
-                  Letter of Credit
+                  Letter of credit
                 </label>
                 <p
                   class="margin-y-1 margin-left-4 line-height-body-3 font-body-2xs text-pre-line"

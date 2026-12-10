@@ -76,7 +76,7 @@ export const tables: Record<TableName, Omit<EnumTranslation, '__typename'>> = {
     groupedName: 'Operational solutions and implementation status tracker'
   },
   [TableName.POSSIBLE_OPERATIONAL_SOLUTION_CONTACT]: {
-    generalName: 'Possible Operational Solution Contact'
+    generalName: 'Possible operational solution contact'
   },
   [TableName.TAG]: { generalName: 'Tags' },
   [TableName.TRANSLATED_AUDIT]: { generalName: 'Translated audits' },
@@ -116,13 +116,13 @@ export const tables: Record<TableName, Omit<EnumTranslation, '__typename'>> = {
     generalName: 'MTO common milestone'
   },
   [TableName.MTO_COMMON_SOLUTION]: {
-    generalName: 'MTO common solution'
+    generalName: 'Common solution'
   },
   [TableName.MTO_MILESTONE_SOLUTION_LINK]: {
     generalName: 'MTO milestone solution link'
   },
   [TableName.MTO_COMMON_SOLUTION_CONTACT]: {
-    generalName: 'MTO common solution contact'
+    generalName: 'Common solution contact'
   },
   [TableName.PLAN_TIMELINE]: {
     generalName: 'Timeline'
@@ -153,7 +153,7 @@ export const tables: Record<TableName, Omit<EnumTranslation, '__typename'>> = {
   },
   [TableName.MODEL_PLAN_MTO_TEMPLATE_LINK]: {
     generalName: 'Model plan MTO template link',
-    groupedName: 'Model to Operations'
+    groupedName: 'Model to operations'
   }
 };
 

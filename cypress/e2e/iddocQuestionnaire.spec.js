@@ -8,7 +8,7 @@ describe('The IDDOC questionnaire Form', () => {
     cy.enterModelPlanCollaborationArea('Empty Plan');
     cy.contains('button', 'Go to questionnaires').click();
 
-    cy.get('[data-testid="questionnaireList-tag"]').contains('Not Needed');
+    cy.get('[data-testid="questionnaireList-tag"]').contains('Not needed');
 
     cy.get('[data-testid="iddoc-questionnaire-button"]').should('not.exist');
   });
