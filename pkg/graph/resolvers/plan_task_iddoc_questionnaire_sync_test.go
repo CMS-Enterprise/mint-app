@@ -80,4 +80,40 @@ func (suite *ResolverSuite) TestIDDOCQuestionnairePlanTaskSync() {
 
 	setNeeded(true)
 	suite.Equal(models.PlanTaskStateInProgress, getTask().State)
+
+	setModelStatus := func(status models.ModelStatus) {
+		_, err := ModelPlanUpdate(
+			suite.testConfigs.Context,
+			suite.testConfigs.Logger,
+			plan.ID,
+			map[string]interface{}{"status": status},
+			suite.testConfigs.Principal,
+			suite.testConfigs.Store,
+			nil,
+			email.AddressBook{},
+		)
+		suite.NoError(err)
+	}
+
+	setModelStatus(models.ModelStatusCleared)
+	task = getTask()
+	suite.Equal(models.PlanTaskStateComplete, task.State)
+	suite.Equal(constants.GetSystemAccountUUID(), *task.CompletedBy)
+
+	// Later statuses and PAUSED keep the task complete
+	setModelStatus(models.ModelStatusActive)
+	suite.Equal(models.PlanTaskStateComplete, getTask().State)
+	setModelStatus(models.ModelStatusPaused)
+	suite.Equal(models.PlanTaskStateComplete, getTask().State)
+
+	// A task that is not needed stays NOT_NEEDED on a cleared model
+	setModelStatus(models.ModelStatusCleared)
+	setNeeded(false)
+	suite.Equal(models.PlanTaskStateNotNeeded, getTask().State)
+	setNeeded(true)
+	suite.Equal(models.PlanTaskStateComplete, getTask().State)
+
+	// Moving back before CLEARED recalculates the task from the questionnaire
+	setModelStatus(models.ModelStatusPlanDraft)
+	suite.Equal(models.PlanTaskStateInProgress, getTask().State)
 }

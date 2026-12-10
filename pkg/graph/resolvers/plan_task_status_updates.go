@@ -51,10 +51,12 @@ import (
 //    - TO_DO — model status is INTERNAL_CMMI_CLEARANCE through ENDED.
 //    - COMPLETE — set by the user; never overwritten by the calculation above.
 //    - PAUSED / CANCELED model status leaves an existing state alone.
-//	IDDOC_QUESTIONNAIRE (synced by a database trigger, not by this file; see V306)
+//	IDDOC_QUESTIONNAIRE (synced by database triggers, not by this file; see V306)
 //    - NOT_NEEDED — the questionnaire is not needed and not complete.
 //    - TO_DO / IN_PROGRESS — the questionnaire is needed and READY / IN_PROGRESS.
-//    - COMPLETE — the questionnaire is complete, even if no longer needed.
+//    - COMPLETE — the questionnaire is complete, even if no longer needed, or it is needed and the
+//      model status is CLEARED or later.
+//    - PAUSED / CANCELED model status leaves an existing state alone.
 
 // updatePlanTaskStateOnKeyCharacteristicsSync keeps characteristic-triggered tasks available
 // only while their triggering characteristic is selected. Completion metadata is retained while
