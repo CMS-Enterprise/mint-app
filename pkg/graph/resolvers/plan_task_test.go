@@ -791,7 +791,7 @@ func (suite *ResolverSuite) TestModelPlanCreateCreatesDefaultTasks() {
 		suite.Nil(t.CompletedDts)
 		if upcomingKeys[t.Key] {
 			suite.Equal(models.PlanTaskStateUpcoming, t.State)
-		} else if t.Key == models.PlanTaskKeyCRAndTDLs {
+		} else if t.Key == models.PlanTaskKeyCRAndTDLs || t.Key == models.PlanTaskKeyIddocQuestionnaire {
 			suite.Equal(models.PlanTaskStateNotNeeded, t.State)
 		} else {
 			suite.Equal(models.PlanTaskStateToDo, t.State)
