@@ -771,6 +771,7 @@ func (suite *ResolverSuite) TestModelPlanCreateCreatesDefaultTasks() {
 	suite.NotNil(taskByKey[models.PlanTaskKeyTwoPager])
 	suite.NotNil(taskByKey[models.PlanTaskKeySixPager])
 	suite.NotNil(taskByKey[models.PlanTaskKeyDraftIcip])
+	suite.NotNil(taskByKey[models.PlanTaskKeyCRAndTDLs])
 	suite.NotNil(taskByKey[models.PlanTaskKeyOaPresentation])
 	suite.NotNil(taskByKey[models.PlanTaskKeyPrepareForClearance])
 	suite.NotNil(taskByKey[models.PlanTaskKeyApprovedIcip])
@@ -790,6 +791,8 @@ func (suite *ResolverSuite) TestModelPlanCreateCreatesDefaultTasks() {
 		suite.Nil(t.CompletedDts)
 		if upcomingKeys[t.Key] {
 			suite.Equal(models.PlanTaskStateUpcoming, t.State)
+		} else if t.Key == models.PlanTaskKeyCRAndTDLs {
+			suite.Equal(models.PlanTaskStateNotNeeded, t.State)
 		} else {
 			suite.Equal(models.PlanTaskStateToDo, t.State)
 		}

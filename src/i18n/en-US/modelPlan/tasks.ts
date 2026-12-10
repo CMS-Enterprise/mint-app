@@ -244,6 +244,22 @@ const tasks = {
       primaryAction: 'Go to MTO'
     }
   },
+  [PlanTaskKey.CR_AND_TDLS]: {
+    copy: 'If your model changes the Original Medicare payment systems, you will initiate those changes via Change Requests (CRs) and Technical Direction Letters (TDLs) submitted in ECHIMP. When you are asked about your model or demonstration in ECHIMP, select your model from the dropdown, and MINT will automatically pull CR and TDL numbers from ECHIMP. This enables MINT and ECHIMP users to easily share information and navigate between systems.',
+    secondaryPath: '/models/{{modelID}}/collaboration-area/cr-and-tdl',
+    secondaryAction: 'View added CRs or TDLs in MINT',
+    crsLabel: 'CRs:',
+    tdlsLabel: 'TDLs:',
+    noneAdded: 'None added',
+    [PlanTaskState.TO_DO]: {
+      heading: 'Add your Original Medicare CRs and TDLs',
+      primaryAction: 'Add CRs or TDLs in ECHIMP'
+    },
+    [PlanTaskState.COMPLETE]: {
+      heading: 'Add your Original Medicare CRs and TDLs',
+      primaryAction: 'Add CRs or TDLs in ECHIMP'
+    }
+  },
   [PlanTaskKey.PREPARE_FOR_CLEARANCE]: {
     copy: 'Once you have iterated on your Model Plan, review each section and confirm your answers are ready for clearance and match the information included in your ICIP. As a part of this step you should also add any refined cost estimates and check your uploaded documents.',
     primaryPath: '/models/{{modelID}}/collaboration-area/prepare-for-clearance',

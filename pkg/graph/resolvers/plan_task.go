@@ -14,7 +14,6 @@ import (
 	"github.com/cms-enterprise/mint-app/pkg/authentication"
 	"github.com/cms-enterprise/mint-app/pkg/constants"
 	"github.com/cms-enterprise/mint-app/pkg/email"
-	"github.com/cms-enterprise/mint-app/pkg/helpers"
 	"github.com/cms-enterprise/mint-app/pkg/models"
 	"github.com/cms-enterprise/mint-app/pkg/notifications"
 	"github.com/cms-enterprise/mint-app/pkg/shared/oddmail"
@@ -77,14 +76,31 @@ func updatePlanTaskStateByKeyOpt(
 		return nil, err
 	}
 
-	var completedBy *uuid.UUID
-	var completedDts *time.Time
+	var (
+		completedBy  *uuid.UUID
+		completedDts *time.Time
+
+		modifiedBy = attributedTo
+	)
+
 	if newState == models.PlanTaskStateComplete {
 		completedBy = &attributedTo
-		completedDts = helpers.PointerTo(time.Now().UTC())
+		completedDts = new(time.Now().UTC())
 	}
 
-	result, err := storage.PlanTaskUpdateStateByKey(np, logger, modelPlanID, key, newState, completedBy, completedDts, attributedTo, preserveComplete)
+	if newState == models.PlanTaskStateNotNeeded {
+		modifiedBy = constants.GetSystemAccountUUID()
+		// retrieve existing task to preserve whatever data we can
+		task, err := getPlanTaskByKeyAndModelID(np, logger, modelPlanID, key)
+		if err != nil {
+			return nil, err
+		}
+
+		completedBy = task.CompletedBy
+		completedDts = task.CompletedDts
+	}
+
+	result, err := storage.PlanTaskUpdateStateByKey(np, logger, modelPlanID, key, newState, completedBy, completedDts, modifiedBy, preserveComplete)
 	if err != nil {
 		return nil, err
 	}
@@ -214,6 +230,14 @@ func PlanTaskMarkComplete(
 		modelPlan, err := storage.ModelPlanGetByIDForUpdate(tx, modelPlanID)
 		if err != nil {
 			return nil, err
+		}
+
+		task, err := getPlanTaskByKeyAndModelID(tx, logger, modelPlanID, key)
+		if err != nil {
+			return nil, err
+		}
+		if task.State == models.PlanTaskStateNotNeeded {
+			return nil, fmt.Errorf("plan task %s is not needed for model plan %s", key, modelPlanID)
 		}
 
 		newState, err := getPlanTaskNewState(tx, logger, modelPlan, key, isComplete)
@@ -635,4 +659,17 @@ func trySendPlanTaskCompletedNotificationsParts(
 			}()
 		}
 	}
+}
+
+func getPlanTaskByKeyAndModelID(np sqlutils.NamedPreparer, logger *zap.Logger, modelPlanID uuid.UUID, taskKey models.PlanTaskKey) (*models.PlanTask, error) {
+	task, err := storage.PlanTaskGetByModelPlanIDAndKey(np, logger, modelPlanID, taskKey)
+	if err != nil {
+		return nil, err
+	}
+
+	if task == nil {
+		return nil, fmt.Errorf("no task found by key: %s", taskKey)
+	}
+
+	return task, nil
 }

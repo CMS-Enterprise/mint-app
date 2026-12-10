@@ -2,6 +2,7 @@ package resolvers
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -50,6 +51,71 @@ import (
 //    - TO_DO — model status is INTERNAL_CMMI_CLEARANCE through ENDED.
 //    - COMPLETE — set by the user; never overwritten by the calculation above.
 //    - PAUSED / CANCELED model status leaves an existing state alone.
+
+// updatePlanTaskStateOnKeyCharacteristicsSync keeps characteristic-triggered tasks available
+// only while their triggering characteristic is selected. Completion metadata is retained while
+// hidden so a completed task can return to COMPLETE if the characteristic is selected again.
+// The caller must hold the model plan row lock (storage.ModelPlanGetByIDForUpdate).
+func updatePlanTaskStateOnKeyCharacteristicsSync(
+	ctx context.Context,
+	tx *sqlx.Tx,
+	logger *zap.Logger,
+	modelPlanID uuid.UUID,
+	oldCharacteristics []string,
+	newCharacteristics []string,
+	principal authentication.Principal,
+) error {
+	previouslyNeededTaskKeys := models.PlanTaskKeysForCharacteristics(oldCharacteristics)
+	currentlyNeededTaskKeys := models.PlanTaskKeysForCharacteristics(newCharacteristics)
+
+	changedKeys := make(map[models.PlanTaskKey]bool)
+	for key, needed := range previouslyNeededTaskKeys {
+		if needed != currentlyNeededTaskKeys[key] {
+			changedKeys[key] = true
+		}
+	}
+	for key, needed := range currentlyNeededTaskKeys {
+		if needed != previouslyNeededTaskKeys[key] {
+			changedKeys[key] = true
+		}
+	}
+	if len(changedKeys) == 0 {
+		return nil
+	}
+
+	systemAccountID := constants.GetSystemAccountUUID()
+	for key := range changedKeys {
+		task, err := storage.PlanTaskGetByModelPlanIDAndKey(tx, logger, modelPlanID, key)
+		if err != nil {
+			return err
+		}
+		if task == nil {
+			return fmt.Errorf("plan task not found for modelPlanID %s and key %s", modelPlanID, key)
+		}
+
+		if !currentlyNeededTaskKeys[key] {
+			if task.State != models.PlanTaskStateNotNeeded {
+				_, err = updatePlanTaskStateByKey(ctx, tx, logger, modelPlanID, key, models.PlanTaskStateNotNeeded, principal, systemAccountID, nil, email.AddressBook{})
+			}
+		} else if task.State == models.PlanTaskStateNotNeeded {
+			newState := models.PlanTaskStateToDo
+			// if we have a `completed_dts` timestamp on record, then we can put this task back into `COMPLETE`
+			if task.CompletedDts != nil {
+				newState = models.PlanTaskStateComplete
+			}
+			// Preserve the original completion date and actor when restoring a completed task.
+			var result *models.PlanTaskWithPreviousState
+			result, err = storage.PlanTaskUpdateStateByKey(tx, logger, modelPlanID, key, newState, task.CompletedBy, task.CompletedDts, systemAccountID, false)
+			if err == nil && result != nil && result.PreviousState != models.PlanTaskStateToDo && newState == models.PlanTaskStateToDo {
+				trySendPlanTaskNewAvailableNotifications(ctx, tx, logger, modelPlanID, &result.PlanTask, principal.Account().ID, nil, email.AddressBook{})
+			}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 // UpdatePlanTaskStateOnModelPlanStarted runs when a model plan section goes from READY to IN_PROGRESS.
 func UpdatePlanTaskStateOnModelPlanStarted(
