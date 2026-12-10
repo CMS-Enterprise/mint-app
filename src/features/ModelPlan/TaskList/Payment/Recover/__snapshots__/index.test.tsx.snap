@@ -134,52 +134,56 @@ exports[`Model Plan -- Recover > matches snapshot 1`] = `
       </div>
     </div>
     <div
-      aria-hidden="false"
-      class="sticky-header-wrapper z-300 shadow-2 bg-white sticky-header-wrapper--visible"
-      role="banner"
+      class="sticky-header-anchor z-300"
     >
       <div
-        class="grid-container"
-        data-testid="gridContainer"
+        aria-hidden="false"
+        class="sticky-header-wrapper shadow-2 bg-white sticky-header-wrapper--visible"
+        role="banner"
       >
         <div
-          class="display-flex flex-justify show-when-sticky"
+          class="grid-container"
+          data-testid="gridContainer"
         >
           <div
-            class="padding-top-2 padding-bottom-1"
+            class="display-flex flex-justify show-when-sticky"
           >
-            <h3
-              class="margin-y-0"
+            <div
+              class="padding-top-2 padding-bottom-1"
             >
-              Model plan: Payment
-            </h3>
-            <p
-              class="margin-y-0 font-body-lg line-height-sans-3"
+              <h3
+                class="margin-y-0"
+              >
+                Model plan: Payment
+              </h3>
+              <p
+                class="margin-y-0 font-body-lg line-height-sans-3"
+              >
+                for My excellent plan that I just initiated
+              </p>
+            </div>
+            <button
+              aria-label="Back to top"
+              class="usa-button usa-button--unstyled font-sans-sm display-flex flex-align-center show-when-sticky deep-underline"
+              type="button"
             >
-              for My excellent plan that I just initiated
-            </p>
+              <svg
+                aria-hidden="true"
+                class="usa-icon"
+                focusable="false"
+                height="1em"
+                role="img"
+                viewBox="0 0 24 24"
+                width="1em"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m4 12 1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"
+                />
+              </svg>
+              Back to top
+            </button>
           </div>
-          <button
-            aria-label="Back to top"
-            class="usa-button usa-button--unstyled font-sans-sm display-flex flex-align-center show-when-sticky deep-underline"
-            type="button"
-          >
-            <svg
-              aria-hidden="true"
-              class="usa-icon"
-              focusable="false"
-              height="1em"
-              role="img"
-              viewBox="0 0 24 24"
-              width="1em"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m4 12 1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"
-              />
-            </svg>
-            Back to top
-          </button>
         </div>
       </div>
     </div>

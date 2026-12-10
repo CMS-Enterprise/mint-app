@@ -36,10 +36,11 @@
       padding-right: 2rem;
     }
   }
+  // Sit below the sticky nav + model name header + filter banner (bottom at 180px) with an 8px gap
   .sticky-nav {
     align-self: start;
     position: sticky;
-    top: 155px;
+    top: 188px;
   }
 
   .model-plan__model-leads__wrapper {
