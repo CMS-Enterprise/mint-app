@@ -101,3 +101,41 @@ func (suite *ResolverSuite) TestIDDOCQuestionnairePlanTaskSync() {
 	setModelStatus(models.ModelStatusActive)
 	suite.Equal(models.PlanTaskStateInProgress, getTask().State)
 }
+
+// TestIDDOCQuestionnairePlanTaskAvailableNotification tests that the in-app "new task available"
+// notification is sent when the IDDOC_QUESTIONNAIRE task moves to TO_DO, since the database trigger
+// that moves it can't send it.
+func (suite *ResolverSuite) TestIDDOCQuestionnairePlanTaskAvailableNotification() {
+	plan := suite.createModelPlan("plan for IDDOC questionnaire task available notification")
+
+	setNeeded := func(needed bool) {
+		oel, err := PlanOpsEvalAndLearningGetByModelPlanIDLOADER(suite.testConfigs.Context, plan.ID)
+		suite.NoError(err)
+		_, err = PlanOpsEvalAndLearningUpdate(
+			suite.testConfigs.Logger,
+			oel.ID,
+			map[string]interface{}{"iddocSupport": needed},
+			suite.testConfigs.Principal,
+			suite.testConfigs.Store,
+		)
+		suite.NoError(err)
+	}
+
+	before := suite.numUnreadNotifications(suite.testConfigs.Principal)
+
+	// NOT_NEEDED -> TO_DO notifies
+	setNeeded(true)
+	suite.Equal(before+1, suite.numUnreadNotifications(suite.testConfigs.Principal))
+
+	// An unchanged answer doesn't notify again
+	setNeeded(true)
+	suite.Equal(before+1, suite.numUnreadNotifications(suite.testConfigs.Principal))
+
+	// Becoming not needed doesn't notify
+	setNeeded(false)
+	suite.Equal(before+1, suite.numUnreadNotifications(suite.testConfigs.Principal))
+
+	// Needed again moves the task from NOT_NEEDED back to TO_DO
+	setNeeded(true)
+	suite.Equal(before+2, suite.numUnreadNotifications(suite.testConfigs.Principal))
+}
