@@ -46,10 +46,14 @@ func PlanOpsEvalAndLearningUpdate(logger *zap.Logger, id uuid.UUID, changes map[
 		return nil, err
 	}
 
+	// Answering the 4i and/or ACO-OS question changes the questionnaire's needed flag, and a database
+	// trigger syncs the plan task, so read its state around the update to notify if it became available (TO_DO).
+	previousTaskState := getIDDOCQuestionnaireTaskState(store, logger, existing.ModelPlanID)
 	retOpsEvalAndLearning, err := storage.PlanOpsEvalAndLearningUpdate(store, logger, existing)
 	if err != nil {
 		return nil, err
 	}
+	trySendIDDOCQuestionnaireTaskAvailableNotification(context.Background(), store, logger, existing.ModelPlanID, previousTaskState, principal.Account().ID)
 
 	if err := BaseTaskListSectionAfterUpdate(
 		context.Background(),

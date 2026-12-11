@@ -380,6 +380,51 @@ func trySendPlanTaskNewAvailableNotifications(
 	trySendPlanTaskNewAvailableNotificationsParts(ctx, np, logger, modelPlanID, task, actorID, emailService, addressBook, true)
 }
 
+// getIDDOCQuestionnaireTaskState returns the current state of the model plan's IDDOC_QUESTIONNAIRE
+// task, or "" if it can't be read. The task is moved by a database trigger, so callers read it
+// before and after a write that can change it, and pass both to
+// trySendIDDOCQuestionnaireTaskAvailableNotification.
+func getIDDOCQuestionnaireTaskState(
+	np sqlutils.NamedPreparer,
+	logger *zap.Logger,
+	modelPlanID uuid.UUID,
+) models.PlanTaskState {
+	task, err := storage.PlanTaskGetByModelPlanIDAndKey(np, logger, modelPlanID, models.PlanTaskKeyIddocQuestionnaire)
+	if err != nil {
+		logger.Error("failed to get IDDOC questionnaire task state", zap.Error(err))
+		return ""
+	}
+	if task == nil {
+		return ""
+	}
+	return task.State
+}
+
+// trySendIDDOCQuestionnaireTaskAvailableNotification creates the in-app "new task available"
+// notification if the IDDOC_QUESTIONNAIRE task moved to TO_DO since previousState was read. The
+// database trigger that moves the task can't create notifications itself. Email is not sent.
+func trySendIDDOCQuestionnaireTaskAvailableNotification(
+	ctx context.Context,
+	np sqlutils.NamedPreparer,
+	logger *zap.Logger,
+	modelPlanID uuid.UUID,
+	previousState models.PlanTaskState,
+	actorID uuid.UUID,
+) {
+	if previousState == "" || previousState == models.PlanTaskStateToDo {
+		return
+	}
+	task, err := storage.PlanTaskGetByModelPlanIDAndKey(np, logger, modelPlanID, models.PlanTaskKeyIddocQuestionnaire)
+	if err != nil {
+		logger.Error("failed to get IDDOC questionnaire task", zap.Error(err))
+		return
+	}
+	if task == nil || task.State != models.PlanTaskStateToDo {
+		return
+	}
+	trySendPlanTaskNewAvailableNotifications(ctx, np, logger, modelPlanID, task, actorID, nil, email.AddressBook{})
+}
+
 func trySendPlanTaskNewAvailableEmails(
 	ctx context.Context,
 	np sqlutils.NamedPreparer,
