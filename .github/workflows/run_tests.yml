@@ -175,7 +175,7 @@ jobs:
 
       - name: Configure AWS credentials (ECR fallback)
         if: steps.pull-silo-primary.outcome == 'failure'
-        uses: aws-actions/configure-aws-credentials@v6.3.1
+        uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           role-to-assume: ${{ secrets.INFRA_ROLE_TO_ASSUME }}
           aws-region: us-east-1
