@@ -139,11 +139,14 @@ func IDDOCQuestionnaireUpdate(
 		return nil, err
 	}
 
-	// Update the IDDOC questionnaire in the database
+	// Update the IDDOC questionnaire in the database. A database trigger syncs the plan task, so
+	// read its state around the update to notify if it became available (TO_DO).
+	previousTaskState := getIDDOCQuestionnaireTaskState(store, logger, existing.ModelPlanID)
 	updatedQuestionnaire, err := storage.IDDOCQuestionnaireUpdate(store, logger, existing)
 	if err != nil {
 		return nil, err
 	}
+	trySendIDDOCQuestionnaireTaskAvailableNotification(ctx, store, logger, existing.ModelPlanID, previousTaskState, principal.Account().ID)
 
 	// Send notifications if the questionnaire was marked complete
 	if iddocChangedToComplete {

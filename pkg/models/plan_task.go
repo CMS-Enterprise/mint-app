@@ -39,6 +39,7 @@ const (
 	PlanTaskKeyPrepareForClearance    PlanTaskKey = "PREPARE_FOR_CLEARANCE"
 	PlanTaskKeyApprovedIcip           PlanTaskKey = "APPROVED_ICIP"
 	PlanTaskKeyOaPresentation         PlanTaskKey = "OA_PRESENTATION"
+	PlanTaskKeyIddocQuestionnaire     PlanTaskKey = "IDDOC_QUESTIONNAIRE"
 )
 
 // PrepareForClearanceTriggerDays is how many days before a model plan's internal clearance start
@@ -81,6 +82,8 @@ type PlanTaskDefault struct {
 // DRAFT_ICIP starts UPCOMING and is activated once SIX_PAGER is marked complete.
 // OA_PRESENTATION starts UPCOMING and is activated once SIX_PAGER is marked complete.
 // CR_AND_TDLS starts NOT_NEEDED until the model selects Medicare FFS.
+// IDDOC_QUESTIONNAIRE starts NOT_NEEDED and is synced from the 4i and ACO-OS questionnaire by a
+// database trigger (see V306__Sync_IDDOC_Questionnaire_Plan_Task.sql).
 // PREPARE_FOR_CLEARANCE starts UPCOMING and is activated by the clearance-date job.
 // APPROVED_ICIP starts UPCOMING and moves to TO_DO once clearance starts (see
 // ApprovedIcipStateForModelStatus).
@@ -94,6 +97,7 @@ var DefaultPlanTasks = []PlanTaskDefault{
 	{PlanTaskKeyDraftIcip, PlanTaskStateUpcoming},
 	{PlanTaskKeyMto, PlanTaskStateToDo},
 	{PlanTaskKeyCRAndTDLs, PlanTaskStateNotNeeded},
+	{PlanTaskKeyIddocQuestionnaire, PlanTaskStateNotNeeded},
 	{PlanTaskKeyPrepareForClearance, PlanTaskStateUpcoming},
 	{PlanTaskKeyApprovedIcip, PlanTaskStateUpcoming},
 	{PlanTaskKeyOaPresentation, PlanTaskStateUpcoming},
@@ -168,6 +172,7 @@ var planTaskKeyDisplayNames = map[PlanTaskKey]string{
 	PlanTaskKeyPrepareForClearance:    "Prepare for clearance",
 	PlanTaskKeyOaPresentation:         "Office of the Administrator (OA) presentation",
 	PlanTaskKeyApprovedIcip:           "Add approved ICIP",
+	PlanTaskKeyIddocQuestionnaire:     "4i and ACO-OS questionnaire",
 }
 
 // DisplayName returns a short human-readable name for this task key.
