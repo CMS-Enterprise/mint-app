@@ -109,6 +109,28 @@ const tasks = {
       success: '<bold>BSG model kick off meeting</bold> is now to-do.'
     }
   },
+  [PlanTaskKey.REVIEW_RREG]: {
+    copy: 'Though you have likely already been working with a Research and Rapid Cycle Evaluation Group (RREG) team member, your team will need to have a more formal review process with RREG and group leadership to discuss your evaluation strategy and obtain sign-off before submitting your 6-pager to the CMMI Front Office (FO). Be prepared to discuss how your model demonstrates clear model logic, your model’s measurable outcomes and evaluation strategy, model evaluation cost estimates, and how you will achieve a well-defined model population, among other topics related to your model’s evaluation.',
+    primaryPath: 'RREG_FO@cms.hhs.gov',
+    secondaryPath:
+      'https://cmsgovonline.sharepoint.com/sites/cms-sharepoint-CMMI-Home/SitePages/CMMI-Process-Manuals.aspx',
+    secondaryAction: 'View CMMI planning resources on SharePoint',
+    [PlanTaskState.UPCOMING]: {
+      heading: 'Review your model with RREG',
+      primaryAction: 'Email RREG',
+      success: '<bold>Review your model with RREG</bold> is now complete.'
+    },
+    [PlanTaskState.TO_DO]: {
+      heading: 'Review your model with RREG',
+      primaryAction: 'Email RREG',
+      success: '<bold>Review your model with RREG</bold> is now complete.'
+    },
+    [PlanTaskState.COMPLETE]: {
+      heading: 'Review your model with RREG',
+      primaryAction: 'Email RREG',
+      success: '<bold>Review your model with RREG</bold> is now to-do.'
+    }
+  },
   [PlanTaskKey.SIX_PAGER]: {
     copy: 'After completing your 2-page concept review meeting and receiving a green light from CMMI FO, it’s time to start your 6-pager concept paper. View the help article to understand what to include in your concept paper, access example 6-pagers, discover what other considerations to make for additional resources, and what to expect for your review meeting with CMMI FO. Please remember that 6-pager submission to FO requires sign off from QV/RREG/LDG leadership prior to submission. Team leads can utilize the email group <email>CMMINewModelDesign@cms.hhs.gov</email> to ensure all cross-cutting teams are engaged early in the process. When you finish your 6-pager, please upload it to MINT.',
     email: 'CMMINewModelDesign@cms.hhs.gov',
