@@ -360,6 +360,10 @@ describe('Tasks page', () => {
       .check({ force: true })
       .should('be.checked');
     cy.contains('button', 'Save and return to Model Plan').click();
+    cy.location('pathname').should(
+      'match',
+      /\/collaboration-area\/model-plan$/
+    );
 
     openTasks();
     cy.contains('h3', 'Start your questionnaire for 4i or ACO-OS')
