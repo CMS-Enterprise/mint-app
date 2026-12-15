@@ -172,7 +172,8 @@ const ReportsAndAnalyticsHome = () => {
                   >
                     <Card
                       containerProps={{
-                        className: 'radius-md padding-0 margin-0',
+                        className:
+                          'radius-md padding-0 margin-0 border-gray-10',
                         style: {
                           minHeight: '350px'
                         }
@@ -278,16 +279,16 @@ const ReportsAndAnalyticsHome = () => {
             <Card
               gridLayout={{ col: 12 }}
               containerProps={{
-                className: 'radius-md padding-0 margin-0'
+                className: 'radius-md padding-3 margin-0 border-gray-10'
               }}
               className="margin-bottom-1"
             >
-              <CardHeader className="padding-bottom-0">
+              <CardHeader className="padding-0">
                 <h3 className="line-height-normal margin-top-0 margin-bottom-05">
                   {t('mintAnalytics')}
                 </h3>
               </CardHeader>
-              <CardBody className="padding-top-0">
+              <CardBody className="padding-0">
                 <p className="mint-body-normal margin-top-0 margin-bottom-2">
                   {t('mintAnalyticsDescription')}
                 </p>
@@ -308,16 +309,16 @@ const ReportsAndAnalyticsHome = () => {
             <Card
               gridLayout={{ col: 12 }}
               containerProps={{
-                className: 'radius-md padding-0 margin-0'
+                className: 'radius-md padding-3 margin-0 border-gray-10'
               }}
               className="margin-bottom-1"
             >
-              <CardHeader className="padding-bottom-0">
+              <CardHeader className="padding-0">
                 <h3 className="line-height-normal margin-top-0 margin-bottom-05">
                   {t('ctatDashBoard')}
                 </h3>
               </CardHeader>
-              <CardBody className="padding-top-0">
+              <CardBody className="padding-0">
                 <p className="mint-body-normal margin-top-0 margin-bottom-2">
                   {t('ctatDashBoardDescription')}
                 </p>
