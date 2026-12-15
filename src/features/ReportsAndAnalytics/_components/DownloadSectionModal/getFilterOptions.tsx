@@ -1,5 +1,5 @@
-import type { ReportsType } from 'features/ReportsAndAnalytics';
 import FilteredViewSelect from 'features/ReportsAndAnalytics/_components/FilteredViewSelect';
+import type { ReportsType } from 'features/ReportsAndAnalytics/ReportsAndAnalyticsHome';
 import { ModelStatus } from 'gql/generated/graphql';
 import i18next from 'i18next';
 

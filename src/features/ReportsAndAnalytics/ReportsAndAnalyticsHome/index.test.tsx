@@ -10,8 +10,9 @@ import { expect, it } from 'vitest';
 
 import { ASSESSMENT } from 'constants/jobCodes';
 
-import { getChangesByOtherData, getChangesBySection } from './util';
-import ReportsAndAnalytics from '.';
+import { getChangesByOtherData, getChangesBySection } from '../util';
+
+import ReportsAndAnalyticsHome from '.';
 
 const mockStore = configureMockStore();
 const store = mockStore({ auth: { euaId: 'MINT' } });
@@ -33,7 +34,7 @@ describe('ReportsAndAnalytics', () => {
     [
       {
         path: '/reports-and-analytics',
-        element: <ReportsAndAnalytics />
+        element: <ReportsAndAnalyticsHome />
       }
     ],
     {

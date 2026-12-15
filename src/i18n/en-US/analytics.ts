@@ -1,4 +1,4 @@
-import { ReportsType } from 'features/ReportsAndAnalytics';
+import { ReportsType } from 'features/ReportsAndAnalytics/ReportsAndAnalyticsHome';
 
 export const reports: Record<
   ReportsType,
