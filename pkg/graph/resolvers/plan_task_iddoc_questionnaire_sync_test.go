@@ -31,6 +31,8 @@ func (suite *ResolverSuite) TestIDDOCQuestionnairePlanTaskSync() {
 			map[string]interface{}{"iddocSupport": needed},
 			suite.testConfigs.Principal,
 			suite.testConfigs.Store,
+			nil,
+			email.AddressBook{},
 		)
 		suite.NoError(err)
 	}
@@ -117,6 +119,8 @@ func (suite *ResolverSuite) TestIDDOCQuestionnairePlanTaskAvailableNotification(
 			map[string]interface{}{"iddocSupport": needed},
 			suite.testConfigs.Principal,
 			suite.testConfigs.Store,
+			nil,
+			email.AddressBook{},
 		)
 		suite.NoError(err)
 	}
