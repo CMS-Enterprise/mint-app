@@ -408,6 +408,7 @@ describe('Tasks page', () => {
       .check({ force: true })
       .should('be.checked');
     cy.contains('button', 'Save').click();
+    cy.location('pathname').should('match', /\/additional-questionnaires$/);
 
     openTasks();
     cy.get('[data-testid="completed-tab"]').click();
