@@ -9,6 +9,7 @@ import (
 	"github.com/cms-enterprise/mint-app/pkg/authentication"
 	"github.com/cms-enterprise/mint-app/pkg/email"
 	"github.com/cms-enterprise/mint-app/pkg/models"
+	"github.com/cms-enterprise/mint-app/pkg/shared/oddmail"
 	"github.com/cms-enterprise/mint-app/pkg/storage"
 	"github.com/cms-enterprise/mint-app/pkg/storage/loaders"
 )
@@ -34,7 +35,7 @@ func PlanOpsEvalAndLearningGetByModelPlanIDLOADER(ctx context.Context, modelPlan
 }
 
 // PlanOpsEvalAndLearningUpdate updates a PlanOpsEvalAndLearning buisness object
-func PlanOpsEvalAndLearningUpdate(logger *zap.Logger, id uuid.UUID, changes map[string]interface{}, principal authentication.Principal, store *storage.Store) (*models.PlanOpsEvalAndLearning, error) {
+func PlanOpsEvalAndLearningUpdate(logger *zap.Logger, id uuid.UUID, changes map[string]interface{}, principal authentication.Principal, store *storage.Store, emailService oddmail.EmailService, addressBook email.AddressBook) (*models.PlanOpsEvalAndLearning, error) {
 	//Get existing  PlanOpsEvalAndLearning
 	existing, err := storage.PlanOpsEvalAndLearningGetByID(store, logger, id)
 	if err != nil {
@@ -53,7 +54,7 @@ func PlanOpsEvalAndLearningUpdate(logger *zap.Logger, id uuid.UUID, changes map[
 	if err != nil {
 		return nil, err
 	}
-	trySendIDDOCQuestionnaireTaskAvailableNotification(context.Background(), store, logger, existing.ModelPlanID, previousTaskState, principal.Account().ID)
+	trySendIDDOCQuestionnaireTaskAvailableNotification(context.Background(), store, logger, existing.ModelPlanID, previousTaskState, principal.Account().ID, emailService, addressBook)
 
 	if err := BaseTaskListSectionAfterUpdate(
 		context.Background(),

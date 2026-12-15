@@ -146,7 +146,8 @@ func IDDOCQuestionnaireUpdate(
 	if err != nil {
 		return nil, err
 	}
-	trySendIDDOCQuestionnaireTaskAvailableNotification(ctx, store, logger, existing.ModelPlanID, previousTaskState, principal.Account().ID)
+	trySendIDDOCQuestionnaireTaskAvailableNotification(ctx, store, logger, existing.ModelPlanID, previousTaskState, principal.Account().ID, emailService, emailAddressBook)
+	trySendIDDOCQuestionnaireTaskCompletedEmail(ctx, store, logger, existing.ModelPlanID, previousTaskState, principal, emailService, emailAddressBook)
 
 	// Send notifications if the questionnaire was marked complete
 	if iddocChangedToComplete {

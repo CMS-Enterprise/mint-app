@@ -401,8 +401,9 @@ func getIDDOCQuestionnaireTaskState(
 }
 
 // trySendIDDOCQuestionnaireTaskAvailableNotification creates the in-app "new task available"
-// notification if the IDDOC_QUESTIONNAIRE task moved to TO_DO since previousState was read. The
-// database trigger that moves the task can't create notifications itself. Email is not sent.
+// notification and sends the "new task available" email if the IDDOC_QUESTIONNAIRE task moved to
+// TO_DO since previousState was read. The database trigger that moves the task can't send
+// notifications itself.
 func trySendIDDOCQuestionnaireTaskAvailableNotification(
 	ctx context.Context,
 	np sqlutils.NamedPreparer,
@@ -410,6 +411,8 @@ func trySendIDDOCQuestionnaireTaskAvailableNotification(
 	modelPlanID uuid.UUID,
 	previousState models.PlanTaskState,
 	actorID uuid.UUID,
+	emailService oddmail.EmailService,
+	addressBook email.AddressBook,
 ) {
 	if previousState == "" || previousState == models.PlanTaskStateToDo {
 		return
@@ -422,7 +425,34 @@ func trySendIDDOCQuestionnaireTaskAvailableNotification(
 	if task == nil || task.State != models.PlanTaskStateToDo {
 		return
 	}
-	trySendPlanTaskNewAvailableNotifications(ctx, np, logger, modelPlanID, task, actorID, nil, email.AddressBook{})
+	trySendPlanTaskNewAvailableNotifications(ctx, np, logger, modelPlanID, task, actorID, emailService, addressBook)
+}
+
+// trySendIDDOCQuestionnaireTaskCompletedEmail sends the "task completed" email if the
+// IDDOC_QUESTIONNAIRE task moved to COMPLETE since previousState was read. The in-app notification
+// for the questionnaire's completion is created separately (see TrySendIDDOCQuestionnaireNotifications).
+func trySendIDDOCQuestionnaireTaskCompletedEmail(
+	ctx context.Context,
+	np sqlutils.NamedPreparer,
+	logger *zap.Logger,
+	modelPlanID uuid.UUID,
+	previousState models.PlanTaskState,
+	principal authentication.Principal,
+	emailService oddmail.EmailService,
+	addressBook email.AddressBook,
+) {
+	if previousState == "" || previousState == models.PlanTaskStateComplete {
+		return
+	}
+	task, err := storage.PlanTaskGetByModelPlanIDAndKey(np, logger, modelPlanID, models.PlanTaskKeyIddocQuestionnaire)
+	if err != nil {
+		logger.Error("failed to get IDDOC questionnaire task", zap.Error(err))
+		return
+	}
+	if task == nil || task.State != models.PlanTaskStateComplete {
+		return
+	}
+	trySendPlanTaskCompletedEmails(ctx, np, logger, modelPlanID, task, principal, emailService, addressBook)
 }
 
 func trySendPlanTaskNewAvailableEmails(
