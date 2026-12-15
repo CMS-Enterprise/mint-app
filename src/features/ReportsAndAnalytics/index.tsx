@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 
 import ProtectedRoute from 'components/ProtectedRoute';
 
+import CTATDashboard from './CTATDashboard';
 import MintAnalytics from './MintAnalytics';
 import ReportsAndAnalyticsHome from './ReportsAndAnalyticsHome';
 
@@ -25,6 +26,10 @@ const reportsAndAnalyticsRoutes = {
     {
       path: '/reports-and-analytics/mint-analytics',
       element: <MintAnalytics />
+    },
+    {
+      path: '/reports-and-analytics/ctat-dashboard',
+      element: <CTATDashboard />
     }
   ]
 };
