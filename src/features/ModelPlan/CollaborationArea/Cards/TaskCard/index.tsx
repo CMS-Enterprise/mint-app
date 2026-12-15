@@ -247,8 +247,12 @@ const TaskCard = ({
       ) : (
         <UswdsReactLink
           to={secondaryPath}
-          // The CR and TDL page is part of the workflow, so it stays in this tab
-          target={isCRAndTDLs ? undefined : '_blank'}
+          // The CR/TDL and MTO pages are part of the workflow, so they stay in this tab
+          target={
+            isCRAndTDLs || key === PlanTaskKey.IDDOC_QUESTIONNAIRE
+              ? undefined
+              : '_blank'
+          }
           rel="noopener noreferrer"
           className="usa-button usa-button--outline margin-right-2"
           variant="unstyled"
