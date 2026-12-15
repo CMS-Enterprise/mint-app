@@ -41,6 +41,7 @@ export const FIXED_TASK_ORDER: PlanTaskKey[] = [
   PlanTaskKey.DRAFT_ICIP,
   PlanTaskKey.MTO,
   PlanTaskKey.CR_AND_TDLS,
+  PlanTaskKey.IDDOC_QUESTIONNAIRE,
   PlanTaskKey.PREPARE_FOR_CLEARANCE,
   PlanTaskKey.APPROVED_ICIP,
   PlanTaskKey.OA_PRESENTATION

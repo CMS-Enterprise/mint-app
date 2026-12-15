@@ -260,6 +260,25 @@ const tasks = {
       primaryAction: 'Add CRs or TDLs in ECHIMP'
     }
   },
+  [PlanTaskKey.IDDOC_QUESTIONNAIRE]: {
+    copy: 'Your responses in your Model Plan and/or model-to-operations (MTO) matrix indicate that you plan to use either the 4innovation (4i) or Accountable Care Organization - Operational System (ACO-OS) system. In order to better support your onboarding to 4i or ACO-OS, your team will need to fill out a questionnaire of additional, more-detailed information about how you plan to implement and operationalize your model.',
+    primaryPath:
+      '/models/{{modelID}}/collaboration-area/additional-questionnaires/iddoc-questionnaire/operations',
+    secondaryPath: '/models/{{modelID}}/collaboration-area/model-to-operations',
+    secondaryAction: 'Go to MTO',
+    [PlanTaskState.TO_DO]: {
+      heading: 'Start your questionnaire for 4i or ACO-OS',
+      primaryAction: 'Start'
+    },
+    [PlanTaskState.IN_PROGRESS]: {
+      heading: 'Finalize your questionnaire for 4i or ACO-OS',
+      primaryAction: 'Continue'
+    },
+    [PlanTaskState.COMPLETE]: {
+      heading: 'Finalize your questionnaire for 4i or ACO-OS',
+      primaryAction: 'Go to questionnaire'
+    }
+  },
   [PlanTaskKey.PREPARE_FOR_CLEARANCE]: {
     copy: 'Once you have iterated on your Model Plan, review each section and confirm your answers are ready for clearance and match the information included in your ICIP. As a part of this step you should also add any refined cost estimates and check your uploaded documents.',
     primaryPath: '/models/{{modelID}}/collaboration-area/prepare-for-clearance',
