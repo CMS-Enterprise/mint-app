@@ -330,4 +330,85 @@ describe('Tasks page', () => {
       );
     });
   });
+
+  it('shows the 4i/ACO-OS task once needed and moves it to Completed', () => {
+    const planName = 'Plan with IDDOC';
+    const openTasks = () => {
+      cy.visit('/');
+      cy.get(
+        '[data-testid="all-model-plans-table-wrapper"] [role="searchbox"]'
+      ).type(planName);
+      cy.contains(
+        '[data-testid="all-model-plans-table-wrapper"] a',
+        planName
+      ).click();
+      cy.contains('button', /See all \(\d+\)/).click();
+      cy.get('[data-testid="tasks-page"]').should('be.visible');
+    };
+
+    // The seeded plan has questionnaire answers, but does not need 4i/ACO-OS
+    openTasks();
+    cy.contains('h3', /questionnaire for 4i or ACO-OS/).should('not.exist');
+
+    cy.location('pathname').then(pathname => {
+      cy.visit(pathname.replace(/tasks$/, 'model-plan/ops-eval-and-learning'));
+    });
+    cy.get('#ops-eval-and-learning-help-desk-use-true').should(
+      'not.be.disabled'
+    );
+    cy.get('#ops-eval-and-learning-iddoc-support-true')
+      .check({ force: true })
+      .should('be.checked');
+    cy.contains('button', 'Save and return to Model Plan').click();
+
+    openTasks();
+    cy.contains('h3', 'Start your questionnaire for 4i or ACO-OS')
+      .closest('.collaboration-area__card')
+      .as('iddocCard');
+
+    // Secondary action opens the MTO in the same tab
+    cy.get('@iddocCard')
+      .contains('a', 'Go to MTO')
+      .should('not.have.attr', 'target');
+    cy.get('@iddocCard').contains('a', 'Go to MTO').click();
+    cy.location('pathname').should('include', '/model-to-operations');
+    cy.go('back');
+
+    cy.contains('h3', 'Start your questionnaire for 4i or ACO-OS')
+      .closest('.collaboration-area__card')
+      .contains('button', 'Start')
+      .click();
+    cy.location('pathname').should(
+      'include',
+      '/iddoc-questionnaire/operations'
+    );
+    cy.get('#technical-contacts-identified-false')
+      .should('not.be.disabled')
+      .check({ force: true })
+      .should('be.checked');
+    cy.contains('button', 'Next').click();
+    cy.location('pathname').should('include', '/iddoc-questionnaire/testing');
+
+    openTasks();
+    cy.contains('h3', 'Finalize your questionnaire for 4i or ACO-OS')
+      .closest('.collaboration-area__card')
+      .as('iddocCard');
+    cy.get('@iddocCard').contains('Most recent edit on');
+    cy.get('@iddocCard').contains('button', 'Continue').click();
+
+    cy.location('pathname').then(pathname => {
+      cy.visit(pathname.replace(/operations$/, 'monitoring'));
+    });
+    cy.get('#is-complete')
+      .should('not.be.disabled')
+      .check({ force: true })
+      .should('be.checked');
+    cy.contains('button', 'Save').click();
+
+    openTasks();
+    cy.get('[data-testid="completed-tab"]').click();
+    cy.contains('h3', 'Finalize your questionnaire for 4i or ACO-OS')
+      .closest('.collaboration-area__card')
+      .contains('button', 'Go to questionnaire');
+  });
 });
