@@ -76,6 +76,7 @@ const PLAN_TASK_KEYS_ORDER = [
   PlanTaskKey.DRAFT_ICIP,
   PlanTaskKey.MTO,
   PlanTaskKey.CR_AND_TDLS,
+  PlanTaskKey.IDDOC_QUESTIONNAIRE,
   PlanTaskKey.PREPARE_FOR_CLEARANCE,
   PlanTaskKey.APPROVED_ICIP,
   PlanTaskKey.OA_PRESENTATION
@@ -119,8 +120,11 @@ export function makePlanTasks(
     let defaultState = KEYS_DEFAULTING_TO_UPCOMING.has(key)
       ? PlanTaskState.UPCOMING
       : PlanTaskState.TO_DO;
-    // Not needed until the model selects Medicare FFS
-    if (key === PlanTaskKey.CR_AND_TDLS) {
+    // Not needed until the model selects Medicare FFS or 4i/ACO-OS
+    if (
+      key === PlanTaskKey.CR_AND_TDLS ||
+      key === PlanTaskKey.IDDOC_QUESTIONNAIRE
+    ) {
       defaultState = PlanTaskState.NOT_NEEDED;
     }
     const defaultStatus = PlanTaskStatus.TO_DO;
