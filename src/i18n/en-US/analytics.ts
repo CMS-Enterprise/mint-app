@@ -119,6 +119,7 @@ const analytics = {
   },
   mintAnalytics: 'MINT analytics',
   mintAnalyticsDescription: 'Charts and graphs of current statistics for MINT.',
+  backToReportsAndAnalytics: 'Back to reports and analytics',
   mtoCategorySummary: 'MTO category summary',
   changesPerModel: 'Changes per model',
   changesPerModelBySection: 'Changes per model by section',

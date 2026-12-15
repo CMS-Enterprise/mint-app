@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 
 import ProtectedRoute from 'components/ProtectedRoute';
 
+import MintAnalytics from './MintAnalytics';
 import ReportsAndAnalyticsHome from './ReportsAndAnalyticsHome';
 
 const ReportsAndAnalytics = () => {
@@ -20,6 +21,10 @@ const reportsAndAnalyticsRoutes = {
     {
       path: '',
       element: <ReportsAndAnalyticsHome />
+    },
+    {
+      path: '/reports-and-analytics/mint-analytics',
+      element: <MintAnalytics />
     }
   ]
 };
