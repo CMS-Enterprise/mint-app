@@ -95,18 +95,15 @@ const tasks = {
     secondaryAction: 'View CMMI planning resources on SharePoint',
     [PlanTaskState.UPCOMING]: {
       heading: 'BSG model kick off meeting',
-      primaryAction: 'Email the MINT Team',
-      success: '<bold>BSG model kick off meeting</bold> is now complete.'
+      primaryAction: 'Email the MINT Team'
     },
     [PlanTaskState.TO_DO]: {
       heading: 'BSG model kick off meeting',
-      primaryAction: 'Email the MINT Team',
-      success: '<bold>BSG model kick off meeting</bold> is now complete.'
+      primaryAction: 'Email the MINT Team'
     },
     [PlanTaskState.COMPLETE]: {
       heading: 'BSG model kick off meeting',
-      primaryAction: 'Email the MINT Team',
-      success: '<bold>BSG model kick off meeting</bold> is now to-do.'
+      primaryAction: 'Email the MINT Team'
     }
   },
   [PlanTaskKey.REVIEW_RREG]: {
@@ -117,18 +114,15 @@ const tasks = {
     secondaryAction: 'View CMMI planning resources on SharePoint',
     [PlanTaskState.UPCOMING]: {
       heading: 'Review your model with RREG',
-      primaryAction: 'Email RREG',
-      success: '<bold>Review your model with RREG</bold> is now complete.'
+      primaryAction: 'Email RREG'
     },
     [PlanTaskState.TO_DO]: {
       heading: 'Review your model with RREG',
-      primaryAction: 'Email RREG',
-      success: '<bold>Review your model with RREG</bold> is now complete.'
+      primaryAction: 'Email RREG'
     },
     [PlanTaskState.COMPLETE]: {
       heading: 'Review your model with RREG',
-      primaryAction: 'Email RREG',
-      success: '<bold>Review your model with RREG</bold> is now to-do.'
+      primaryAction: 'Email RREG'
     }
   },
   [PlanTaskKey.SIX_PAGER]: {
@@ -170,24 +164,15 @@ const tasks = {
     secondaryAction: 'View ICIP template on SharePoint',
     [PlanTaskState.UPCOMING]: {
       heading: 'Start your ICIP',
-      primaryAction: 'Upload draft ICIP',
-      success: '<bold>Start your ICIP</bold> is now complete.',
-      error:
-        'We encountered an error moving your task to complete. Please try again. If the problem persists, try again later.'
+      primaryAction: 'Upload draft ICIP'
     },
     [PlanTaskState.TO_DO]: {
       heading: 'Start your ICIP',
-      primaryAction: 'Upload draft ICIP',
-      success: '<bold>Start your ICIP</bold> is now complete.',
-      error:
-        'We encountered an error moving your task to complete. Please try again. If the problem persists, try again later.'
+      primaryAction: 'Upload draft ICIP'
     },
     [PlanTaskState.COMPLETE]: {
       heading: 'Start your ICIP',
-      primaryAction: 'Upload draft ICIP',
-      success: '<bold>Start your ICIP</bold> is now to-do.',
-      error:
-        'We encountered an error marking your task to-do. Please try again. If the problem persists, try again later.'
+      primaryAction: 'Upload draft ICIP'
     }
   },
   [PlanTaskKey.DATA_EXCHANGE]: {
