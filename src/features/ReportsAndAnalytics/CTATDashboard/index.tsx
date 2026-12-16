@@ -16,7 +16,7 @@ const CTATDashboard = () => {
 
           <p
             className="mint-body-large margin-y-0"
-            data-testid="analytics-description"
+            data-testid="ctat-dashboard-description"
           >
             {t('ctatDashBoardDescription')}
           </p>
@@ -26,6 +26,7 @@ const CTATDashboard = () => {
           <UswdsReactLink
             to="/reports-and-analytics"
             className="display-flex flex-align-center"
+            data-testid="reports-and-analytics-link"
           >
             <Icon.ArrowBack className="margin-right-1" aria-label="back" />
             {t('backToReportsAndAnalytics')}

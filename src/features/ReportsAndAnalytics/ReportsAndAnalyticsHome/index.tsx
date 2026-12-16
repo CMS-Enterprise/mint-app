@@ -296,6 +296,7 @@ const ReportsAndAnalyticsHome = () => {
                 <UswdsReactLink
                   to="/reports-and-analytics/mint-analytics"
                   className="display-flex flex-align-center"
+                  data-testid="mint-analytics-dashboard-link"
                 >
                   {t('goToDashboard')}
                   <Icon.ArrowForward
@@ -326,6 +327,7 @@ const ReportsAndAnalyticsHome = () => {
                 <UswdsReactLink
                   to="/reports-and-analytics/ctat-dashboard"
                   className="display-flex flex-align-center"
+                  data-testid="ctat-dashboard-link"
                 >
                   {t('goToDashboard')}
                   <Icon.ArrowForward

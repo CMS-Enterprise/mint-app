@@ -119,7 +119,7 @@ const MintAnalytics = () => {
   };
 
   // If loading any data, show loading spinner
-  if (loading) return <PageLoading data-testid="analytics-loading" />;
+  if (loading) return <PageLoading data-testid="mint-analytics-loading" />;
 
   return (
     <MainContent className="mint-body-normal">
@@ -129,7 +129,7 @@ const MintAnalytics = () => {
 
           <p
             className="mint-body-large margin-y-0"
-            data-testid="analytics-description"
+            data-testid="mint-analytics-description"
           >
             {t('mintAnalyticsDescription')}
           </p>
@@ -139,6 +139,7 @@ const MintAnalytics = () => {
           <UswdsReactLink
             to="/reports-and-analytics"
             className="display-flex flex-align-center"
+            data-testid="reports-and-analytics-link"
           >
             <Icon.ArrowBack className="margin-right-1" aria-label="back" />
             {t('backToReportsAndAnalytics')}
