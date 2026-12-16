@@ -80,28 +80,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                     </label>
                   </div>
                 </fieldset>
-                <div
-                  class="usa-form-group margin-left-4 margin-top-1"
-                  data-testid="formGroup"
-                >
-                  <label
-                    class="usa-label text-normal"
-                    data-testid="label"
-                    for="modifies-medicare-savings-programs-example"
-                  >
-                    Please provide an example
-                  </label>
-                  <textarea
-                    aria-labelledby="label-modifies-medicare-savings-programs-example hint-modifies-medicare-savings-programs-example"
-                    class="height-card usa-textarea"
-                    data-testid="modifies-medicare-savings-programs-example"
-                    id="modifies-medicare-savings-programs-example"
-                    maxlength="5000"
-                    name="modifiesMedicareSavingsProgramsExample"
-                  >
-                    Example
-                  </textarea>
-                </div>
               </div>
               <div
                 class="display-flex flex-column"
@@ -395,28 +373,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                     </label>
                   </div>
                 </fieldset>
-                <div
-                  class="usa-form-group margin-left-4 margin-top-1"
-                  data-testid="formGroup"
-                >
-                  <label
-                    class="usa-label text-normal"
-                    data-testid="label"
-                    for="impacts-site-of-care-payments-example"
-                  >
-                    Please provide an example
-                  </label>
-                  <textarea
-                    aria-labelledby="label-impacts-site-of-care-payments-example hint-impacts-site-of-care-payments-example"
-                    class="height-card usa-textarea"
-                    data-testid="impacts-site-of-care-payments-example"
-                    id="impacts-site-of-care-payments-example"
-                    maxlength="5000"
-                    name="impactsSiteOfCarePaymentsExample"
-                  >
-                    Example
-                  </textarea>
-                </div>
               </div>
               <div
                 class="display-flex flex-column"
@@ -906,28 +862,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                     </label>
                   </div>
                 </fieldset>
-                <div
-                  class="usa-form-group margin-left-4 margin-top-1"
-                  data-testid="formGroup"
-                >
-                  <label
-                    class="usa-label text-normal"
-                    data-testid="label"
-                    for="impacts-medicaid-only-beneficiaries-example"
-                  >
-                    Please provide an example
-                  </label>
-                  <textarea
-                    aria-labelledby="label-impacts-medicaid-only-beneficiaries-example hint-impacts-medicaid-only-beneficiaries-example"
-                    class="height-card usa-textarea"
-                    data-testid="impacts-medicaid-only-beneficiaries-example"
-                    id="impacts-medicaid-only-beneficiaries-example"
-                    maxlength="5000"
-                    name="impactsMedicaidOnlyBeneficiariesExample"
-                  >
-                    Example
-                  </textarea>
-                </div>
               </div>
               <div
                 class="display-flex flex-column"
