@@ -239,6 +239,54 @@ describe('Tasks page', () => {
     cy.contains('h3', 'BSG model kick off meeting').should('be.visible');
   });
 
+  it('shows review RREG Task in upcoming, then marks the task complete and to-do', () => {
+    cy.enterModelPlanCollaborationArea('Plan with Data Exchange');
+
+    cy.contains('button', /See all \(\d+\)/).click();
+
+    cy.get('[data-testid="upcoming-tab"]').click();
+
+    cy.url().should('include', 'tab=upcoming');
+
+    cy.contains('h3', 'Review your model with RREG')
+      .closest('.collaboration-area__card')
+      .as('rregCard');
+
+    cy.get('@rregCard')
+      .contains('button', /View CMMI planning resources on SharePoint/i)
+      .should('be.visible');
+
+    // Mark complete: success toast, then the task moves to the Completed tab
+    cy.get('@rregCard').contains('label', 'Mark this task complete').click();
+
+    cy.get('[data-testid="toast-success"]').contains(
+      'Review your model with RREG is now complete.'
+    );
+
+    cy.contains('h3', 'Review your model with RREG').should('not.exist');
+
+    cy.get('[data-testid="completed-tab"]').click();
+
+    cy.url().should('include', 'tab=completed');
+
+    cy.contains('h3', 'Review your model with RREG').should('be.visible');
+
+    // Revert to to-do, back to UPCOMING tab
+    cy.get('@rregCard').contains('button', 'Mark this task to do').click();
+
+    cy.get('[data-testid="toast-success"]').contains(
+      'Review your model with RREG is now to-do.'
+    );
+
+    cy.contains('h3', 'Review your model with RREG').should('not.exist');
+
+    cy.get('[data-testid="upcoming-tab"]').click();
+
+    cy.url().should('include', 'tab=upcoming');
+
+    cy.contains('h3', 'Review your model with RREG').should('be.visible');
+  });
+
   it('shows the CR and TDL task, links out and in, then marks it complete and to-do', () => {
     const heading = 'Add your Original Medicare CRs and TDLs';
 

@@ -30,6 +30,7 @@ const (
 	PlanTaskKeyModelPlan              PlanTaskKey = "MODEL_PLAN"
 	PlanTaskKeyTwoPager               PlanTaskKey = "TWO_PAGER"
 	PlanTaskKeyBsgModel               PlanTaskKey = "BSG_MODEL"
+	PlanTaskKeyReviewRreg             PlanTaskKey = "REVIEW_RREG"
 	PlanTaskKeySixPager               PlanTaskKey = "SIX_PAGER"
 	PlanTaskKeyDataExchange           PlanTaskKey = "DATA_EXCHANGE"
 	PlanTaskKeyWaiverAssessmentSurvey PlanTaskKey = "WAIVER_ASSESSMENT_SURVEY"
@@ -62,6 +63,7 @@ const PrepareForClearanceTriggerDays = 20
 var manuallyMarkablePlanTaskKeys = map[PlanTaskKey]bool{
 	PlanTaskKeyTwoPager:       true,
 	PlanTaskKeyBsgModel:       true,
+	PlanTaskKeyReviewRreg:     true,
 	PlanTaskKeySixPager:       true,
 	PlanTaskKeyDraftIcip:      true,
 	PlanTaskKeyOaPresentation: true,
@@ -91,6 +93,7 @@ var DefaultPlanTasks = []PlanTaskDefault{
 	{PlanTaskKeyModelPlan, PlanTaskStateToDo},
 	{PlanTaskKeyTwoPager, PlanTaskStateToDo},
 	{PlanTaskKeyBsgModel, PlanTaskStateUpcoming},
+	{PlanTaskKeyReviewRreg, PlanTaskStateUpcoming},
 	{PlanTaskKeySixPager, PlanTaskStateUpcoming},
 	{PlanTaskKeyDataExchange, PlanTaskStateToDo},
 	{PlanTaskKeyWaiverAssessmentSurvey, PlanTaskStateToDo},
@@ -114,7 +117,7 @@ func (k PlanTaskKey) IsManuallyMarkable() bool {
 // one-way transition: the target task is never moved back to UPCOMING, even if the triggering task
 // is later marked incomplete again (see PlanTaskMarkComplete in pkg/graph/resolvers/plan_task.go).
 var planTaskActivationTriggers = map[PlanTaskKey][]PlanTaskKey{
-	PlanTaskKeyTwoPager: {PlanTaskKeyBsgModel, PlanTaskKeySixPager},
+	PlanTaskKeyTwoPager: {PlanTaskKeyBsgModel, PlanTaskKeyReviewRreg, PlanTaskKeySixPager},
 	PlanTaskKeySixPager: {PlanTaskKeyDraftIcip, PlanTaskKeyOaPresentation},
 }
 
@@ -163,6 +166,7 @@ var planTaskKeyDisplayNames = map[PlanTaskKey]string{
 	PlanTaskKeyModelPlan:              "Model Plan",
 	PlanTaskKeyTwoPager:               "Prepare for your 2-page review meeting with CMMI Front Office",
 	PlanTaskKeyBsgModel:               "BSG model kick off meeting",
+	PlanTaskKeyReviewRreg:             "Review your model with RREG",
 	PlanTaskKeySixPager:               "Prepare for your 6-page review meeting with CMMI Front Office",
 	PlanTaskKeyDataExchange:           "Data exchange approach",
 	PlanTaskKeyWaiverAssessmentSurvey: "Complete your waiver assessment survey",
