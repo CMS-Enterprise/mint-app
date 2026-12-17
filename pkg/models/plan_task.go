@@ -83,7 +83,7 @@ type PlanTaskDefault struct {
 // OA_PRESENTATION starts UPCOMING and is activated once SIX_PAGER is marked complete.
 // CR_AND_TDLS starts NOT_NEEDED until the model selects Medicare FFS.
 // IDDOC_QUESTIONNAIRE starts NOT_NEEDED and is synced from the 4i and ACO-OS questionnaire by a
-// database trigger (see V306__Sync_IDDOC_Questionnaire_Plan_Task.sql).
+// database trigger (see V308__Sync_IDDOC_Questionnaire_Plan_Task.sql).
 // PREPARE_FOR_CLEARANCE starts UPCOMING and is activated by the clearance-date job.
 // APPROVED_ICIP starts UPCOMING and moves to TO_DO once clearance starts (see
 // ApprovedIcipStateForModelStatus).

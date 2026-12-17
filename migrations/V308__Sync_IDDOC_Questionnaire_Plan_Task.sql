@@ -19,8 +19,9 @@ RETURNS PLAN_TASK_STATE AS $$
 $$ LANGUAGE sql IMMUTABLE;
 
 -- Changes are attributed to the MINT system account, as they are calculated rather than user set.
--- The "new task available" in-app notification can't be created here, so the resolvers that write
--- needed or status send it when the task moves to TO_DO (see trySendIDDOCQuestionnaireTaskAvailableNotification).
+-- The "new task available" notification can't be sent from here, so the resolvers that can change
+-- needed or status (the Model Plan, the questionnaire, and MTO solution, milestone, and template
+-- writes) send it when the task moves to TO_DO (see trySendIDDOCQuestionnaireTaskAvailableNotification).
 CREATE FUNCTION sync_iddoc_questionnaire_plan_task()
 RETURNS TRIGGER AS $$
 DECLARE

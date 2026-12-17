@@ -143,3 +143,46 @@ func (suite *ResolverSuite) TestIDDOCQuestionnairePlanTaskAvailableNotification(
 	setNeeded(true)
 	suite.Equal(before+2, suite.numUnreadNotifications(suite.testConfigs.Principal))
 }
+
+// TestIDDOCQuestionnairePlanTaskAvailableNotificationFromMTO tests that adding a 4i or ACO-OS
+// solution in the model-to-operations matrix sends the "new task available" notification when it
+// moves the IDDOC_QUESTIONNAIRE task to TO_DO.
+func (suite *ResolverSuite) TestIDDOCQuestionnairePlanTaskAvailableNotificationFromMTO() {
+	plan := suite.createModelPlan("plan for IDDOC questionnaire task available notification from MTO")
+
+	before := suite.numUnreadNotifications(suite.testConfigs.Principal)
+
+	_, err := MTOSolutionCreateCommon(
+		suite.testConfigs.Context,
+		suite.testConfigs.Logger,
+		suite.testConfigs.Principal,
+		suite.testConfigs.Store,
+		nil,
+		email.AddressBook{},
+		plan.ID,
+		models.MTOCSKInnovation,
+		[]uuid.UUID{},
+	)
+	suite.NoError(err)
+
+	task, err := storage.PlanTaskGetByModelPlanIDAndKey(suite.testConfigs.Store, suite.testConfigs.Logger, plan.ID, models.PlanTaskKeyIddocQuestionnaire)
+	suite.NoError(err)
+	suite.Require().NotNil(task)
+	suite.Equal(models.PlanTaskStateToDo, task.State)
+	suite.Equal(before+1, suite.numUnreadNotifications(suite.testConfigs.Principal))
+
+	// Adding a second qualifying solution doesn't notify again
+	_, err = MTOSolutionCreateCommon(
+		suite.testConfigs.Context,
+		suite.testConfigs.Logger,
+		suite.testConfigs.Principal,
+		suite.testConfigs.Store,
+		nil,
+		email.AddressBook{},
+		plan.ID,
+		models.MTOCSKAcoOs,
+		[]uuid.UUID{},
+	)
+	suite.NoError(err)
+	suite.Equal(before+1, suite.numUnreadNotifications(suite.testConfigs.Principal))
+}
