@@ -25,10 +25,12 @@ import CheckboxField from 'components/CheckboxField';
 import ExternalLink from 'components/ExternalLink';
 import UswdsReactLink from 'components/LinkWrapper';
 import toastSuccess from 'components/ToastSuccess';
+import { ECHIMP_URL_SSO } from 'constants/echimp';
 import { getStatusAlertBody } from 'contexts/ErrorContext';
 import { setCurrentErrorMeta } from 'contexts/ErrorContext/errorMetaStore';
 
 import type { PrepareForClearanceOrigin } from '../../../TaskList/PrepareForClearance/navigation';
+import CRTDLSummary from '../../_components/CRTDLSummary';
 import LastModifiedSection from '../../_components/LastModifiedSection';
 import {
   getLastEditSectionForTask,
@@ -60,9 +62,12 @@ const TASK_STATUS_CONFIG: Partial<Record<PlanTaskStatus, TaskStatusConfig>> = {
 
 const USER_MARK_STATUS_TASKS = [
   PlanTaskKey.TWO_PAGER,
+  PlanTaskKey.BSG_MODEL,
   PlanTaskKey.SIX_PAGER,
   PlanTaskKey.DRAFT_ICIP,
-  PlanTaskKey.OA_PRESENTATION
+  PlanTaskKey.OA_PRESENTATION,
+  PlanTaskKey.APPROVED_ICIP,
+  PlanTaskKey.CR_AND_TDLS
 ];
 
 const TASK_DOCUMENT_TYPE: Partial<Record<PlanTaskKey, DocumentType>> = {
@@ -70,10 +75,13 @@ const TASK_DOCUMENT_TYPE: Partial<Record<PlanTaskKey, DocumentType>> = {
   [PlanTaskKey.SIX_PAGER]: DocumentType.CONCEPT_PAPER,
   [PlanTaskKey.DRAFT_ICIP]: DocumentType.ICIP_DRAFT,
   [PlanTaskKey.OA_PRESENTATION]:
-    DocumentType.OFFICE_OF_THE_ADMINISTRATOR_PRESENTATION
+    DocumentType.OFFICE_OF_THE_ADMINISTRATOR_PRESENTATION,
+  [PlanTaskKey.APPROVED_ICIP]: DocumentType.FINAL_ICIP
 };
 
 const isExternalUrl = (path: string) => /^https?:\/\//i.test(path);
+
+const isEmailUrl = (path: string) => path.includes('@');
 
 function TaskStatusTag({ status }: { status: PlanTaskStatus }) {
   const { t } = useTranslation('tasks');
@@ -116,6 +124,7 @@ const TaskCard = ({
   const secondaryAction = t(`${key}.secondaryAction`, { defaultValue: '' });
   const upcomingAlert = t(`${key}.upcomingAlert`, { defaultValue: '' });
 
+  const isCRAndTDLs = key === PlanTaskKey.CR_AND_TDLS;
   const isPrepareForClearance = key === PlanTaskKey.PREPARE_FOR_CLEARANCE;
   const showClearanceProgress =
     isPrepareForClearance &&
@@ -132,7 +141,9 @@ const TaskCard = ({
     setCurrentErrorMeta({
       overrideMessage: getStatusAlertBody({
         type: 'error',
-        message: t(`${baseKey}.error`)
+        message: t(`${baseKey}.error`, {
+          defaultValue: t(markComplete ? 'markCompleteError' : 'markTodoError')
+        })
       })
     });
 
@@ -150,18 +161,76 @@ const TaskCard = ({
           }
         }
       ]
-    }).then(response => {
-      if (!response.errors) {
-        toastSuccess(
-          <Trans
-            i18nKey={t(`${baseKey}.success`)}
-            components={{
-              bold: <span className="text-bold" />
-            }}
-          />
-        );
-      }
-    });
+    })
+      .then(response => {
+        if (!response.errors) {
+          toastSuccess(
+            <Trans
+              i18nKey={t(`${baseKey}.success`, {
+                defaultValue: t(
+                  markComplete ? 'markCompleteSuccess' : 'markTodoSuccess',
+                  { heading: t(`${baseKey}.heading`) }
+                )
+              })}
+              components={{
+                bold: <span className="text-bold" />
+              }}
+            />
+          );
+        }
+      })
+      .catch(() => {
+        // The error link already surfaces mutation failures; skip the success toast
+      });
+  };
+
+  const renderPrimaryLink = () => {
+    if (primaryAction === '') return null;
+
+    if (isCRAndTDLs) {
+      return (
+        <ExternalLink
+          href={ECHIMP_URL_SSO}
+          className="usa-button margin-right-2"
+          variant="unstyled"
+          asButton
+          toEchimp
+        >
+          {primaryAction}
+        </ExternalLink>
+      );
+    }
+
+    if (isEmailUrl(t(`${key}.primaryPath`))) {
+      return (
+        <Link
+          href={`mailto:${t(`${key}.primaryPath`)}`}
+          className="usa-button"
+          variant="unstyled"
+        >
+          {primaryAction}
+          <Icon.Launch aria-label="launch" />
+        </Link>
+      );
+    }
+
+    return (
+      <Button
+        type="button"
+        className="margin-right-2"
+        onClick={() =>
+          navigate(t(`${key}.primaryPath`, { modelID, planTaskID: task.id }), {
+            state: {
+              fromCollaborationArea: true,
+              prepareForClearanceOrigin,
+              documentType: TASK_DOCUMENT_TYPE[key]
+            }
+          })
+        }
+      >
+        {primaryAction}
+      </Button>
+    );
   };
 
   const secondaryLink = secondaryAction !== '' && (
@@ -178,7 +247,8 @@ const TaskCard = ({
       ) : (
         <UswdsReactLink
           to={secondaryPath}
-          target="_blank"
+          // The CR and TDL page is part of the workflow, so it stays in this tab
+          target={isCRAndTDLs ? undefined : '_blank'}
           rel="noopener noreferrer"
           className="usa-button usa-button--outline margin-right-2"
           variant="unstyled"
@@ -210,6 +280,10 @@ const TaskCard = ({
             }}
           />
         </p>
+
+        {isCRAndTDLs && (
+          <CRTDLSummary crtdls={modelPlan.echimpCRsAndTDLs ?? []} />
+        )}
 
         {state === PlanTaskState.UPCOMING && upcomingAlert !== '' && (
           <Alert type="info" className="margin-top-2">
@@ -253,26 +327,8 @@ const TaskCard = ({
       </CardBody>
 
       <CardFooter className="display-flex border-top-0 padding-top-1">
-        {primaryAction !== '' && (
-          <Button
-            type="button"
-            className="margin-right-2"
-            onClick={() =>
-              navigate(
-                t(`${key}.primaryPath`, { modelID, planTaskID: task.id }),
-                {
-                  state: {
-                    fromCollaborationArea: true,
-                    prepareForClearanceOrigin,
-                    documentType: TASK_DOCUMENT_TYPE[key]
-                  }
-                }
-              )
-            }
-          >
-            {primaryAction}
-          </Button>
-        )}
+        {renderPrimaryLink()}
+
         {secondaryLink}
 
         {USER_MARK_STATUS_TASKS.includes(key) && (

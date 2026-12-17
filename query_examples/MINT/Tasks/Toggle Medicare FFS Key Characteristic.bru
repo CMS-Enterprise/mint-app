@@ -1,0 +1,36 @@
+meta {
+  name: Toggle Medicare FFS Key Characteristic
+  type: graphql
+  seq: 7
+}
+
+post {
+  url: {{url}}
+  body: graphql
+  auth: apikey
+}
+
+auth:apikey {
+  key: Authorization
+  value: Local {"EUAID":"{{EUAID}}","jobCodes":{{jobCodes}},"favorLocalAuth":true}
+  placement: header
+}
+
+body:graphql {
+  mutation updatePlanGeneralCharacteristics($id: UUID!, $changes: PlanGeneralCharacteristicsChanges!) {
+    updatePlanGeneralCharacteristics(id: $id, changes: $changes) {
+      id
+      modelPlanID
+      keyCharacteristics
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "id": "225b5ec7-5142-44c5-9b51-f056156a096f",
+    "changes": {
+      "keyCharacteristics": ["MEDICARE_FFS_MODEL"]
+    }
+  }
+}

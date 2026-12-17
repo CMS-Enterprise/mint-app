@@ -289,3 +289,8 @@ p7b
 Ctrl
 Cmd
 CloudFront's
+stdout
+filename
+UTF-8
+hardcoded
+Terraform

@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@trussworks/react-uswds';
 import i18n from 'config/i18n';
+import { useFlags } from 'launchdarkly-react-client-sdk';
 
 import { DataOrNoData, echimpUrl } from 'components/EChimpCards/EChimpCard';
 import ExternalLink from 'components/ExternalLink';
@@ -43,6 +44,8 @@ const CRAndTDLSidePanel = ({
   crSummary
 }: CRAndTDLSidePanelProps) => {
   const { t: crtdlsT } = useTranslation('crtdlsMisc');
+
+  const flags = useFlags();
 
   return (
     <div className="padding-y-5 padding-x-8 side-panel--cr-and-tdl maxw-tablet">
@@ -147,7 +150,7 @@ const CRAndTDLSidePanel = ({
         )}
 
         <ExternalLink
-          href={echimpUrl(isCR ? 'ffs' : 'tdl', id)}
+          href={echimpUrl(isCR ? 'ffs' : 'tdl', id, flags.echimpTdlIntegration)}
           className="sidepanel--full-width margin-right-0"
           toEchimp
         >

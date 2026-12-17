@@ -6,33 +6,23 @@ describe('Reports and Analytics', () => {
 
   const downloadsFolder = Cypress.config('downloadsFolder');
 
-  it('should display the reports and analytics page correctly', () => {
+  it('should display the reports and go to analytics page correctly', () => {
     // Verify page loads and shows expected content
     cy.get('h1').should('contain', 'Reports and analytics');
     cy.get('[data-testid="analytics-description"]').should('be.visible');
 
-    // Verify chart navigation is present
+    // Go to Mint Analytics dashboard
+    cy.get('[data-testid="mint-analytics-dashboard-link"]').click();
     cy.get('[data-testid="chart-navigation"]').should('be.visible');
-
-    // Verify download button is present
     cy.get('[data-testid="download-analytics-button"]').should('be.visible');
-  });
 
-  it('should download analytics Excel file successfully', () => {
-    const expectedFilename = 'MINT-Analytics.xlsx';
+    // Back to Reports and Analytics page
+    cy.get('[data-testid="reports-and-analytics-link"]').click();
 
-    // Clean up any previous files
-    cy.task('createFolderIfNotExists', downloadsFolder);
-    cy.task('deleteAllFiles', downloadsFolder);
-
-    // Click the download button
-    cy.get('[data-testid="download-analytics-button"]').click();
-
-    // Wait for download to complete and verify file exists
-    cy.readFile(`${downloadsFolder}/${expectedFilename}`).should('exist');
-
-    // Verify the file is not empty (basic check)
-    cy.readFile(`${downloadsFolder}/${expectedFilename}`).should('not.be.null');
+    // Go to CTAT dashboard
+    cy.get('[data-testid="ctat-dashboard-link"]').click();
+    cy.get('h1').should('contain', 'CTAT dashboard');
+    cy.get('[data-testid="ctat-dashboard-description"]').should('be.visible');
   });
 
   it('should download MTO milestone summary Excel file successfully', () => {
@@ -52,13 +42,35 @@ describe('Reports and Analytics', () => {
     cy.readFile(`${downloadsFolder}/${expectedFilename}`).should('not.be.null');
   });
 
+  it('should download analytics Excel file successfully', () => {
+    cy.visit('/reports-and-analytics/mint-analytics');
+
+    const expectedFilename = 'MINT-Analytics.xlsx';
+
+    // Clean up any previous files
+    cy.task('createFolderIfNotExists', downloadsFolder);
+    cy.task('deleteAllFiles', downloadsFolder);
+
+    // Click the download button
+    cy.get('[data-testid="download-analytics-button"]').click();
+
+    // Wait for download to complete and verify file exists
+    cy.readFile(`${downloadsFolder}/${expectedFilename}`).should('exist');
+
+    // Verify the file is not empty (basic check)
+    cy.readFile(`${downloadsFolder}/${expectedFilename}`).should('not.be.null');
+  });
+
   it('should display error state when no analytics data is available', () => {
+    cy.visit('/reports-and-analytics/mint-analytics');
     // This test would need to be run in an environment with no analytics data
     // or with mocked empty data
     cy.get('[data-testid="no-analytics-data"]').should('not.exist');
   });
 
   it('should verify Excel file contains expected sheets and data', () => {
+    cy.visit('/reports-and-analytics/mint-analytics');
+
     const expectedFilename = 'MINT-Analytics.xlsx';
 
     // Clean up any previous files

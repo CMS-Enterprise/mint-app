@@ -33,9 +33,15 @@ describe('EChimpCard', () => {
     expect(echimpUrl('ffs', '123')).toBe(
       `${import.meta.env.VITE_ECHIMP_URL}/ffs-ui/123/cr-summary`
     );
+
     expect(echimpUrl('tdl', '123')).toBe(
       `${ECHIMP_URL_SSO}?sysSelect=TDL&crNum=123`
     );
+
+    expect(echimpUrl('tdl', '123', true)).toBe(
+      `${import.meta.env.VITE_ECHIMP_URL}/tdl-ui/123`
+    );
+
     expect(echimpUrl('ffs')).toBe(ECHIMP_URL_SSO);
     expect(echimpUrl('tdl')).toBe(ECHIMP_URL_SSO);
     expect(echimpUrl()).toBe(ECHIMP_URL_SSO);

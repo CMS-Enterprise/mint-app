@@ -167,7 +167,7 @@ func GetEmailsForModelStatusAlert[T logging.ChainableErrorOrWarnLogger[T]](
 			logger.Warn("failed to load user account", zap.Error(accErr), zap.String("userID", collaborator.UserID.String()))
 			continue
 		}
-		if acct.Email == "" {
+		if !acct.CanReceiveEmail() {
 			continue
 		}
 

@@ -574,8 +574,8 @@ func sendMTOMilestoneAssignedEmail(
 		return err
 	}
 
-	if assignedUser.Email == "" {
-		logger.Warn("assigned user has no email address, skipping milestone assignment email",
+	if !assignedUser.CanReceiveEmail() {
+		logger.Info("assigned user can't receive email (no address or deactivated), skipping milestone assignment email",
 			zap.String("milestoneID", milestone.ID.String()),
 			zap.String("assignedToID", assignedToID.String()))
 		return nil

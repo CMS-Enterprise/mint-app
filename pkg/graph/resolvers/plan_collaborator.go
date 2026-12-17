@@ -85,7 +85,7 @@ func PlanCollaboratorCreate(
 
 	}
 
-	if emailService != nil && pref.AddedAsCollaborator.SendEmail() {
+	if emailService != nil && pref.AddedAsCollaborator.SendEmail() && collabAccount.CanReceiveEmail() {
 		err = sendCollaboratorAddedEmail(emailService, addressBook, collabAccount.Email, modelPlan)
 		if err != nil {
 			return retCollaborator, planFavorite, err

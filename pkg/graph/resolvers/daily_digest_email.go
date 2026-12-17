@@ -70,8 +70,8 @@ func DailyDigestNotificationSend[T logging.ChainableErrorOrWarnLogger[T]](
 		return nil
 	}
 
-	if !pref.DailyDigestComplete.SendEmail() {
-		// Early return if user doesn't want an email
+	if !pref.DailyDigestComplete.SendEmail() || !account.CanReceiveEmail() {
+		// Early return if user doesn't want an email, or can't receive one (e.g. deactivated)
 		return nil
 	}
 
