@@ -48,6 +48,23 @@ describe('The Read Only Section', () => {
       expect(screen.getByText('Top level')).toBeInTheDocument();
     });
 
+    it('renders URLs in free-text values as links', async () => {
+      render(
+        <ReadOnlySection
+          {...defaultProps}
+          values={{
+            ...defaultProps.values,
+            modelApplicationLevel: 'See https://www.cms.gov for details'
+          }}
+        />
+      );
+
+      expect(
+        screen.getByRole('button', { name: /https:\/\/www\.cms\.gov/ })
+      ).toBeInTheDocument();
+      expect(screen.getByText(/for details/)).toBeInTheDocument();
+    });
+
     it('renders "No additional information specified" if copy is empty', async () => {
       const emptyData = { ...defaultProps };
 

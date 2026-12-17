@@ -144,6 +144,7 @@ const Button = ({ label, onClick, ...props }: ButtonProps) => (
 - Prefer **USWDS** components for consistency and government compliance.
 - All interactive elements MUST have proper ARIA labels and roles.
 - Maintain WCAG 2.1 AA compliance (color contrast, keyboard navigation).
+- Render user-entered free text (read-only answers, notes, descriptions) through `components/AutoLinkedText` so URLs/emails become safe links (web links go through the `ExternalLink` leave-MINT modal). Never build `href`s from user text manually; use `getSafeHref`.
 
 ### 4. GraphQL Usage
 - Write operations in `.ts` files inside `src/gql/operations/`.

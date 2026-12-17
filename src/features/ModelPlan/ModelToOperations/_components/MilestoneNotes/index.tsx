@@ -14,6 +14,7 @@ import {
 } from 'gql/generated/graphql';
 import { AppState } from 'stores/reducers/rootReducer';
 
+import AutoLinkedText from 'components/AutoLinkedText';
 import CollapsableLink from 'components/CollapsableLink';
 import Modal from 'components/Modal';
 import PageHeading from 'components/PageHeading';
@@ -198,7 +199,9 @@ const MilestoneNotes = ({
                 key={`${note.id}-${note.createdDts}`}
                 className="read-only-model-plan__timeline__list-item margin-left-2"
               >
-                <p className="margin-top-0 margin-bottom-1">{note.content}</p>
+                <p className="margin-top-0 margin-bottom-1">
+                  <AutoLinkedText text={note.content} />
+                </p>
 
                 <p className="text-base-dark margin-top-0 margin-bottom-1">
                   {mtoMilestoneNoteMiscT('createdBy', {
