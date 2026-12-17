@@ -144,6 +144,29 @@ func (s *Seeder) updatePlanBasics(
 	return updated
 }
 
+// updatePlanGeneralCharacteristics is a wrapper for the general characteristics get and update resolvers.
+// It will panic if an error occurs, rather than bubbling the error up.
+func (s *Seeder) updatePlanGeneralCharacteristics(mp *models.ModelPlan, changes map[string]interface{}) *models.PlanGeneralCharacteristics {
+	princ := s.getTestPrincipalByUUID(mp.CreatedBy)
+
+	generalCharacteristics, err := resolvers.PlanGeneralCharacteristicsGetByModelPlanIDLOADER(s.Config.Context, mp.ID)
+	if err != nil {
+		panic(err)
+	}
+
+	updated, err := resolvers.UpdatePlanGeneralCharacteristics(
+		s.Config.Logger,
+		generalCharacteristics.ID,
+		changes,
+		princ,
+		s.Config.Store,
+	)
+	if err != nil {
+		panic(err)
+	}
+	return updated
+}
+
 // updateDataExchangeApproach is a wrapper for resolvers.UpdatePlanDataExchangeApproach
 // It will panic if an error occurs, rather than bubbling the error up
 // It will always update the Data Exchange object with the principal value of the Model Plan's "createdBy"

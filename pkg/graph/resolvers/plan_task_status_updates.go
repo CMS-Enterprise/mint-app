@@ -2,6 +2,7 @@ package resolvers
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/google/uuid"
@@ -45,6 +46,76 @@ import (
 //	WAIVER_ASSESSMENT_SURVEY
 //    - IN_PROGRESS — waiver assessment survey status is IN_PROGRESS.
 //    - COMPLETE — waiver assessment survey status is COMPLETE.
+//	APPROVED_ICIP (manually markable, but its availability is calculated)
+//    - UPCOMING — model status is before INTERNAL_CMMI_CLEARANCE.
+//    - TO_DO — model status is INTERNAL_CMMI_CLEARANCE through ENDED.
+//    - COMPLETE — set by the user; never overwritten by the calculation above.
+//    - PAUSED / CANCELED model status leaves an existing state alone.
+
+// updatePlanTaskStateOnKeyCharacteristicsSync keeps characteristic-triggered tasks available
+// only while their triggering characteristic is selected. Completion metadata is retained while
+// hidden so a completed task can return to COMPLETE if the characteristic is selected again.
+// The caller must hold the model plan row lock (storage.ModelPlanGetByIDForUpdate).
+func updatePlanTaskStateOnKeyCharacteristicsSync(
+	ctx context.Context,
+	tx *sqlx.Tx,
+	logger *zap.Logger,
+	modelPlanID uuid.UUID,
+	oldCharacteristics []string,
+	newCharacteristics []string,
+	principal authentication.Principal,
+) error {
+	previouslyNeededTaskKeys := models.PlanTaskKeysForCharacteristics(oldCharacteristics)
+	currentlyNeededTaskKeys := models.PlanTaskKeysForCharacteristics(newCharacteristics)
+
+	changedKeys := make(map[models.PlanTaskKey]bool)
+	for key, needed := range previouslyNeededTaskKeys {
+		if needed != currentlyNeededTaskKeys[key] {
+			changedKeys[key] = true
+		}
+	}
+	for key, needed := range currentlyNeededTaskKeys {
+		if needed != previouslyNeededTaskKeys[key] {
+			changedKeys[key] = true
+		}
+	}
+	if len(changedKeys) == 0 {
+		return nil
+	}
+
+	systemAccountID := constants.GetSystemAccountUUID()
+	for key := range changedKeys {
+		task, err := storage.PlanTaskGetByModelPlanIDAndKey(tx, logger, modelPlanID, key)
+		if err != nil {
+			return err
+		}
+		if task == nil {
+			return fmt.Errorf("plan task not found for modelPlanID %s and key %s", modelPlanID, key)
+		}
+
+		if !currentlyNeededTaskKeys[key] {
+			if task.State != models.PlanTaskStateNotNeeded {
+				_, err = updatePlanTaskStateByKey(ctx, tx, logger, modelPlanID, key, models.PlanTaskStateNotNeeded, principal, systemAccountID, nil, email.AddressBook{})
+			}
+		} else if task.State == models.PlanTaskStateNotNeeded {
+			newState := models.PlanTaskStateToDo
+			// if we have a `completed_dts` timestamp on record, then we can put this task back into `COMPLETE`
+			if task.CompletedDts != nil {
+				newState = models.PlanTaskStateComplete
+			}
+			// Preserve the original completion date and actor when restoring a completed task.
+			var result *models.PlanTaskWithPreviousState
+			result, err = storage.PlanTaskUpdateStateByKey(tx, logger, modelPlanID, key, newState, task.CompletedBy, task.CompletedDts, systemAccountID, false)
+			if err == nil && result != nil && result.PreviousState != models.PlanTaskStateToDo && newState == models.PlanTaskStateToDo {
+				trySendPlanTaskNewAvailableNotifications(ctx, tx, logger, modelPlanID, &result.PlanTask, principal.Account().ID, nil, email.AddressBook{})
+			}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 // UpdatePlanTaskStateOnModelPlanStarted runs when a model plan section goes from READY to IN_PROGRESS.
 func UpdatePlanTaskStateOnModelPlanStarted(
@@ -504,6 +575,7 @@ func applyPrepareForClearancePlanTaskState(
 		completedBy,
 		completedDts,
 		attributedTo,
+		false,
 	)
 	if err != nil {
 		return err
@@ -593,4 +665,42 @@ func UpdatePlanTaskStateOnPrepareForClearanceSync(
 		emailService,
 		addressBook,
 	)
+}
+
+// UpdatePlanTaskStateOnApprovedIcipSync recalculates the APPROVED_ICIP task after a model status
+// change: UPCOMING before clearance starts, TO_DO once it has. A COMPLETE task is never changed, so
+// completed work is kept if the status regresses. It returns nil when nothing changed so callers
+// only act on real transitions.
+func UpdatePlanTaskStateOnApprovedIcipSync(
+	ctx context.Context,
+	np sqlutils.NamedPreparer,
+	logger *zap.Logger,
+	modelPlanID uuid.UUID,
+	principal authentication.Principal,
+) (*models.PlanTaskWithPreviousState, error) {
+	task, err := storage.PlanTaskGetByModelPlanIDAndKey(np, logger, modelPlanID, models.PlanTaskKeyApprovedIcip)
+	if err != nil {
+		return nil, err
+	}
+	if task == nil || task.State == models.PlanTaskStateComplete {
+		return nil, nil
+	}
+
+	modelPlan, err := storage.ModelPlanGetByID(np, logger, modelPlanID)
+	if err != nil {
+		return nil, err
+	}
+	// PAUSED / CANCELED (or unknown) statuses say nothing about clearance progress: leave it alone.
+	newState, ok := models.ApprovedIcipStateForModelStatus(modelPlan.Status)
+	if !ok || newState == task.State {
+		return nil, nil
+	}
+
+	// The read above is only a shortcut: another collaborator can mark the task COMPLETE before this
+	// write, so the write itself refuses to overwrite a COMPLETE task.
+	update, err := updatePlanTaskStateByKeyOpt(ctx, np, logger, modelPlanID, models.PlanTaskKeyApprovedIcip, newState, principal, constants.GetSystemAccountUUID(), nil, email.AddressBook{}, true)
+	if err != nil || update == nil || update.PreviousState == update.State {
+		return nil, err
+	}
+	return update, nil
 }

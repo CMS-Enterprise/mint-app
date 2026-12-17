@@ -1543,7 +1543,8 @@ describe('isPlanTaskAutomaticChange', () => {
   it.each([
     PlanTaskKey.TWO_PAGER,
     PlanTaskKey.SIX_PAGER,
-    PlanTaskKey.OA_PRESENTATION
+    PlanTaskKey.OA_PRESENTATION,
+    PlanTaskKey.CR_AND_TDLS
   ])(
     'returns false for manually-markable key %s changed by a real user',
     key => {
@@ -1564,7 +1565,8 @@ describe('isPlanTaskAutomaticChange', () => {
   it.each([
     PlanTaskKey.TWO_PAGER,
     PlanTaskKey.SIX_PAGER,
-    PlanTaskKey.OA_PRESENTATION
+    PlanTaskKey.OA_PRESENTATION,
+    PlanTaskKey.CR_AND_TDLS
   ])(
     'returns true for manually-markable key %s changed by the MINT system account',
     key => {

@@ -34,12 +34,15 @@ type TabId = 'current' | 'upcoming' | 'completed';
 export const FIXED_TASK_ORDER: PlanTaskKey[] = [
   PlanTaskKey.MODEL_PLAN,
   PlanTaskKey.TWO_PAGER,
+  PlanTaskKey.BSG_MODEL,
   PlanTaskKey.SIX_PAGER,
   PlanTaskKey.DATA_EXCHANGE,
   PlanTaskKey.WAIVER_ASSESSMENT_SURVEY,
   PlanTaskKey.DRAFT_ICIP,
   PlanTaskKey.MTO,
+  PlanTaskKey.CR_AND_TDLS,
   PlanTaskKey.PREPARE_FOR_CLEARANCE,
+  PlanTaskKey.APPROVED_ICIP,
   PlanTaskKey.OA_PRESENTATION
 ];
 
@@ -92,7 +95,8 @@ const Tasks = () => {
       (taskGroups, fixedTask) => {
         const task = tasks.find(singleTask => singleTask.key === fixedTask);
 
-        if (!task) return taskGroups;
+        // tasks with NOT_NEEDED state are not to be shown in UI
+        if (!task || task.state === PlanTaskState.NOT_NEEDED) return taskGroups;
 
         if (task.state === PlanTaskState.UPCOMING) {
           taskGroups.upcomingTasks.push(task);

@@ -29,12 +29,15 @@ type PlanTaskKey string
 const (
 	PlanTaskKeyModelPlan              PlanTaskKey = "MODEL_PLAN"
 	PlanTaskKeyTwoPager               PlanTaskKey = "TWO_PAGER"
+	PlanTaskKeyBsgModel               PlanTaskKey = "BSG_MODEL"
 	PlanTaskKeySixPager               PlanTaskKey = "SIX_PAGER"
 	PlanTaskKeyDataExchange           PlanTaskKey = "DATA_EXCHANGE"
 	PlanTaskKeyWaiverAssessmentSurvey PlanTaskKey = "WAIVER_ASSESSMENT_SURVEY"
 	PlanTaskKeyDraftIcip              PlanTaskKey = "DRAFT_ICIP"
 	PlanTaskKeyMto                    PlanTaskKey = "MTO"
+	PlanTaskKeyCRAndTDLs              PlanTaskKey = "CR_AND_TDLS"
 	PlanTaskKeyPrepareForClearance    PlanTaskKey = "PREPARE_FOR_CLEARANCE"
+	PlanTaskKeyApprovedIcip           PlanTaskKey = "APPROVED_ICIP"
 	PlanTaskKeyOaPresentation         PlanTaskKey = "OA_PRESENTATION"
 )
 
@@ -57,9 +60,12 @@ const PrepareForClearanceTriggerDays = 20
 // plan_task_status_updates.go or reuse of PlanTaskMarkComplete.
 var manuallyMarkablePlanTaskKeys = map[PlanTaskKey]bool{
 	PlanTaskKeyTwoPager:       true,
+	PlanTaskKeyBsgModel:       true,
 	PlanTaskKeySixPager:       true,
 	PlanTaskKeyDraftIcip:      true,
 	PlanTaskKeyOaPresentation: true,
+	PlanTaskKeyApprovedIcip:   true,
+	PlanTaskKeyCRAndTDLs:      true,
 }
 
 // PlanTaskDefault pairs a PlanTaskKey with the PlanTaskState it should start at when a model plan
@@ -74,16 +80,22 @@ type PlanTaskDefault struct {
 // PlanTaskMarkComplete once TWO_PAGER is marked complete (see PlanTaskKey.ActivationTargets).
 // DRAFT_ICIP starts UPCOMING and is activated once SIX_PAGER is marked complete.
 // OA_PRESENTATION starts UPCOMING and is activated once SIX_PAGER is marked complete.
+// CR_AND_TDLS starts NOT_NEEDED until the model selects Medicare FFS.
 // PREPARE_FOR_CLEARANCE starts UPCOMING and is activated by the clearance-date job.
+// APPROVED_ICIP starts UPCOMING and moves to TO_DO once clearance starts (see
+// ApprovedIcipStateForModelStatus).
 var DefaultPlanTasks = []PlanTaskDefault{
 	{PlanTaskKeyModelPlan, PlanTaskStateToDo},
 	{PlanTaskKeyTwoPager, PlanTaskStateToDo},
+	{PlanTaskKeyBsgModel, PlanTaskStateUpcoming},
 	{PlanTaskKeySixPager, PlanTaskStateUpcoming},
 	{PlanTaskKeyDataExchange, PlanTaskStateToDo},
 	{PlanTaskKeyWaiverAssessmentSurvey, PlanTaskStateToDo},
 	{PlanTaskKeyDraftIcip, PlanTaskStateUpcoming},
 	{PlanTaskKeyMto, PlanTaskStateToDo},
+	{PlanTaskKeyCRAndTDLs, PlanTaskStateNotNeeded},
 	{PlanTaskKeyPrepareForClearance, PlanTaskStateUpcoming},
+	{PlanTaskKeyApprovedIcip, PlanTaskStateUpcoming},
 	{PlanTaskKeyOaPresentation, PlanTaskStateUpcoming},
 }
 
@@ -98,7 +110,7 @@ func (k PlanTaskKey) IsManuallyMarkable() bool {
 // one-way transition: the target task is never moved back to UPCOMING, even if the triggering task
 // is later marked incomplete again (see PlanTaskMarkComplete in pkg/graph/resolvers/plan_task.go).
 var planTaskActivationTriggers = map[PlanTaskKey][]PlanTaskKey{
-	PlanTaskKeyTwoPager: {PlanTaskKeySixPager},
+	PlanTaskKeyTwoPager: {PlanTaskKeyBsgModel, PlanTaskKeySixPager},
 	PlanTaskKeySixPager: {PlanTaskKeyDraftIcip, PlanTaskKeyOaPresentation},
 }
 
@@ -109,18 +121,53 @@ func (k PlanTaskKey) ActivationTargets() ([]PlanTaskKey, bool) {
 	return targets, ok
 }
 
+// planTaskCharacteristicTriggers maps a selectable`KeyCharacteristic` to a `PlanTaskKey`
+// for example, when `KeyCharacteristicMedicareFfsModel` is selected on a Model, the task `PlanTaskKeyCRAndTDLs`
+// is enabled (i.e., remove `NOT_NEEDED` as the state and set back to `TO_DO`, `IN_PROGRESS`, or `COMPLETE`)
+//
+// `KeyCharacteristicMedicareFfsModel` is the only instance of this kind of trigger as of the writing of this feature (12/2026)
+var planTaskCharacteristicTriggers = map[KeyCharacteristic][]PlanTaskKey{
+	KeyCharacteristicMedicareFfsModel: {PlanTaskKeyCRAndTDLs},
+}
+
+// PlanTaskKeysForCharacteristics returns the tasks required by the selected key characteristics.
+func PlanTaskKeysForCharacteristics(characteristics []string) map[PlanTaskKey]bool {
+	required := make(map[PlanTaskKey]bool)
+	for _, characteristic := range characteristics {
+		for _, taskKey := range planTaskCharacteristicTriggers[KeyCharacteristic(characteristic)] {
+			required[taskKey] = true
+		}
+	}
+	return required
+}
+
+// ActivationTrigger returns what activates this given PlanTaskKey
+func (k PlanTaskKey) ActivationTrigger() PlanTaskKey {
+	for trigger, targets := range planTaskActivationTriggers {
+		for _, target := range targets {
+			if target == k {
+				return trigger
+			}
+		}
+	}
+	return ""
+}
+
 // planTaskKeyDisplayNames are short human-readable names for a PlanTaskKey, used in notifications
 // and change history. Keys without an entry fall back to their raw string value.
 var planTaskKeyDisplayNames = map[PlanTaskKey]string{
 	PlanTaskKeyModelPlan:              "Model Plan",
 	PlanTaskKeyTwoPager:               "Prepare for your 2-page review meeting with CMMI Front Office",
+	PlanTaskKeyBsgModel:               "BSG model kick off meeting",
 	PlanTaskKeySixPager:               "Prepare for your 6-page review meeting with CMMI Front Office",
 	PlanTaskKeyDataExchange:           "Data exchange approach",
 	PlanTaskKeyWaiverAssessmentSurvey: "Complete your waiver assessment survey",
 	PlanTaskKeyDraftIcip:              "Start your ICIP",
 	PlanTaskKeyMto:                    "Model-to-operations matrix (MTO)",
+	PlanTaskKeyCRAndTDLs:              "Add your Original Medicare CRs and TDLs",
 	PlanTaskKeyPrepareForClearance:    "Prepare for clearance",
 	PlanTaskKeyOaPresentation:         "Office of the Administrator (OA) presentation",
+	PlanTaskKeyApprovedIcip:           "Add approved ICIP",
 }
 
 // DisplayName returns a short human-readable name for this task key.
@@ -139,6 +186,7 @@ var planTaskKeyChangeHistoryNames = map[PlanTaskKey]string{
 	PlanTaskKeyTwoPager:       "Prepare for your 2-page review meeting with CMMI Front Office",
 	PlanTaskKeySixPager:       "Prepare for your 6-page review meeting with CMMI Front Office",
 	PlanTaskKeyOaPresentation: "Prepare for your presentation to the Office of the Administrator",
+	PlanTaskKeyApprovedIcip:   "Add approved ICIP",
 }
 
 // ChangeHistoryDisplayName returns the task name shown in change history.
@@ -147,6 +195,22 @@ func (k PlanTaskKey) ChangeHistoryDisplayName() string {
 		return name
 	}
 	return k.DisplayName()
+}
+
+// ApprovedIcipStateForModelStatus returns the state of the APPROVED_ICIP task for a model status:
+// TO_DO from INTERNAL_CMMI_CLEARANCE through ENDED, UPCOMING before that. The second return value
+// is false for statuses that say nothing about clearance progress (PAUSED, CANCELED, or unknown),
+// in which case the task's current state should be left alone.
+func ApprovedIcipStateForModelStatus(status ModelStatus) (PlanTaskState, bool) {
+	index := GetModelStatusChronologicalIndex(status)
+	switch {
+	case index < 0, status == ModelStatusPaused, status == ModelStatusCanceled:
+		return "", false
+	case index >= GetModelStatusChronologicalIndex(ModelStatusInternalCmmiClearance):
+		return PlanTaskStateToDo, true
+	default:
+		return PlanTaskStateUpcoming, true
+	}
 }
 
 // PlanTaskState is an enum representing the lifecycle state of a task, stored in the database.

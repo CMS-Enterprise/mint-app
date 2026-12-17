@@ -8,6 +8,7 @@ export type Flags = {
   mintAnalyticsEnabled: boolean;
   sandbox: boolean;
   ctatEnabled: boolean;
+  echimpTdlIntegration: boolean;
 };
 
 export type FlagsState = {

@@ -70,8 +70,8 @@ func (r *planGeneralCharacteristicsResolver) AlternativePaymentModelTypes(ctx co
 }
 
 // KeyCharacteristics is the resolver for the keyCharacteristics field.
-func (r *planGeneralCharacteristicsResolver) KeyCharacteristics(ctx context.Context, obj *models.PlanGeneralCharacteristics) ([]model.KeyCharacteristic, error) {
-	keyCharacteristics := models.ConvertEnums[model.KeyCharacteristic](obj.KeyCharacteristics)
+func (r *planGeneralCharacteristicsResolver) KeyCharacteristics(ctx context.Context, obj *models.PlanGeneralCharacteristics) ([]models.KeyCharacteristic, error) {
+	keyCharacteristics := models.ConvertEnums[models.KeyCharacteristic](obj.KeyCharacteristics)
 	return keyCharacteristics, nil
 }
 

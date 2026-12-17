@@ -171,6 +171,74 @@ func (suite *ResolverSuite) TestCreatePlanCollaboratorWithNotification() {
 	mockController.Finish()
 }
 
+func (suite *ResolverSuite) TestCreatePlanCollaboratorDeactivatedAccountNoEmail() {
+	mockController := gomock.NewController(suite.T())
+	mockEmailService := oddmail.NewMockEmailService(mockController)
+
+	plan := suite.createModelPlan("Plan For Deactivated Collaborator")
+
+	collaboratorInput := &model.PlanCollaboratorCreateInput{
+		ModelPlanID: plan.ID,
+		UserName:    "CLAB",
+		TeamRoles:   []models.TeamRole{models.TeamRoleLeadership},
+	}
+
+	// create the account up front and deactivate it
+	account, err := userhelpers.GetOrCreateUserAccount(
+		suite.testConfigs.Context,
+		suite.testConfigs.Store,
+		suite.testConfigs.Store,
+		collaboratorInput.UserName,
+		false,
+		false,
+		userhelpers.GetUserInfoAccountInfoWrapperFunc(suite.stubFetchUserInfo),
+	)
+	suite.NoError(err)
+	account.IsDeactivated = true
+	_, err = storage.UserAccountUpdateByUserName(suite.testConfigs.Store, account)
+	suite.NoError(err)
+
+	mockEmailService.
+		EXPECT().
+		GetConfig().
+		Return(&oddmail.GoSimpleMailServiceConfig{ClientAddress: "http://localhost:3005"}).
+		AnyTimes()
+
+	// the collaborator wants emails, but is deactivated, so none should be sent
+	mockEmailService.
+		EXPECT().
+		Send(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+		Times(0)
+
+	_, _, err = PlanCollaboratorCreate(
+		suite.testConfigs.Context,
+		suite.testConfigs.Store,
+		suite.testConfigs.Store,
+		suite.testConfigs.Logger,
+		mockEmailService,
+		email.AddressBook{DefaultSender: "unit-test-execution@mint.cms.gov"},
+		collaboratorInput,
+		suite.testConfigs.Principal,
+		false,
+		userhelpers.GetUserInfoAccountInfoWrapperFunc(suite.stubFetchUserInfo),
+		true,
+	)
+	suite.NoError(err)
+
+	// the deactivated flag survives the collaborator flow's account refresh
+	updated, err := storage.UserAccountGetByUsername(suite.testConfigs.Store, collaboratorInput.UserName)
+	suite.NoError(err)
+	suite.True(updated.IsDeactivated)
+
+	// in-app notifications are still created for deactivated accounts
+	collabPrinc := suite.getTestPrincipal(suite.testConfigs.Store, collaboratorInput.UserName)
+	collabNots, err := notifications.UserNotificationCollectionGetByUser(suite.testConfigs.Context, suite.testConfigs.Store, collabPrinc)
+	suite.NoError(err)
+	suite.EqualValues(1, collabNots.NumUnreadNotifications())
+
+	mockController.Finish()
+}
+
 func (suite *ResolverSuite) TestUpdatePlanCollaborator() {
 	plan := suite.createModelPlan("Plan For Milestones")
 	collaborator := suite.createPlanCollaborator(plan, "CLAB", []models.TeamRole{models.TeamRoleLeadership})

@@ -476,6 +476,20 @@ end
 desc "Generate code from GraphQL schema"
 task gql: ["gql:lint_schema", "gql:generate"]
 
+namespace :export do
+  desc "Export operational solution help (defaults to local GraphQL)"
+  task :solution_help => :consume_args do |t, args|
+    export_args = args.to_a
+    if export_args.empty?
+      export_args = ["http://localhost:8085/api/graph/query", "solution-help.csv"]
+      ENV["MINT_GRAPHQL_AUTH"] ||= 'Local {"euaId":"ABCD","favorLocalAuth":true,"jobCodes":["MINT_USER_NONPROD"]}'
+    end
+    sh "node", "scripts/export-solution-help.cjs", *export_args do |ok, result|
+      exit(result.exitstatus || 1) unless ok
+    end
+  end
+end
+
 desc "Run all tests in parallel"
 multitask test: ["test:go", "test:js"]
 

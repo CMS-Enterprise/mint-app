@@ -1,0 +1,38 @@
+meta {
+  name: Mark CR and TDL Task Complete or To Do
+  type: graphql
+  seq: 8
+}
+
+post {
+  url: {{url}}
+  body: graphql
+  auth: apikey
+}
+
+auth:apikey {
+  key: Authorization
+  value: Local {"EUAID":"{{EUAID}}","jobCodes":{{jobCodes}},"favorLocalAuth":true}
+  placement: header
+}
+
+body:graphql {
+  # Paste the Model Plan ID into Variables and set isComplete to false to mark to do.
+  mutation markPlanTaskComplete($modelPlanID: UUID!, $isComplete: Boolean!) {
+    markPlanTaskComplete(modelPlanID: $modelPlanID, key: CR_AND_TDLS, isComplete: $isComplete) {
+      id
+      key
+      state
+      status
+      completedBy
+      completedDts
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "modelPlanID": "{{modelPlanID}}",
+    "isComplete": false
+  }
+}

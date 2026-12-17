@@ -1,8 +1,13 @@
 import React from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { GetCollaborationAreaQuery } from 'gql/generated/graphql';
+import {
+  GetCollaborationAreaQuery,
+  PlanTaskKey,
+  PlanTaskState
+} from 'gql/generated/graphql';
 import { collaborationAreaData } from 'tests/mock/general';
 import {
+  makePlanTasks,
   modelID,
   planTasksAllToDo,
   planTasksWithModelPlanComplete,
@@ -40,6 +45,35 @@ describe('TasksWrapper', () => {
     expect(getByText('Previous')).toBeInTheDocument();
     expect(getByText('Next')).toBeInTheDocument();
     expect(getByText('See all (5)')).toBeInTheDocument();
+  });
+
+  it('skips NOT_NEEDED tasks in the carousel and current-task count', async () => {
+    const tasks = makePlanTasks({
+      [PlanTaskKey.MODEL_PLAN]: { state: PlanTaskState.NOT_NEEDED }
+    });
+    const router = createMemoryRouter(
+      [
+        {
+          path: '/models/:modelID/collaboration-area',
+          element: (
+            <TasksWrapper modelPlan={collaborationAreaData} tasks={tasks} />
+          )
+        }
+      ],
+      { initialEntries: [`/models/${modelID}/collaboration-area`] }
+    );
+
+    const { findByText, getByText, queryByText } = setup(
+      <MockedProvider mocks={[]}>
+        <RouterProvider router={router} />
+      </MockedProvider>
+    );
+
+    await findByText(
+      'Prepare for your 2-page review meeting with CMMI Front Office (FO)'
+    );
+    expect(queryByText('Start your Model Plan')).not.toBeInTheDocument();
+    expect(getByText('See all (4)')).toBeInTheDocument();
   });
 
   it('hides tasks with COMPLETE state and renders next state', async () => {

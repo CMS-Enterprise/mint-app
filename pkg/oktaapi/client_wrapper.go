@@ -66,13 +66,14 @@ func (cw *clientWrapper) parseOktaProfileResponse(ctx context.Context, profile *
 	return parsedProfile, nil
 }
 
-func (o *oktaUserResponse) toUserInfo() *models.UserInfo {
+func (o *oktaUserResponse) toUserInfo(status string) *models.UserInfo {
 	return &models.UserInfo{
 		DisplayName: o.DisplayName,
 		Email:       o.Email,
 		Username:    o.Login,
 		FirstName:   o.FirstName,
 		LastName:    o.LastName,
+		Status:      status,
 	}
 }
 
@@ -90,7 +91,7 @@ func (cw *clientWrapper) FetchUserInfo(ctx context.Context, username string) (*m
 		return nil, err
 	}
 
-	return profile.toUserInfo(), nil
+	return profile.toUserInfo(user.Status), nil
 }
 
 const euaSourceType = "EUA"
@@ -127,7 +128,7 @@ func (cw *clientWrapper) SearchByName(ctx context.Context, searchTerm string) ([
 		if (profile.SourceType == euaSourceType || profile.SourceType == euaADSourceType) && len(profile.Login) > 4 {
 			continue
 		}
-		users = append(users, profile.toUserInfo())
+		users = append(users, profile.toUserInfo(user.Status))
 	}
 	return users, nil
 }
