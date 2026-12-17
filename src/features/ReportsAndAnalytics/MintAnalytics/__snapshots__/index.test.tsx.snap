@@ -22,7 +22,7 @@ exports[`ReportsAndAnalytics > matches the snapshot when analytics feature is en
         </h1>
         <p
           class="mint-body-large margin-y-0"
-          data-testid="analytics-description"
+          data-testid="mint-analytics-description"
         >
           Charts and graphs of current statistics for MINT.
         </p>
@@ -33,6 +33,7 @@ exports[`ReportsAndAnalytics > matches the snapshot when analytics feature is en
         <a
           class="usa-link display-flex flex-align-center"
           data-discover="true"
+          data-testid="reports-and-analytics-link"
           href="/reports-and-analytics"
         >
           <svg
