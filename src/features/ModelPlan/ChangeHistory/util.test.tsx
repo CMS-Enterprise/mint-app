@@ -489,7 +489,7 @@ describe('util.tsx', () => {
           id: 'waiver-example',
           changeType: AuditFieldChangeType.ANSWERED,
           dataType: TranslationDataType.STRING,
-          fieldName: 'modifies_medicare_savings_programs_example',
+          fieldName: 'modifies_medicare_savings_programs_other',
           fieldNameTranslated: 'Please provide an example',
           old: null,
           oldTranslated: null,
@@ -520,7 +520,7 @@ describe('util.tsx', () => {
       filteredChanges[0].translatedFields.map(field => field.fieldName)
     ).toEqual([
       'modifies_medicare_savings_programs',
-      'modifies_medicare_savings_programs_example',
+      'modifies_medicare_savings_programs_other',
       'modifies_medicare_savings_programs_why_not'
     ]);
 

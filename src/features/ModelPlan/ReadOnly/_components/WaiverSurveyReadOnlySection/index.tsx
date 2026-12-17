@@ -93,8 +93,13 @@ const SingleValue = <T extends string | keyof T, C extends string | keyof C>({
 
   const childConfig = childRelation[value as T]?.[0]();
 
+  // Answers without a follow-up field (e.g. "Yes") only show the answer
   if (!childConfig) {
-    return null;
+    return parentValue ? (
+      <div className="margin-y-0 mint-text-medium line-height-sans-4 text-pre-line text-overflow-wrap-break-word">
+        {parentValue}
+      </div>
+    ) : null;
   }
 
   const childValue = values[childConfig.gqlField];
