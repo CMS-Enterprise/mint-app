@@ -348,11 +348,11 @@ export enum CtatContractType {
 /** Input for filtering on CMMI Groups/Divisions */
 export type CtatDashboardCmmiFilter = {
   groups: Array<CtatDashboardCmmiGroupFilter>;
-  includeOtherGroup: Scalars['Boolean']['input'];
 };
 
 /** Input for specific in-group filtering */
 export type CtatDashboardCmmiGroupFilter = {
+  /** Use an empty list when group is OTHER, since those requests have no division. */
   divisions: Array<CtatcmmiDivisionOption>;
   group: CtatcmmiGroupOption;
 };

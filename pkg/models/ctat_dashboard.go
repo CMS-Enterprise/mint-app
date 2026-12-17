@@ -28,8 +28,7 @@ type CTATDashboardFilter struct {
 
 // Input for filtering on CMMI Groups/Divisions
 type CTATDashboardCMMIFilter struct {
-	Groups            []*CTATDashboardCMMIGroupFilter `json:"groups"`
-	IncludeOtherGroup bool                            `json:"includeOtherGroup"`
+	Groups []*CTATDashboardCMMIGroupFilter `json:"groups"`
 }
 
 // Input for specific in-group filtering

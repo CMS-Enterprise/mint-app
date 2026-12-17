@@ -22,7 +22,6 @@ Input for filtering on CMMI Groups/Divisions
 """
 input CTATDashboardCMMIFilter {
   groups: [CTATDashboardCMMIGroupFilter!]!
-  includeOtherGroup: Boolean!
 }
 
 """
@@ -30,6 +29,9 @@ Input for specific in-group filtering
 """
 input CTATDashboardCMMIGroupFilter {
   group: CTATCMMIGroupOption!
+  """
+  Use an empty list when group is OTHER, since those requests have no division.
+  """
   divisions: [CTATCMMIDivisionOption!]!
 }
 

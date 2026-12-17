@@ -20467,7 +20467,6 @@ Input for filtering on CMMI Groups/Divisions
 """
 input CTATDashboardCMMIFilter {
   groups: [CTATDashboardCMMIGroupFilter!]!
-  includeOtherGroup: Boolean!
 }
 
 """
@@ -20475,6 +20474,9 @@ Input for specific in-group filtering
 """
 input CTATDashboardCMMIGroupFilter {
   group: CTATCMMIGroupOption!
+  """
+  Use an empty list when group is OTHER, since those requests have no division.
+  """
   divisions: [CTATCMMIDivisionOption!]!
 }
 
@@ -104829,7 +104831,7 @@ func (ec *executionContext) unmarshalInputCTATDashboardCMMIFilter(ctx context.Co
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"groups", "includeOtherGroup"}
+	fieldsInOrder := [...]string{"groups"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -104843,13 +104845,6 @@ func (ec *executionContext) unmarshalInputCTATDashboardCMMIFilter(ctx context.Co
 				return it, err
 			}
 			it.Groups = data
-		case "includeOtherGroup":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("includeOtherGroup"))
-			data, err := ec.unmarshalNBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.IncludeOtherGroup = data
 		}
 	}
 	return it, nil
