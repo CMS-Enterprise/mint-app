@@ -788,11 +788,9 @@ export const isWaiverSurveyQuestionComplete = (
     return false;
   }
 
+  // A "Yes" answer has no follow-up field
   if (parentValue === true) {
-    const exampleField =
-      questionConfig.childRelation?.[Bool.true]?.[0]?.().gqlField;
-
-    return exampleField ? isNonEmptyString(surveyData[exampleField]) : false;
+    return true;
   }
 
   if (parentValue === false) {

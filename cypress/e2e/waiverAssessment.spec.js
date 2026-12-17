@@ -55,10 +55,6 @@ describe('The waiver assessment survey Form', () => {
         cy.get('[data-testid="modifies-medicare-savings-programs-true"]').check(
           { force: true }
         );
-
-        cy.get('[data-testid="modifies-medicare-savings-programs-example"]')
-          .should('be.visible')
-          .type('Example details for Medicare Savings Programs');
       });
 
     cy.contains('label', 'Does your model bundle payments?')
@@ -174,10 +170,7 @@ describe('The waiver assessment survey Form', () => {
         cy.contains(
           '.read-only-section',
           'Does your model modify Medicare shared savings programs?'
-        ).should(
-          'contain',
-          'Yes, Example details for Medicare Savings Programs'
-        );
+        ).should('contain', 'Yes');
 
         cy.contains(
           '.read-only-section',

@@ -1,0 +1,44 @@
+meta {
+  name: Get Common Waivers By Survey Question Field
+  type: graphql
+  seq: 17
+}
+
+post {
+  url: {{url}}
+  body: graphql
+  auth: apikey
+}
+
+auth:apikey {
+  key: Authorization
+  value: Local {"EUAID":"{{EUAID}}","jobCodes":{{jobCodes}},"favorLocalAuth":true}
+  placement: header
+}
+
+body:graphql {
+  query commonWaiversBySurveyQuestionField($surveyQuestionField: String!) {
+    commonWaiversBySurveyQuestionField(surveyQuestionField: $surveyQuestionField) {
+      id
+      name
+      surveyQuestionField
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "surveyQuestionField": "bundles_payments"
+  }
+}
+
+tests {
+  const waivers = res.getBody().data.commonWaiversBySurveyQuestionField;
+
+  test("returns waivers for the survey question", function () {
+    expect(waivers.length).to.be.greaterThan(0);
+    waivers.forEach(waiver => {
+      expect(waiver.surveyQuestionField).to.equal("bundles_payments");
+    });
+  });
+}

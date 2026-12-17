@@ -150,10 +150,12 @@ func TestTranslateFieldNotApplicableQuestionsByTable(t *testing.T) {
 		name      string
 		tableName models.TableName
 		fieldName string
-		want      bool
+		// the answer that had conditional children before this change
+		oldValue string
+		want     bool
 	}{
-		{name: "waiver assessment survey", tableName: models.TNWaiverAssessmentSurvey, fieldName: "modifies_medicare_savings_programs", want: false},
-		{name: "IDDOC questionnaire", tableName: models.TNIddocQuestionnaire, fieldName: "needed", want: true},
+		{name: "waiver assessment survey", tableName: models.TNWaiverAssessmentSurvey, fieldName: "modifies_medicare_savings_programs", oldValue: "false", want: false},
+		{name: "IDDOC questionnaire", tableName: models.TNIddocQuestionnaire, fieldName: "needed", oldValue: "true", want: true},
 	}
 
 	for _, tt := range tests {
@@ -171,12 +173,12 @@ func TestTranslateFieldNotApplicableQuestionsByTable(t *testing.T) {
 			}
 			children, hasChildren := translationMap[tt.fieldName].GetChildren()
 			assert.True(t, hasChildren)
-			assert.NotEmpty(t, children["true"])
+			assert.NotEmpty(t, children[tt.oldValue])
 
 			audit := &models.AuditChange{TableName: tt.tableName}
 			field, translated, err := translateField(
 				context.Background(), nil, tt.fieldName,
-				models.AuditField{Old: "true", New: "false"},
+				models.AuditField{Old: tt.oldValue, New: newValueFor(tt.oldValue)},
 				audit, models.DBOpUpdate, translationMap,
 			)
 			assert.NoError(t, err)
@@ -192,6 +194,14 @@ func TestTranslateFieldNotApplicableQuestionsByTable(t *testing.T) {
 			}
 		})
 	}
+}
+
+// newValueFor flips a boolean audit value
+func newValueFor(oldValue string) string {
+	if oldValue == "true" {
+		return "false"
+	}
+	return "true"
 }
 
 func TestGetChangeType(t *testing.T) {
@@ -302,12 +312,12 @@ func TestWaiverAssessmentSurveyReasonHistoryLabels(t *testing.T) {
 		wantLabel string
 	}{
 		{
-			name: "example changed without Yes/No answer",
+			name: "other explanation changed without reason",
 			fields: models.AuditFields{
-				"bundles_payments_example": {Old: "first example", New: "second example"},
+				"bundles_payments_other": {Old: "first explanation", New: "second explanation"},
 			},
-			fieldName: "bundles_payments_example",
-			wantLabel: "Please provide an example (Does your model bundle payments?)",
+			fieldName: "bundles_payments_other",
+			wantLabel: "Please specify other (Does your model bundle payments?)",
 		},
 		{
 			name: "reason changed without Yes/No answer",
@@ -318,13 +328,13 @@ func TestWaiverAssessmentSurveyReasonHistoryLabels(t *testing.T) {
 			wantLabel: "Please explain why not (Does your model modify Medicare shared savings programs?)",
 		},
 		{
-			name: "example changed with Yes/No answer",
+			name: "other explanation changed with reason",
 			fields: models.AuditFields{
-				"bundles_payments":         {Old: "false", New: "true"},
-				"bundles_payments_example": {Old: nil, New: "example"},
+				"bundles_payments_why_not": {Old: "NOT_TESTING", New: "OTHER"},
+				"bundles_payments_other":   {Old: nil, New: "explanation"},
 			},
-			fieldName: "bundles_payments_example",
-			wantLabel: "Please provide an example",
+			fieldName: "bundles_payments_other",
+			wantLabel: "Please specify other",
 		},
 		{
 			name: "reason changed with Yes/No answer",

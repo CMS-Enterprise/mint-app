@@ -29,6 +29,11 @@ func (r *queryResolver) CommonWaiver(ctx context.Context, id uuid.UUID) (*models
 	return CommonWaiverGetByID(ctx, id)
 }
 
+// CommonWaiversBySurveyQuestionField is the resolver for the commonWaiversBySurveyQuestionField field.
+func (r *queryResolver) CommonWaiversBySurveyQuestionField(ctx context.Context, surveyQuestionField string) ([]*models.CommonWaiver, error) {
+	return CommonWaiversGetBySurveyQuestionField(ctx, surveyQuestionField)
+}
+
 // CommonWaiver returns generated.CommonWaiverResolver implementation.
 func (r *Resolver) CommonWaiver() generated.CommonWaiverResolver { return &commonWaiverResolver{r} }
 

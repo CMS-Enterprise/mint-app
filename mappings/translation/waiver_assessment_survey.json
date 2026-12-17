@@ -12,17 +12,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "modifiesMedicareSavingsProgramsExample",
-          "goField": "ModifiesMedicareSavingsProgramsExample",
-          "dbField": "modifies_medicare_savings_programs_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.011
-        }
-      ],
       "false": [
         {
           "gqlField": "modifiesMedicareSavingsProgramsWhyNot",
@@ -42,28 +31,6 @@
           "order": 3.012
         }
       ]
-    }
-  },
-  "modifiesMedicareSavingsProgramsExample": {
-    "gqlField": "modifiesMedicareSavingsProgramsExample",
-    "goField": "ModifiesMedicareSavingsProgramsExample",
-    "dbField": "modifies_medicare_savings_programs_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.011,
-    "parentRelation": {
-      "gqlField": "modifiesMedicareSavingsPrograms",
-      "goField": "ModifiesMedicareSavingsPrograms",
-      "dbField": "modifies_medicare_savings_programs",
-      "label": "Does your model modify Medicare shared savings programs?",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.01,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "modifiesMedicareSavingsProgramsWhyNot": {
@@ -96,6 +63,18 @@
       }
     }
   },
+  "modifiesMedicareSavingsProgramsOther": {
+    "gqlField": "modifiesMedicareSavingsProgramsOther",
+    "goField": "ModifiesMedicareSavingsProgramsOther",
+    "dbField": "modifies_medicare_savings_programs_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.013,
+    "isOtherType": true,
+    "otherParentField": "modifies_medicare_savings_programs_why_not"
+  },
   "bundlesPayments": {
     "gqlField": "bundlesPayments",
     "goField": "BundlesPayments",
@@ -109,17 +88,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "bundlesPaymentsExample",
-          "goField": "BundlesPaymentsExample",
-          "dbField": "bundles_payments_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.021
-        }
-      ],
       "false": [
         {
           "gqlField": "bundlesPaymentsWhyNot",
@@ -139,28 +107,6 @@
           "order": 3.022
         }
       ]
-    }
-  },
-  "bundlesPaymentsExample": {
-    "gqlField": "bundlesPaymentsExample",
-    "goField": "BundlesPaymentsExample",
-    "dbField": "bundles_payments_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.021,
-    "parentRelation": {
-      "gqlField": "bundlesPayments",
-      "goField": "BundlesPayments",
-      "dbField": "bundles_payments",
-      "label": "Does your model bundle payments?",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.02,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "bundlesPaymentsWhyNot": {
@@ -193,6 +139,18 @@
       }
     }
   },
+  "bundlesPaymentsOther": {
+    "gqlField": "bundlesPaymentsOther",
+    "goField": "BundlesPaymentsOther",
+    "dbField": "bundles_payments_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.023,
+    "isOtherType": true,
+    "otherParentField": "bundles_payments_why_not"
+  },
   "offersRiskSharingArrangements": {
     "gqlField": "offersRiskSharingArrangements",
     "goField": "OffersRiskSharingArrangements",
@@ -206,17 +164,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "offersRiskSharingArrangementsExample",
-          "goField": "OffersRiskSharingArrangementsExample",
-          "dbField": "offers_risk_sharing_arrangements_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.031
-        }
-      ],
       "false": [
         {
           "gqlField": "offersRiskSharingArrangementsWhyNot",
@@ -236,28 +183,6 @@
           "order": 3.032
         }
       ]
-    }
-  },
-  "offersRiskSharingArrangementsExample": {
-    "gqlField": "offersRiskSharingArrangementsExample",
-    "goField": "OffersRiskSharingArrangementsExample",
-    "dbField": "offers_risk_sharing_arrangements_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.031,
-    "parentRelation": {
-      "gqlField": "offersRiskSharingArrangements",
-      "goField": "OffersRiskSharingArrangements",
-      "dbField": "offers_risk_sharing_arrangements",
-      "label": "Does your model offer risk sharing arrangements?",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.03,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "offersRiskSharingArrangementsWhyNot": {
@@ -290,6 +215,18 @@
       }
     }
   },
+  "offersRiskSharingArrangementsOther": {
+    "gqlField": "offersRiskSharingArrangementsOther",
+    "goField": "OffersRiskSharingArrangementsOther",
+    "dbField": "offers_risk_sharing_arrangements_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.033,
+    "isOtherType": true,
+    "otherParentField": "offers_risk_sharing_arrangements_why_not"
+  },
   "impactsSiteOfCarePayments": {
     "gqlField": "impactsSiteOfCarePayments",
     "goField": "ImpactsSiteOfCarePayments",
@@ -304,17 +241,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "impactsSiteOfCarePaymentsExample",
-          "goField": "ImpactsSiteOfCarePaymentsExample",
-          "dbField": "impacts_site_of_care_payments_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.041
-        }
-      ],
       "false": [
         {
           "gqlField": "impactsSiteOfCarePaymentsWhyNot",
@@ -334,29 +260,6 @@
           "order": 3.042
         }
       ]
-    }
-  },
-  "impactsSiteOfCarePaymentsExample": {
-    "gqlField": "impactsSiteOfCarePaymentsExample",
-    "goField": "ImpactsSiteOfCarePaymentsExample",
-    "dbField": "impacts_site_of_care_payments_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.041,
-    "parentRelation": {
-      "gqlField": "impactsSiteOfCarePayments",
-      "goField": "ImpactsSiteOfCarePayments",
-      "dbField": "impacts_site_of_care_payments",
-      "label": "Will your model be impacting site of care payments?",
-      "sublabel": "For example: telehealth, at home",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.04,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "impactsSiteOfCarePaymentsWhyNot": {
@@ -390,6 +293,18 @@
       }
     }
   },
+  "impactsSiteOfCarePaymentsOther": {
+    "gqlField": "impactsSiteOfCarePaymentsOther",
+    "goField": "ImpactsSiteOfCarePaymentsOther",
+    "dbField": "impacts_site_of_care_payments_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.043,
+    "isOtherType": true,
+    "otherParentField": "impacts_site_of_care_payments_why_not"
+  },
   "modifiesCareTeamScopeOfPractice": {
     "gqlField": "modifiesCareTeamScopeOfPractice",
     "goField": "ModifiesCareTeamScopeOfPractice",
@@ -404,17 +319,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "modifiesCareTeamScopeOfPracticeExample",
-          "goField": "ModifiesCareTeamScopeOfPracticeExample",
-          "dbField": "modifies_care_team_scope_of_practice_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.051
-        }
-      ],
       "false": [
         {
           "gqlField": "modifiesCareTeamScopeOfPracticeWhyNot",
@@ -434,29 +338,6 @@
           "order": 3.052
         }
       ]
-    }
-  },
-  "modifiesCareTeamScopeOfPracticeExample": {
-    "gqlField": "modifiesCareTeamScopeOfPracticeExample",
-    "goField": "ModifiesCareTeamScopeOfPracticeExample",
-    "dbField": "modifies_care_team_scope_of_practice_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.051,
-    "parentRelation": {
-      "gqlField": "modifiesCareTeamScopeOfPractice",
-      "goField": "ModifiesCareTeamScopeOfPractice",
-      "dbField": "modifies_care_team_scope_of_practice",
-      "label": "Will your model be modifying the care teams’ scope of practice?",
-      "sublabel": "For example: Nurse Practitioner (NP)/Physician’s Assistant (PA) flexibility, Community Health Worker (CHW) inclusion, etc.",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.05,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "modifiesCareTeamScopeOfPracticeWhyNot": {
@@ -490,6 +371,18 @@
       }
     }
   },
+  "modifiesCareTeamScopeOfPracticeOther": {
+    "gqlField": "modifiesCareTeamScopeOfPracticeOther",
+    "goField": "ModifiesCareTeamScopeOfPracticeOther",
+    "dbField": "modifies_care_team_scope_of_practice_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.053,
+    "isOtherType": true,
+    "otherParentField": "modifies_care_team_scope_of_practice_why_not"
+  },
   "modifiesCareDeliveryWithClaimsBasedPayments": {
     "gqlField": "modifiesCareDeliveryWithClaimsBasedPayments",
     "goField": "ModifiesCareDeliveryWithClaimsBasedPayments",
@@ -504,17 +397,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "modifiesCareDeliveryWithClaimsBasedPaymentsExample",
-          "goField": "ModifiesCareDeliveryWithClaimsBasedPaymentsExample",
-          "dbField": "modifies_care_delivery_with_claims_based_payments_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.061
-        }
-      ],
       "false": [
         {
           "gqlField": "modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot",
@@ -534,29 +416,6 @@
           "order": 3.062
         }
       ]
-    }
-  },
-  "modifiesCareDeliveryWithClaimsBasedPaymentsExample": {
-    "gqlField": "modifiesCareDeliveryWithClaimsBasedPaymentsExample",
-    "goField": "ModifiesCareDeliveryWithClaimsBasedPaymentsExample",
-    "dbField": "modifies_care_delivery_with_claims_based_payments_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.061,
-    "parentRelation": {
-      "gqlField": "modifiesCareDeliveryWithClaimsBasedPayments",
-      "goField": "ModifiesCareDeliveryWithClaimsBasedPayments",
-      "dbField": "modifies_care_delivery_with_claims_based_payments",
-      "label": "Will your model be modifying how care is delivered with claims-based payments?",
-      "sublabel": "For example: diabetic shoes",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.06,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot": {
@@ -590,6 +449,18 @@
       }
     }
   },
+  "modifiesCareDeliveryWithClaimsBasedPaymentsOther": {
+    "gqlField": "modifiesCareDeliveryWithClaimsBasedPaymentsOther",
+    "goField": "ModifiesCareDeliveryWithClaimsBasedPaymentsOther",
+    "dbField": "modifies_care_delivery_with_claims_based_payments_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.063,
+    "isOtherType": true,
+    "otherParentField": "modifies_care_delivery_with_claims_based_payments_why_not"
+  },
   "modifiesQualityMeasurementsOrPaymentsViaWaivers": {
     "gqlField": "modifiesQualityMeasurementsOrPaymentsViaWaivers",
     "goField": "ModifiesQualityMeasurementsOrPaymentsViaWaivers",
@@ -603,17 +474,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "modifiesQualityMeasurementsOrPaymentsViaWaiversExample",
-          "goField": "ModifiesQualityMeasurementsOrPaymentsViaWaiversExample",
-          "dbField": "modifies_quality_measurements_or_payments_via_waivers_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.071
-        }
-      ],
       "false": [
         {
           "gqlField": "modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot",
@@ -633,28 +493,6 @@
           "order": 3.072
         }
       ]
-    }
-  },
-  "modifiesQualityMeasurementsOrPaymentsViaWaiversExample": {
-    "gqlField": "modifiesQualityMeasurementsOrPaymentsViaWaiversExample",
-    "goField": "ModifiesQualityMeasurementsOrPaymentsViaWaiversExample",
-    "dbField": "modifies_quality_measurements_or_payments_via_waivers_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.071,
-    "parentRelation": {
-      "gqlField": "modifiesQualityMeasurementsOrPaymentsViaWaivers",
-      "goField": "ModifiesQualityMeasurementsOrPaymentsViaWaivers",
-      "dbField": "modifies_quality_measurements_or_payments_via_waivers",
-      "label": "Will your model be modifying quality measurements or payments via waivers?",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.07,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot": {
@@ -687,6 +525,18 @@
       }
     }
   },
+  "modifiesQualityMeasurementsOrPaymentsViaWaiversOther": {
+    "gqlField": "modifiesQualityMeasurementsOrPaymentsViaWaiversOther",
+    "goField": "ModifiesQualityMeasurementsOrPaymentsViaWaiversOther",
+    "dbField": "modifies_quality_measurements_or_payments_via_waivers_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.073,
+    "isOtherType": true,
+    "otherParentField": "modifies_quality_measurements_or_payments_via_waivers_why_not"
+  },
   "impactsMedicaidOnlyBeneficiaries": {
     "gqlField": "impactsMedicaidOnlyBeneficiaries",
     "goField": "ImpactsMedicaidOnlyBeneficiaries",
@@ -701,17 +551,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "impactsMedicaidOnlyBeneficiariesExample",
-          "goField": "ImpactsMedicaidOnlyBeneficiariesExample",
-          "dbField": "impacts_medicaid_only_beneficiaries_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.081
-        }
-      ],
       "false": [
         {
           "gqlField": "impactsMedicaidOnlyBeneficiariesWhyNot",
@@ -731,29 +570,6 @@
           "order": 3.082
         }
       ]
-    }
-  },
-  "impactsMedicaidOnlyBeneficiariesExample": {
-    "gqlField": "impactsMedicaidOnlyBeneficiariesExample",
-    "goField": "ImpactsMedicaidOnlyBeneficiariesExample",
-    "dbField": "impacts_medicaid_only_beneficiaries_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.081,
-    "parentRelation": {
-      "gqlField": "impactsMedicaidOnlyBeneficiaries",
-      "goField": "ImpactsMedicaidOnlyBeneficiaries",
-      "dbField": "impacts_medicaid_only_beneficiaries",
-      "label": "Does your model impact Medicaid-only beneficiaries?",
-      "sublabel": "Not including duals.",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.08,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "impactsMedicaidOnlyBeneficiariesWhyNot": {
@@ -787,6 +603,18 @@
       }
     }
   },
+  "impactsMedicaidOnlyBeneficiariesOther": {
+    "gqlField": "impactsMedicaidOnlyBeneficiariesOther",
+    "goField": "ImpactsMedicaidOnlyBeneficiariesOther",
+    "dbField": "impacts_medicaid_only_beneficiaries_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.083,
+    "isOtherType": true,
+    "otherParentField": "impacts_medicaid_only_beneficiaries_why_not"
+  },
   "impactsHomeCommunityBasedServicePayments": {
     "gqlField": "impactsHomeCommunityBasedServicePayments",
     "goField": "ImpactsHomeCommunityBasedServicePayments",
@@ -800,17 +628,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "impactsHomeCommunityBasedServicePaymentsExample",
-          "goField": "ImpactsHomeCommunityBasedServicePaymentsExample",
-          "dbField": "impacts_home_community_based_service_payments_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.091
-        }
-      ],
       "false": [
         {
           "gqlField": "impactsHomeCommunityBasedServicePaymentsWhyNot",
@@ -830,28 +647,6 @@
           "order": 3.092
         }
       ]
-    }
-  },
-  "impactsHomeCommunityBasedServicePaymentsExample": {
-    "gqlField": "impactsHomeCommunityBasedServicePaymentsExample",
-    "goField": "ImpactsHomeCommunityBasedServicePaymentsExample",
-    "dbField": "impacts_home_community_based_service_payments_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.091,
-    "parentRelation": {
-      "gqlField": "impactsHomeCommunityBasedServicePayments",
-      "goField": "ImpactsHomeCommunityBasedServicePayments",
-      "dbField": "impacts_home_community_based_service_payments",
-      "label": "Does your model impact home- and community-based service payments?",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.09,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "impactsHomeCommunityBasedServicePaymentsWhyNot": {
@@ -884,6 +679,18 @@
       }
     }
   },
+  "impactsHomeCommunityBasedServicePaymentsOther": {
+    "gqlField": "impactsHomeCommunityBasedServicePaymentsOther",
+    "goField": "ImpactsHomeCommunityBasedServicePaymentsOther",
+    "dbField": "impacts_home_community_based_service_payments_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.093,
+    "isOtherType": true,
+    "otherParentField": "impacts_home_community_based_service_payments_why_not"
+  },
   "impactsManagedCareWaivers": {
     "gqlField": "impactsManagedCareWaivers",
     "goField": "ImpactsManagedCareWaivers",
@@ -897,17 +704,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "impactsManagedCareWaiversExample",
-          "goField": "ImpactsManagedCareWaiversExample",
-          "dbField": "impacts_managed_care_waivers_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.101
-        }
-      ],
       "false": [
         {
           "gqlField": "impactsManagedCareWaiversWhyNot",
@@ -927,28 +723,6 @@
           "order": 3.102
         }
       ]
-    }
-  },
-  "impactsManagedCareWaiversExample": {
-    "gqlField": "impactsManagedCareWaiversExample",
-    "goField": "ImpactsManagedCareWaiversExample",
-    "dbField": "impacts_managed_care_waivers_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.101,
-    "parentRelation": {
-      "gqlField": "impactsManagedCareWaivers",
-      "goField": "ImpactsManagedCareWaivers",
-      "dbField": "impacts_managed_care_waivers",
-      "label": "Does your model impact managed care waivers?",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.1,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "impactsManagedCareWaiversWhyNot": {
@@ -981,6 +755,18 @@
       }
     }
   },
+  "impactsManagedCareWaiversOther": {
+    "gqlField": "impactsManagedCareWaiversOther",
+    "goField": "ImpactsManagedCareWaiversOther",
+    "dbField": "impacts_managed_care_waivers_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.103,
+    "isOtherType": true,
+    "otherParentField": "impacts_managed_care_waivers_why_not"
+  },
   "offersPatientIncentivesSafeHarborProtection": {
     "gqlField": "offersPatientIncentivesSafeHarborProtection",
     "goField": "OffersPatientIncentivesSafeHarborProtection",
@@ -994,17 +780,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "offersPatientIncentivesSafeHarborProtectionExample",
-          "goField": "OffersPatientIncentivesSafeHarborProtectionExample",
-          "dbField": "offers_patient_incentives_safe_harbor_protection_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.111
-        }
-      ],
       "false": [
         {
           "gqlField": "offersPatientIncentivesSafeHarborProtectionWhyNot",
@@ -1024,28 +799,6 @@
           "order": 3.112
         }
       ]
-    }
-  },
-  "offersPatientIncentivesSafeHarborProtectionExample": {
-    "gqlField": "offersPatientIncentivesSafeHarborProtectionExample",
-    "goField": "OffersPatientIncentivesSafeHarborProtectionExample",
-    "dbField": "offers_patient_incentives_safe_harbor_protection_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.111,
-    "parentRelation": {
-      "gqlField": "offersPatientIncentivesSafeHarborProtection",
-      "goField": "OffersPatientIncentivesSafeHarborProtection",
-      "dbField": "offers_patient_incentives_safe_harbor_protection",
-      "label": "Will your model offer safe harbor protection of patient incentives (including reduced cost-sharing or additional services)?",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.11,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "offersPatientIncentivesSafeHarborProtectionWhyNot": {
@@ -1078,6 +831,18 @@
       }
     }
   },
+  "offersPatientIncentivesSafeHarborProtectionOther": {
+    "gqlField": "offersPatientIncentivesSafeHarborProtectionOther",
+    "goField": "OffersPatientIncentivesSafeHarborProtectionOther",
+    "dbField": "offers_patient_incentives_safe_harbor_protection_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.113,
+    "isOtherType": true,
+    "otherParentField": "offers_patient_incentives_safe_harbor_protection_why_not"
+  },
   "offersExpensesRemunerationSafeHarborProtection": {
     "gqlField": "offersExpensesRemunerationSafeHarborProtection",
     "goField": "OffersExpensesRemunerationSafeHarborProtection",
@@ -1091,17 +856,6 @@
       "false": "No"
     },
     "childRelation": {
-      "true": [
-        {
-          "gqlField": "offersExpensesRemunerationSafeHarborProtectionExample",
-          "goField": "OffersExpensesRemunerationSafeHarborProtectionExample",
-          "dbField": "offers_expenses_remuneration_safe_harbor_protection_example",
-          "label": "Please provide an example",
-          "dataType": "STRING",
-          "formType": "TEXTAREA",
-          "order": 3.121
-        }
-      ],
       "false": [
         {
           "gqlField": "offersExpensesRemunerationSafeHarborProtectionWhyNot",
@@ -1121,28 +875,6 @@
           "order": 3.122
         }
       ]
-    }
-  },
-  "offersExpensesRemunerationSafeHarborProtectionExample": {
-    "gqlField": "offersExpensesRemunerationSafeHarborProtectionExample",
-    "goField": "OffersExpensesRemunerationSafeHarborProtectionExample",
-    "dbField": "offers_expenses_remuneration_safe_harbor_protection_example",
-    "label": "Please provide an example",
-    "dataType": "STRING",
-    "formType": "TEXTAREA",
-    "order": 3.121,
-    "parentRelation": {
-      "gqlField": "offersExpensesRemunerationSafeHarborProtection",
-      "goField": "OffersExpensesRemunerationSafeHarborProtection",
-      "dbField": "offers_expenses_remuneration_safe_harbor_protection",
-      "label": "Will your model offer safe harbor protection related to expenses or remuneration?",
-      "dataType": "BOOLEAN",
-      "formType": "RADIO",
-      "order": 3.12,
-      "options": {
-        "true": "Yes",
-        "false": "No"
-      }
     }
   },
   "offersExpensesRemunerationSafeHarborProtectionWhyNot": {
@@ -1174,6 +906,18 @@
         "false": "No"
       }
     }
+  },
+  "offersExpensesRemunerationSafeHarborProtectionOther": {
+    "gqlField": "offersExpensesRemunerationSafeHarborProtectionOther",
+    "goField": "OffersExpensesRemunerationSafeHarborProtectionOther",
+    "dbField": "offers_expenses_remuneration_safe_harbor_protection_other",
+    "label": "Please specify",
+    "exportLabel": "Please specify other",
+    "dataType": "STRING",
+    "formType": "TEXTAREA",
+    "order": 3.123,
+    "isOtherType": true,
+    "otherParentField": "offers_expenses_remuneration_safe_harbor_protection_why_not"
   },
   "additionalMedicaidSpecificWaivers": {
     "gqlField": "additionalMedicaidSpecificWaivers",
