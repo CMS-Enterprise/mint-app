@@ -5,6 +5,7 @@ import { CombinedConfigType } from 'features/ModelPlan/AdditionalQuestionnaires/
 import { getReadOnlySubQuestionFields } from 'features/ModelPlan/AdditionalQuestionnaires/WaiverAssessmentSurvey/util';
 import { TranslationFormType } from 'gql/generated/graphql';
 
+import AutoLinkedText from 'components/AutoLinkedText';
 import {
   isTranslationFieldProperties,
   isTranslationFieldPropertiesWithOptions,
@@ -161,7 +162,7 @@ const NoAnswerEntered = () => {
 
 const SingleValue = ({ value }: { value: string | null | undefined }) => (
   <div className="margin-y-0 mint-text-medium line-height-sans-4 text-pre-line text-overflow-wrap-break-word">
-    {isEmpty(value) ? <NoAnswerEntered /> : value}
+    {isEmpty(value) ? <NoAnswerEntered /> : <AutoLinkedText text={value} />}
   </div>
 );
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Grid } from '@trussworks/react-uswds';
 
+import AutoLinkedText from 'components/AutoLinkedText';
 import {
   isTranslationFieldPropertiesWithOptions,
   isTranslationFieldPropertiesWithOptionsAndChildren,
@@ -108,9 +109,14 @@ const SingleValue = <T extends string | keyof T, C extends string | keyof C>({
 
   return (
     <div className="margin-y-0 mint-text-medium line-height-sans-4 text-pre-line text-overflow-wrap-break-word">
-      {childFieldValue
-        ? `${parentValue}, ${childFieldValue}`
-        : `${parentValue}, ${miscellaneousT('notAnswered')}`}
+      {childFieldValue ? (
+        <>
+          {`${parentValue}, `}
+          <AutoLinkedText text={childFieldValue} />
+        </>
+      ) : (
+        `${parentValue}, ${miscellaneousT('notAnswered')}`
+      )}
     </div>
   );
 };
