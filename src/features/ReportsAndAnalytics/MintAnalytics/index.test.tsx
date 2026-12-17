@@ -8,10 +8,9 @@ import { analyticsSummaryMock, mockAnalyticsData } from 'tests/mock/general';
 import { mtoMilestoneSummaryMock } from 'tests/mock/mto';
 import { expect, it } from 'vitest';
 
-import { ASSESSMENT } from 'constants/jobCodes';
+import { getChangesByOtherData, getChangesBySection } from '../util';
 
-import { getChangesByOtherData, getChangesBySection } from './util';
-import ReportsAndAnalytics from '.';
+import MintAnalytics from '.';
 
 const mockStore = configureMockStore();
 const store = mockStore({ auth: { euaId: 'MINT' } });
@@ -32,12 +31,12 @@ describe('ReportsAndAnalytics', () => {
   const router = createMemoryRouter(
     [
       {
-        path: '/reports-and-analytics',
-        element: <ReportsAndAnalytics />
+        path: '/reports-and-analytics/mint-analytics',
+        element: <MintAnalytics />
       }
     ],
     {
-      initialEntries: ['/reports-and-analytics']
+      initialEntries: ['/reports-and-analytics/mint-analytics']
     }
   );
 
@@ -57,50 +56,6 @@ describe('ReportsAndAnalytics', () => {
     });
 
     expect(asFragment()).toMatchSnapshot();
-  });
-
-  it('renders ctat report for assessment users', async () => {
-    const assessmentStore = mockStore({
-      auth: { euaId: 'MINT', groups: [ASSESSMENT] }
-    });
-
-    render(
-      <MockedProvider
-        mocks={[...analyticsSummaryMock, ...mtoMilestoneSummaryMock]}
-      >
-        <Provider store={assessmentStore}>
-          <RouterProvider router={router} />
-        </Provider>
-      </MockedProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Changes per model')).toBeInTheDocument();
-    });
-
-    expect(
-      screen.getByText('Contract assistance requests')
-    ).toBeInTheDocument();
-  });
-
-  it('renders without ctat report for non-assessment users', async () => {
-    render(
-      <MockedProvider
-        mocks={[...analyticsSummaryMock, ...mtoMilestoneSummaryMock]}
-      >
-        <Provider store={store}>
-          <RouterProvider router={router} />
-        </Provider>
-      </MockedProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Changes per model')).toBeInTheDocument();
-    });
-
-    expect(
-      screen.queryByText('Contract assistance requests')
-    ).not.toBeInTheDocument();
   });
 
   it('returns cumulative changes by section', async () => {
