@@ -26,38 +26,38 @@ body:graphql {
   
       # Page 3 - Medicare payment waivers
       modifiesMedicareSavingsPrograms
-      modifiesMedicareSavingsProgramsExample
+      modifiesMedicareSavingsProgramsOther
       modifiesMedicareSavingsProgramsWhyNot
       bundlesPayments
-      bundlesPaymentsExample
+      bundlesPaymentsOther
       bundlesPaymentsWhyNot
       offersRiskSharingArrangements
-      offersRiskSharingArrangementsExample
+      offersRiskSharingArrangementsOther
       offersRiskSharingArrangementsWhyNot
   
       # Page 4 - Program waivers (Medicare BEs)
       impactsSiteOfCarePayments
-      impactsSiteOfCarePaymentsExample
+      impactsSiteOfCarePaymentsOther
       impactsSiteOfCarePaymentsWhyNot
       modifiesCareTeamScopeOfPractice
-      modifiesCareTeamScopeOfPracticeExample
+      modifiesCareTeamScopeOfPracticeOther
       modifiesCareTeamScopeOfPracticeWhyNot
       modifiesCareDeliveryWithClaimsBasedPayments
-      modifiesCareDeliveryWithClaimsBasedPaymentsExample
+      modifiesCareDeliveryWithClaimsBasedPaymentsOther
       modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot
       modifiesQualityMeasurementsOrPaymentsViaWaivers
-      modifiesQualityMeasurementsOrPaymentsViaWaiversExample
+      modifiesQualityMeasurementsOrPaymentsViaWaiversOther
       modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot
   
       # Page 5 - Medicaid payment waivers
       impactsMedicaidOnlyBeneficiaries
-      impactsMedicaidOnlyBeneficiariesExample
+      impactsMedicaidOnlyBeneficiariesOther
       impactsMedicaidOnlyBeneficiariesWhyNot
       impactsHomeCommunityBasedServicePayments
-      impactsHomeCommunityBasedServicePaymentsExample
+      impactsHomeCommunityBasedServicePaymentsOther
       impactsHomeCommunityBasedServicePaymentsWhyNot
       impactsManagedCareWaivers
-      impactsManagedCareWaiversExample
+      impactsManagedCareWaiversOther
       impactsManagedCareWaiversWhyNot
       additionalMedicaidSpecificWaivers
   
@@ -74,10 +74,9 @@ body:graphql:vars {
     "id": "{{waiverAssessmentSurveyID}}",
     "changes": {
       "modifiesMedicareSavingsPrograms": true,
-      "modifiesMedicareSavingsProgramsExample": "Example text here",
       "bundlesPayments": false,
-      "bundlesPaymentsWhyNot": "OUT_OF_SCOPE",
-      "status": "IN_PROGRESS"
+      "bundlesPaymentsWhyNot": "OTHER",
+      "bundlesPaymentsOther": "Explanation for choosing other"
     }
   }
 }

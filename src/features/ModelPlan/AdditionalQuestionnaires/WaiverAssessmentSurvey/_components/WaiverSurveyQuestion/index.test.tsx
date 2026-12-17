@@ -15,7 +15,7 @@ const TestFormWrapper = ({
   const methods = useForm({
     defaultValues: {
       modifiesMedicareSavingsPrograms: initialValue,
-      modifiesMedicareSavingsProgramsExample: '',
+      modifiesMedicareSavingsProgramsOther: '',
       modifiesMedicareSavingsProgramsWhyNot: ''
     }
   });
@@ -42,19 +42,17 @@ describe('WaiverSurveyQuestion Component', () => {
     render(<TestFormWrapper initialValue={null} />);
 
     expect(
-      screen.queryByText('Please provide an example')
-    ).not.toBeInTheDocument();
-    expect(
       screen.queryByText('Please explain why not')
     ).not.toBeInTheDocument();
 
+    // a "Yes" answer has no follow-up field
     await user.click(screen.getByLabelText('Yes'));
-    expect(screen.getByText('Please provide an example')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Please explain why not')
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
 
     await user.click(screen.getByLabelText('No'));
-    expect(
-      screen.queryByText('Please provide an example')
-    ).not.toBeInTheDocument();
     expect(screen.getByText('Please explain why not')).toBeInTheDocument();
   });
 });
