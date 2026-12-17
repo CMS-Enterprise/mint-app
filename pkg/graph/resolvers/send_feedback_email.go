@@ -104,7 +104,7 @@ func humanizeFeedbackMINTUse(use model.MintUses) string {
 	case model.MintUsesTrackSolutions:
 		return "To track operational solutions"
 	case model.MintUsesContributeDiscussions:
-		return "To contribute to Model Discussions"
+		return "To contribute to model discussions"
 	case model.MintUsesViewHelp:
 		return "To view the Help Center"
 	case model.MintUsesOther:

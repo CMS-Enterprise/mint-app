@@ -11,7 +11,7 @@ const mtoCommonSolutionContact: TranslationMTOCommonSolutionContactCustom = {
     gqlField: 'key',
     goField: 'Key',
     dbField: 'mto_common_solution_key',
-    label: 'Common solution',
+    label: 'MTO common solution',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.TEXT,
     tableReference: TableName.MTO_COMMON_SOLUTION,

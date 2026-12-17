@@ -59,7 +59,7 @@ export const mtoSolution: TranslationMTOSolutionCustom = {
     gqlField: 'key',
     goField: 'Key',
     dbField: 'mto_common_solution_key',
-    label: 'Common solution',
+    label: 'MTO common solution',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXT,
     tableReference: TableName.MTO_COMMON_SOLUTION,

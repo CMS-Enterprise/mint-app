@@ -116,13 +116,13 @@ export const tables: Record<TableName, Omit<EnumTranslation, '__typename'>> = {
     generalName: 'MTO common milestone'
   },
   [TableName.MTO_COMMON_SOLUTION]: {
-    generalName: 'Common solution'
+    generalName: 'MTO common solution'
   },
   [TableName.MTO_MILESTONE_SOLUTION_LINK]: {
     generalName: 'MTO milestone solution link'
   },
   [TableName.MTO_COMMON_SOLUTION_CONTACT]: {
-    generalName: 'Common solution contact'
+    generalName: 'MTO common solution contact'
   },
   [TableName.PLAN_TIMELINE]: {
     generalName: 'Timeline'
