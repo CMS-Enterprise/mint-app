@@ -24,3 +24,9 @@ func GetAllCommonWaiversByModelPlanID(ctx context.Context, modelPlanID *uuid.UUI
 func CommonWaiverGetByID(ctx context.Context, id uuid.UUID) (*models.CommonWaiver, error) {
 	return loaders.CommonWaiver.ByID.Load(ctx, id)
 }
+
+// CommonWaiversGetBySurveyQuestionField returns the common waivers linked to a waiver_assessment_survey
+// column name (e.g. bundles_payments) via dataloader
+func CommonWaiversGetBySurveyQuestionField(ctx context.Context, surveyQuestionField string) ([]*models.CommonWaiver, error) {
+	return loaders.CommonWaiver.GetBySurveyQuestionField.Load(ctx, surveyQuestionField)
+}

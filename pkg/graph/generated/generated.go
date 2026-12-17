@@ -358,6 +358,7 @@ type ComplexityRoot struct {
 		Name                               func(childComplexity int) int
 		NotUsingReason                     func(childComplexity int) int
 		ParticipationAgreementLanguageLink func(childComplexity int) int
+		SurveyQuestionField                func(childComplexity int) int
 		UsingReason                        func(childComplexity int) int
 		WaiverFocus                        func(childComplexity int) int
 		WaiverType                         func(childComplexity int) int
@@ -2479,52 +2480,53 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		Analytics                         func(childComplexity int) int
-		AnalyzedAudits                    func(childComplexity int, dateAnalyzed time.Time) int
-		AuditChanges                      func(childComplexity int, tableName models.TableName, primaryKey uuid.UUID) int
-		CommonCategories                  func(childComplexity int) int
-		CommonWaiver                      func(childComplexity int, id uuid.UUID) int
-		CommonWaivers                     func(childComplexity int, modelPlanID *uuid.UUID) int
-		CtatRequest                       func(childComplexity int, id uuid.UUID) int
-		CtatRequests                      func(childComplexity int) int
-		CtatRequestsRequester             func(childComplexity int) int
-		CurrentUser                       func(childComplexity int) int
-		CustomTimelineDate                func(childComplexity int, id uuid.UUID) int
-		Discussions                       func(childComplexity int, ticketID uuid.UUID) int
-		ExistingModelCollection           func(childComplexity int) int
-		ExistingModelLink                 func(childComplexity int, id uuid.UUID) int
-		KeyContact                        func(childComplexity int, id uuid.UUID) int
-		KeyContactCategoriesByIds         func(childComplexity int, ids []uuid.UUID) int
-		KeyContactCategory                func(childComplexity int) int
-		KeyContactCategoryByID            func(childComplexity int, id uuid.UUID) int
-		KeyContacts                       func(childComplexity int) int
-		LockableSectionLocks              func(childComplexity int, modelPlanID uuid.UUID) int
-		ModelPlan                         func(childComplexity int, id uuid.UUID) int
-		ModelPlanCollection               func(childComplexity int, filter model.ModelPlanFilter) int
-		ModelPlansByComponentGroup        func(childComplexity int, key models.ComponentGroup) int
-		ModelPlansByMTOSolutionKey        func(childComplexity int, solutionKey models.MTOCommonSolutionKey) int
-		ModelPlansByStatusGroup           func(childComplexity int, statusGroup models.ModelPlanStatusGroup) int
-		MostRecentDiscussionRoleSelection func(childComplexity int) int
-		MtoCommonMilestones               func(childComplexity int) int
-		MtoCommonSolutionContact          func(childComplexity int, id uuid.UUID) int
-		MtoCommonSolutionContractor       func(childComplexity int, id uuid.UUID) int
-		MtoCommonSolutionSystemOwner      func(childComplexity int, id uuid.UUID) int
-		MtoCommonSolutions                func(childComplexity int) int
-		MtoMilestone                      func(childComplexity int, id uuid.UUID) int
-		MtoSolution                       func(childComplexity int, id uuid.UUID) int
-		MtoTemplate                       func(childComplexity int, id *uuid.UUID, key *models.MTOTemplateKey) int
-		MtoTemplates                      func(childComplexity int, keys []models.MTOTemplateKey) int
-		NdaInfo                           func(childComplexity int) int
-		PlanCollaboratorByID              func(childComplexity int, id uuid.UUID) int
-		PlanCr                            func(childComplexity int, id uuid.UUID) int
-		PlanDocument                      func(childComplexity int, id uuid.UUID) int
-		PlanPayments                      func(childComplexity int, id uuid.UUID) int
-		PlanTdl                           func(childComplexity int, id uuid.UUID) int
-		SearchOktaUsers                   func(childComplexity int, searchTerm string) int
-		TranslatedAuditCollection         func(childComplexity int, modelPlanID uuid.UUID, limit *int, offset *int) int
-		UserAccount                       func(childComplexity int, username string) int
-		UserViewCustomization             func(childComplexity int) int
-		WaiverInfo                        func(childComplexity int, modelPlanID uuid.UUID) int
+		Analytics                          func(childComplexity int) int
+		AnalyzedAudits                     func(childComplexity int, dateAnalyzed time.Time) int
+		AuditChanges                       func(childComplexity int, tableName models.TableName, primaryKey uuid.UUID) int
+		CommonCategories                   func(childComplexity int) int
+		CommonWaiver                       func(childComplexity int, id uuid.UUID) int
+		CommonWaivers                      func(childComplexity int, modelPlanID *uuid.UUID) int
+		CommonWaiversBySurveyQuestionField func(childComplexity int, surveyQuestionField string) int
+		CtatRequest                        func(childComplexity int, id uuid.UUID) int
+		CtatRequests                       func(childComplexity int) int
+		CtatRequestsRequester              func(childComplexity int) int
+		CurrentUser                        func(childComplexity int) int
+		CustomTimelineDate                 func(childComplexity int, id uuid.UUID) int
+		Discussions                        func(childComplexity int, ticketID uuid.UUID) int
+		ExistingModelCollection            func(childComplexity int) int
+		ExistingModelLink                  func(childComplexity int, id uuid.UUID) int
+		KeyContact                         func(childComplexity int, id uuid.UUID) int
+		KeyContactCategoriesByIds          func(childComplexity int, ids []uuid.UUID) int
+		KeyContactCategory                 func(childComplexity int) int
+		KeyContactCategoryByID             func(childComplexity int, id uuid.UUID) int
+		KeyContacts                        func(childComplexity int) int
+		LockableSectionLocks               func(childComplexity int, modelPlanID uuid.UUID) int
+		ModelPlan                          func(childComplexity int, id uuid.UUID) int
+		ModelPlanCollection                func(childComplexity int, filter model.ModelPlanFilter) int
+		ModelPlansByComponentGroup         func(childComplexity int, key models.ComponentGroup) int
+		ModelPlansByMTOSolutionKey         func(childComplexity int, solutionKey models.MTOCommonSolutionKey) int
+		ModelPlansByStatusGroup            func(childComplexity int, statusGroup models.ModelPlanStatusGroup) int
+		MostRecentDiscussionRoleSelection  func(childComplexity int) int
+		MtoCommonMilestones                func(childComplexity int) int
+		MtoCommonSolutionContact           func(childComplexity int, id uuid.UUID) int
+		MtoCommonSolutionContractor        func(childComplexity int, id uuid.UUID) int
+		MtoCommonSolutionSystemOwner       func(childComplexity int, id uuid.UUID) int
+		MtoCommonSolutions                 func(childComplexity int) int
+		MtoMilestone                       func(childComplexity int, id uuid.UUID) int
+		MtoSolution                        func(childComplexity int, id uuid.UUID) int
+		MtoTemplate                        func(childComplexity int, id *uuid.UUID, key *models.MTOTemplateKey) int
+		MtoTemplates                       func(childComplexity int, keys []models.MTOTemplateKey) int
+		NdaInfo                            func(childComplexity int) int
+		PlanCollaboratorByID               func(childComplexity int, id uuid.UUID) int
+		PlanCr                             func(childComplexity int, id uuid.UUID) int
+		PlanDocument                       func(childComplexity int, id uuid.UUID) int
+		PlanPayments                       func(childComplexity int, id uuid.UUID) int
+		PlanTdl                            func(childComplexity int, id uuid.UUID) int
+		SearchOktaUsers                    func(childComplexity int, searchTerm string) int
+		TranslatedAuditCollection          func(childComplexity int, modelPlanID uuid.UUID, limit *int, offset *int) int
+		UserAccount                        func(childComplexity int, username string) int
+		UserViewCustomization              func(childComplexity int) int
+		WaiverInfo                         func(childComplexity int, modelPlanID uuid.UUID) int
 	}
 
 	Questionnaires struct {
@@ -3599,6 +3601,7 @@ type QueryResolver interface {
 	UserViewCustomization(ctx context.Context) (*models.UserViewCustomization, error)
 	CommonWaivers(ctx context.Context, modelPlanID *uuid.UUID) ([]*models.CommonWaiver, error)
 	CommonWaiver(ctx context.Context, id uuid.UUID) (*models.CommonWaiver, error)
+	CommonWaiversBySurveyQuestionField(ctx context.Context, surveyQuestionField string) ([]*models.CommonWaiver, error)
 	WaiverInfo(ctx context.Context, modelPlanID uuid.UUID) (*models.WaiverInfo, error)
 }
 type QuestionnairesResolver interface {
@@ -4824,6 +4827,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.CommonWaiver.ParticipationAgreementLanguageLink(childComplexity), true
+	case "CommonWaiver.surveyQuestionField":
+		if e.ComplexityRoot.CommonWaiver.SurveyQuestionField == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CommonWaiver.SurveyQuestionField(childComplexity), true
 	case "CommonWaiver.usingReason":
 		if e.ComplexityRoot.CommonWaiver.UsingReason == nil {
 			break
@@ -16072,6 +16081,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.CommonWaivers(childComplexity, args["modelPlanID"].(*uuid.UUID)), true
+	case "Query.commonWaiversBySurveyQuestionField":
+		if e.ComplexityRoot.Query.CommonWaiversBySurveyQuestionField == nil {
+			break
+		}
+
+		args, err := ec.field_Query_commonWaiversBySurveyQuestionField_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.CommonWaiversBySurveyQuestionField(childComplexity, args["surveyQuestionField"].(string)), true
 	case "Query.ctatRequest":
 		if e.ComplexityRoot.Query.CtatRequest == nil {
 			break
@@ -26840,6 +26860,10 @@ type CommonWaiver {
   hasStandardizationEffort: Boolean!
   hasClaimsDataOrRREGAnalysis: String!
   isUsedInActiveModels: Boolean!
+  """
+  The waiver assessment survey question (db column name, e.g. bundles_payments) that suggests this waiver
+  """
+  surveyQuestionField: String!
 
   # Custom Resolvers
   """
@@ -26911,6 +26935,13 @@ extend type Query {
   """
   commonWaiver(id: UUID!): CommonWaiver!
     @hasAnyRole(roles: [MINT_USER, MINT_MAC])
+
+  """
+  Fetch the Common Waivers linked to a waiver assessment survey question (db column name, e.g. bundles_payments)
+  """
+  commonWaiversBySurveyQuestionField(
+    surveyQuestionField: String!
+  ): [CommonWaiver!]! @hasAnyRole(roles: [MINT_USER, MINT_MAC])
 }
 `, BuiltIn: false},
 	{Name: "../schema/types/waiver/suggested_waiver.graphql", Input: `"""
@@ -27733,6 +27764,8 @@ func (ec *executionContext) childFields_CommonWaiver(ctx context.Context, field 
 		return ec.fieldContext_CommonWaiver_hasClaimsDataOrRREGAnalysis(ctx, field)
 	case "isUsedInActiveModels":
 		return ec.fieldContext_CommonWaiver_isUsedInActiveModels(ctx, field)
+	case "surveyQuestionField":
+		return ec.fieldContext_CommonWaiver_surveyQuestionField(ctx, field)
 	case "willUseWaiver":
 		return ec.fieldContext_CommonWaiver_willUseWaiver(ctx, field)
 	case "usingReason":
@@ -33151,6 +33184,20 @@ func (ec *executionContext) field_Query_commonWaiver_args(ctx context.Context, r
 	return args, nil
 }
 
+func (ec *executionContext) field_Query_commonWaiversBySurveyQuestionField_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "surveyQuestionField",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["surveyQuestionField"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Query_commonWaivers_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -38269,6 +38316,29 @@ func (ec *executionContext) _CommonWaiver_isUsedInActiveModels(ctx context.Conte
 }
 func (ec *executionContext) fieldContext_CommonWaiver_isUsedInActiveModels(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("CommonWaiver", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _CommonWaiver_surveyQuestionField(ctx context.Context, field graphql.CollectedField, obj *models.CommonWaiver) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CommonWaiver_surveyQuestionField(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SurveyQuestionField, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CommonWaiver_surveyQuestionField(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CommonWaiver", field, false, false, "String")
 }
 
 func (ec *executionContext) _CommonWaiver_willUseWaiver(ctx context.Context, field graphql.CollectedField, obj *models.CommonWaiver) (ret graphql.Marshaler) {
@@ -91674,6 +91744,68 @@ func (ec *executionContext) fieldContext_Query_commonWaiver(ctx context.Context,
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_commonWaiversBySurveyQuestionField(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_commonWaiversBySurveyQuestionField(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().CommonWaiversBySurveyQuestionField(ctx, fc.Args["surveyQuestionField"].(string))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				roles, err := ec.unmarshalNRole2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRoleᚄ(ctx, []any{"MINT_USER", "MINT_MAC"})
+				if err != nil {
+					var zeroVal []*models.CommonWaiver
+					return zeroVal, err
+				}
+				if ec.Directives.HasAnyRole == nil {
+					var zeroVal []*models.CommonWaiver
+					return zeroVal, errors.New("directive hasAnyRole is not implemented")
+				}
+				return ec.Directives.HasAnyRole(ctx, nil, directive0, roles)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v []*models.CommonWaiver) graphql.Marshaler {
+			return ec.marshalNCommonWaiver2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCommonWaiverᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_commonWaiversBySurveyQuestionField(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_CommonWaiver(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_commonWaiversBySurveyQuestionField_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_waiverInfo(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -112076,6 +112208,11 @@ func (ec *executionContext) _CommonWaiver(ctx context.Context, sel ast.Selection
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
+		case "surveyQuestionField":
+			out.Values[i] = ec._CommonWaiver_surveyQuestionField(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
 		case "willUseWaiver":
 			out.Values[i] = ec._CommonWaiver_willUseWaiver(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
@@ -124946,6 +125083,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				true, true,
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_commonWaiver(ctx, field)
+				})
+		case "commonWaiversBySurveyQuestionField":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_commonWaiversBySurveyQuestionField(ctx, field)
 				})
 		case "waiverInfo":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
