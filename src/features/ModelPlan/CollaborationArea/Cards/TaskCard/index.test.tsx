@@ -597,6 +597,78 @@ describe('TaskCard', () => {
     );
   });
 
+  it.each([
+    {
+      state: PlanTaskState.TO_DO,
+      status: PlanTaskStatus.TO_DO,
+      heading: 'Start your questionnaire for 4i or ACO-OS',
+      primaryAction: 'Start',
+      tag: 'To do',
+      showsLastEdit: false
+    },
+    {
+      state: PlanTaskState.IN_PROGRESS,
+      status: PlanTaskStatus.TO_DO,
+      heading: 'Finalize your questionnaire for 4i or ACO-OS',
+      primaryAction: 'Continue',
+      tag: 'To do',
+      showsLastEdit: true
+    },
+    {
+      state: PlanTaskState.COMPLETE,
+      status: PlanTaskStatus.COMPLETE,
+      heading: 'Finalize your questionnaire for 4i or ACO-OS',
+      primaryAction: 'Go to questionnaire',
+      tag: 'Complete',
+      showsLastEdit: true
+    }
+  ])(
+    'renders the 4i/ACO-OS questionnaire task in $state',
+    async ({ state, status, heading, primaryAction, tag, showsLastEdit }) => {
+      const { findByText, getByRole, queryByRole, queryByText } =
+        renderTaskCard(
+          getTask(PlanTaskKey.IDDOC_QUESTIONNAIRE, { state, status }),
+          {
+            ...collaborationAreaData,
+            questionnaires: {
+              ...collaborationAreaData.questionnaires,
+              iddocQuestionnaire: {
+                ...collaborationAreaData.questionnaires.iddocQuestionnaire,
+                modifiedDts: '2024-08-22T15:01:39.190679Z',
+                modifiedByUserAccount: {
+                  __typename: 'UserAccount',
+                  id: 'user-id',
+                  commonName: 'Jane Doe'
+                }
+              }
+            }
+          }
+        );
+
+      await findByText(heading);
+
+      expect(getByRole('button', { name: primaryAction })).toBeInTheDocument();
+      expect(getByRole('img', { name: tag })).toBeInTheDocument();
+
+      const mtoLink = getByRole('link', { name: 'Go to MTO' });
+      expect(mtoLink).toHaveAttribute(
+        'href',
+        `/models/${modelID}/collaboration-area/model-to-operations`
+      );
+      expect(mtoLink).not.toHaveAttribute('target');
+      expect(queryByRole('checkbox')).not.toBeInTheDocument();
+
+      if (showsLastEdit) {
+        expect(
+          queryByText(/Most recent edit on 08\/22\/2024 by/)
+        ).toBeInTheDocument();
+        expect(queryByText('Jane Doe')).toBeInTheDocument();
+      } else {
+        expect(queryByText(/Most recent edit/)).not.toBeInTheDocument();
+      }
+    }
+  );
+
   it('renders the CR and TDL task with none added and both actions', async () => {
     const { findByText, getByRole, getAllByText } = renderTaskCard(
       getTask(PlanTaskKey.CR_AND_TDLS, { state: PlanTaskState.TO_DO }),
