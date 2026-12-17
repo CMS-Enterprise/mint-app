@@ -616,6 +616,8 @@ export type CommonWaiver = {
   /** Convenience view into the waiver table not_using_reason field */
   notUsingReason?: Maybe<Scalars['String']['output']>;
   participationAgreementLanguageLink?: Maybe<Scalars['String']['output']>;
+  /** The waiver assessment survey question (db column name, e.g. bundles_payments) that suggests this waiver */
+  surveyQuestionField: Scalars['String']['output'];
   /** Convenience view into the waiver table using_reason field */
   usingReason?: Maybe<Scalars['String']['output']>;
   waiverFocus: Scalars['String']['output'];
@@ -5342,6 +5344,8 @@ export type Query = {
   commonWaiver: CommonWaiver;
   /** Fetch all Common Waivers available in the library */
   commonWaivers: Array<CommonWaiver>;
+  /** Fetch the Common Waivers linked to a waiver assessment survey question (db column name, e.g. bundles_payments) */
+  commonWaiversBySurveyQuestionField: Array<CommonWaiver>;
   ctatRequest: CtatRequest;
   ctatRequests: CtatRequestsTableData;
   ctatRequestsRequester: CtatRequestsTableDataRequester;
@@ -5415,6 +5419,12 @@ export type QueryCommonWaiverArgs = {
 /** Query definition for the schema */
 export type QueryCommonWaiversArgs = {
   modelPlanID?: InputMaybe<Scalars['UUID']['input']>;
+};
+
+
+/** Query definition for the schema */
+export type QueryCommonWaiversBySurveyQuestionFieldArgs = {
+  surveyQuestionField: Scalars['String']['input'];
 };
 
 
