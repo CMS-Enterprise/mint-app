@@ -1,0 +1,38 @@
+enum CTATDashboardRelativeDateFilter {
+  CURRENT_WEEK
+  CURRENT_MONTH
+  CURRENT_QUARTER
+  CURRENT_CALENDAR_YEAR
+  ALL_TIME
+}
+
+"""
+Input for filtering CTAT Dashboard data
+"""
+input CTATDashboardFilter {
+  divisionFilter: [CTATDashboardCMMIGroupFilter!]!
+  modelFilter: [UUID!]
+  contractTypeFilter: [CTATContractType!]
+  dateFilter: CTATDashboardRelativeDateFilter!
+}
+
+"""
+Input for specific in-group filtering
+"""
+input CTATDashboardCMMIGroupFilter {
+  group: CTATCMMIGroupOption!
+  """
+  Use an empty list when group is OTHER, since those requests have no division.
+  """
+  divisions: [CTATCMMIDivisionOption!]!
+}
+
+# placeholders
+extend type Query {
+  currentBacklogSize(input: CTATDashboardFilter): Boolean!
+    @hasRole(role: MINT_ASSESSMENT)
+  requestsOverTime(input: CTATDashboardFilter): Boolean!
+    @hasRole(role: MINT_ASSESSMENT)
+  requestStatusFunnelView(input: CTATDashboardFilter): Boolean!
+    @hasRole(role: MINT_ASSESSMENT)
+}

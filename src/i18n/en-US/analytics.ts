@@ -1,4 +1,4 @@
-import { ReportsType } from 'features/ReportsAndAnalytics';
+import { ReportsType } from 'features/ReportsAndAnalytics/ReportsAndAnalyticsHome';
 
 export const reports: Record<
   ReportsType,
@@ -117,8 +117,13 @@ const analytics = {
       'Select the date range of CTAT tickets you would like to include in this download. MINT will include all tickets within the selected date range as a part of your download.',
     subHeading: 'Ticket submission date range'
   },
+  dashboardsAndData: 'Dashboards and data visualizations',
+  dashBoardsAndDataDescription:
+    'View and download charts, graphs, and dashboards related to a variety of aspects of MINT capabilities and model data.',
+  goToDashboard: 'Go to dashboard',
   mintAnalytics: 'MINT analytics',
   mintAnalyticsDescription: 'Charts and graphs of current statistics for MINT.',
+  backToReportsAndAnalytics: 'Back to reports and analytics',
   mtoCategorySummary: 'MTO category summary',
   changesPerModel: 'Changes per model',
   changesPerModelBySection: 'Changes per model by section',
@@ -139,7 +144,10 @@ const analytics = {
   columnHeaderTranslations,
   errorGeneratingMultiChartPDF: 'Error generating multi-chart PDF',
   errorGeneratingPDF: 'Error generating PDF',
-  appendTableToChart: 'Append table to chart export'
+  appendTableToChart: 'Append table to chart export',
+  ctatDashBoard: 'CTAT dashboard',
+  ctatDashBoardDescription:
+    'Analysis of the Contract Technical Assistance Team (CTAT) experience in MINT, including metrics related to statistics such as volume and throughput.'
 };
 
 export default analytics;
