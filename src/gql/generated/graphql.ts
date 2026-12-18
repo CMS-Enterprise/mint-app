@@ -345,11 +345,6 @@ export enum CtatContractType {
   TIME_AND_MATERIALS = 'TIME_AND_MATERIALS'
 }
 
-/** Input for filtering on CMMI Groups/Divisions */
-export type CtatDashboardCmmiFilter = {
-  groups: Array<CtatDashboardCmmiGroupFilter>;
-};
-
 /** Input for specific in-group filtering */
 export type CtatDashboardCmmiGroupFilter = {
   /** Use an empty list when group is OTHER, since those requests have no division. */
@@ -360,8 +355,8 @@ export type CtatDashboardCmmiGroupFilter = {
 /** Input for filtering CTAT Dashboard data */
 export type CtatDashboardFilter = {
   contractTypeFilter?: InputMaybe<Array<CtatContractType>>;
-  dateFilter?: InputMaybe<CtatDashboardSubmissionDateFilter>;
-  divisionFilter?: InputMaybe<CtatDashboardCmmiFilter>;
+  dateFilter: CtatDashboardRelativeDateFilter;
+  divisionFilter: Array<CtatDashboardCmmiGroupFilter>;
   modelFilter?: InputMaybe<Array<Scalars['UUID']['input']>>;
 };
 
@@ -370,16 +365,8 @@ export enum CtatDashboardRelativeDateFilter {
   CURRENT_CALENDAR_YEAR = 'CURRENT_CALENDAR_YEAR',
   CURRENT_MONTH = 'CURRENT_MONTH',
   CURRENT_QUARTER = 'CURRENT_QUARTER',
-  CURRENT_WEEK = 'CURRENT_WEEK',
-  CUSTOM_DATE_RANGE = 'CUSTOM_DATE_RANGE'
+  CURRENT_WEEK = 'CURRENT_WEEK'
 }
-
-/** Input for date filtering */
-export type CtatDashboardSubmissionDateFilter = {
-  endDate?: InputMaybe<Scalars['Time']['input']>;
-  selection: CtatDashboardRelativeDateFilter;
-  startDate?: InputMaybe<Scalars['Time']['input']>;
-};
 
 export type CtatDiscussion = {
   __typename: 'CTATDiscussion';

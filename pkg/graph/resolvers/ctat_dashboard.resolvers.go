@@ -30,6 +30,11 @@ func (r *queryResolver) RequestStatusFunnelView(ctx context.Context, input *mode
 	panic(fmt.Errorf("not implemented: RequestStatusFunnelView - requestStatusFunnelView"))
 }
 
+// DivisionFilter is the resolver for the divisionFilter field.
+func (r *cTATDashboardFilterResolver) DivisionFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []*models.CTATDashboardCMMIGroupFilter) error {
+	panic(fmt.Errorf("not implemented: DivisionFilter - divisionFilter"))
+}
+
 // ModelFilter is the resolver for the modelFilter field.
 func (r *cTATDashboardFilterResolver) ModelFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []uuid.UUID) error {
 	panic(fmt.Errorf("not implemented: ModelFilter - modelFilter"))
@@ -38,6 +43,11 @@ func (r *cTATDashboardFilterResolver) ModelFilter(ctx context.Context, obj *mode
 // ContractTypeFilter is the resolver for the contractTypeFilter field.
 func (r *cTATDashboardFilterResolver) ContractTypeFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []models.CTATContractType) error {
 	panic(fmt.Errorf("not implemented: ContractTypeFilter - contractTypeFilter"))
+}
+
+// DateFilter is the resolver for the dateFilter field.
+func (r *cTATDashboardFilterResolver) DateFilter(ctx context.Context, obj *models.CTATDashboardFilter, data models.CTATDashboardRelativeDateFilter) error {
+	panic(fmt.Errorf("not implemented: DateFilter - dateFilter"))
 }
 
 // CTATDashboardFilter returns generated.CTATDashboardFilterResolver implementation.

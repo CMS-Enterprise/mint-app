@@ -3707,8 +3707,10 @@ type WaiverInfoResolver interface {
 }
 
 type CTATDashboardFilterResolver interface {
+	DivisionFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []*models.CTATDashboardCMMIGroupFilter) error
 	ModelFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []uuid.UUID) error
 	ContractTypeFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []models.CTATContractType) error
+	DateFilter(ctx context.Context, obj *models.CTATDashboardFilter, data models.CTATDashboardRelativeDateFilter) error
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -19351,10 +19353,8 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	inputUnmarshalers := func() *graphql.InputUnmarshalerIndex {
 		return graphql.NewInputUnmarshalerIndex(
 			graphql.NewInputUnmarshaler("CTATAdminUpdateInput", ec.unmarshalInputCTATAdminUpdateInput),
-			graphql.NewInputUnmarshaler("CTATDashboardCMMIFilter", ec.unmarshalInputCTATDashboardCMMIFilter),
 			graphql.NewInputUnmarshaler("CTATDashboardCMMIGroupFilter", ec.unmarshalInputCTATDashboardCMMIGroupFilter),
 			graphql.NewInputUnmarshaler("CTATDashboardFilter", ec.unmarshalInputCTATDashboardFilter),
-			graphql.NewInputUnmarshaler("CTATDashboardSubmissionDateFilter", ec.unmarshalInputCTATDashboardSubmissionDateFilter),
 			graphql.NewInputUnmarshaler("CTATDiscussionInput", ec.unmarshalInputCTATDiscussionInput),
 			graphql.NewInputUnmarshaler("CTATRequestDocumentInput", ec.unmarshalInputCTATRequestDocumentInput),
 			graphql.NewInputUnmarshaler("CTATRequestInput", ec.unmarshalInputCTATRequestInput),
@@ -20455,24 +20455,16 @@ type EnumTranslation {
   CURRENT_QUARTER
   CURRENT_CALENDAR_YEAR
   ALL_TIME
-  CUSTOM_DATE_RANGE
 }
 
 """
 Input for filtering CTAT Dashboard data
 """
 input CTATDashboardFilter {
-  divisionFilter: CTATDashboardCMMIFilter
+  divisionFilter: [CTATDashboardCMMIGroupFilter!]!
   modelFilter: [UUID!]
   contractTypeFilter: [CTATContractType!]
-  dateFilter: CTATDashboardSubmissionDateFilter
-}
-
-"""
-Input for filtering on CMMI Groups/Divisions
-"""
-input CTATDashboardCMMIFilter {
-  groups: [CTATDashboardCMMIGroupFilter!]!
+  dateFilter: CTATDashboardRelativeDateFilter!
 }
 
 """
@@ -20484,15 +20476,6 @@ input CTATDashboardCMMIGroupFilter {
   Use an empty list when group is OTHER, since those requests have no division.
   """
   divisions: [CTATCMMIDivisionOption!]!
-}
-
-"""
-Input for date filtering
-"""
-input CTATDashboardSubmissionDateFilter {
-  selection: CTATDashboardRelativeDateFilter!
-  startDate: Time
-  endDate: Time
 }
 
 # placeholders
@@ -104883,48 +104866,6 @@ func UnmarshalCTATAdminUpdateInput(ctx context.Context, raw any) (map[string]any
 	return out, err
 }
 
-func (ec *executionContext) unmarshalInputCTATDashboardCMMIFilter(ctx context.Context, obj any) (models.CTATDashboardCMMIFilter, error) {
-	var it models.CTATDashboardCMMIFilter
-	if obj == nil {
-		return it, nil
-	}
-
-	asMap := map[string]any{}
-	for k, v := range obj.(map[string]any) {
-		asMap[k] = v
-	}
-
-	fieldsInOrder := [...]string{"groups"}
-	for _, k := range fieldsInOrder {
-		v, ok := asMap[k]
-		if !ok {
-			continue
-		}
-		switch k {
-		case "groups":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("groups"))
-			data, err := ec.unmarshalNCTATDashboardCMMIGroupFilter2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Groups = data
-		}
-	}
-	return it, nil
-}
-
-// UnmarshalCTATDashboardCMMIFilter unmarshals raw into the CTATDashboardCMMIFilter input type, using the
-// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
-// object that was not passed as a field argument.
-//
-// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
-// and the returned error says so.
-func UnmarshalCTATDashboardCMMIFilter(ctx context.Context, raw any) (models.CTATDashboardCMMIFilter, error) {
-	var out models.CTATDashboardCMMIFilter
-	err := graphql.UnmarshalNamedInputFromContext(ctx, "CTATDashboardCMMIFilter", raw, &out)
-	return out, err
-}
-
 func (ec *executionContext) unmarshalInputCTATDashboardCMMIGroupFilter(ctx context.Context, obj any) (models.CTATDashboardCMMIGroupFilter, error) {
 	var it models.CTATDashboardCMMIGroupFilter
 	if obj == nil {
@@ -104994,11 +104935,13 @@ func (ec *executionContext) unmarshalInputCTATDashboardFilter(ctx context.Contex
 		switch k {
 		case "divisionFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("divisionFilter"))
-			data, err := ec.unmarshalOCTATDashboardCMMIFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIFilter(ctx, v)
+			data, err := ec.unmarshalNCTATDashboardCMMIGroupFilter2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.DivisionFilter = data
+			if err = ec.Resolvers.CTATDashboardFilter().DivisionFilter(ctx, &it, data); err != nil {
+				return it, err
+			}
 		case "modelFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modelFilter"))
 			data, err := ec.unmarshalOUUID2ᚕgithubᚗcomᚋgoogleᚋuuidᚐUUIDᚄ(ctx, v)
@@ -105019,11 +104962,13 @@ func (ec *executionContext) unmarshalInputCTATDashboardFilter(ctx context.Contex
 			}
 		case "dateFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("dateFilter"))
-			data, err := ec.unmarshalOCTATDashboardSubmissionDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardSubmissionDateFilter(ctx, v)
+			data, err := ec.unmarshalNCTATDashboardRelativeDateFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.DateFilter = data
+			if err = ec.Resolvers.CTATDashboardFilter().DateFilter(ctx, &it, data); err != nil {
+				return it, err
+			}
 		}
 	}
 	return it, nil
@@ -105038,62 +104983,6 @@ func (ec *executionContext) unmarshalInputCTATDashboardFilter(ctx context.Contex
 func UnmarshalCTATDashboardFilter(ctx context.Context, raw any) (models.CTATDashboardFilter, error) {
 	var out models.CTATDashboardFilter
 	err := graphql.UnmarshalNamedInputFromContext(ctx, "CTATDashboardFilter", raw, &out)
-	return out, err
-}
-
-func (ec *executionContext) unmarshalInputCTATDashboardSubmissionDateFilter(ctx context.Context, obj any) (models.CTATDashboardSubmissionDateFilter, error) {
-	var it models.CTATDashboardSubmissionDateFilter
-	if obj == nil {
-		return it, nil
-	}
-
-	asMap := map[string]any{}
-	for k, v := range obj.(map[string]any) {
-		asMap[k] = v
-	}
-
-	fieldsInOrder := [...]string{"selection", "startDate", "endDate"}
-	for _, k := range fieldsInOrder {
-		v, ok := asMap[k]
-		if !ok {
-			continue
-		}
-		switch k {
-		case "selection":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("selection"))
-			data, err := ec.unmarshalNCTATDashboardRelativeDateFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Selection = data
-		case "startDate":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("startDate"))
-			data, err := ec.unmarshalOTime2ᚖtimeᚐTime(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.StartDate = data
-		case "endDate":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("endDate"))
-			data, err := ec.unmarshalOTime2ᚖtimeᚐTime(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.EndDate = data
-		}
-	}
-	return it, nil
-}
-
-// UnmarshalCTATDashboardSubmissionDateFilter unmarshals raw into the CTATDashboardSubmissionDateFilter input type, using the
-// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
-// object that was not passed as a field argument.
-//
-// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
-// and the returned error says so.
-func UnmarshalCTATDashboardSubmissionDateFilter(ctx context.Context, raw any) (models.CTATDashboardSubmissionDateFilter, error) {
-	var out models.CTATDashboardSubmissionDateFilter
-	err := graphql.UnmarshalNamedInputFromContext(ctx, "CTATDashboardSubmissionDateFilter", raw, &out)
 	return out, err
 }
 
@@ -135118,27 +135007,11 @@ func (ec *executionContext) marshalOCTATContractType2ᚖgithubᚗcomᚋcmsᚑent
 	return res
 }
 
-func (ec *executionContext) unmarshalOCTATDashboardCMMIFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIFilter(ctx context.Context, v any) (*models.CTATDashboardCMMIFilter, error) {
-	if v == nil {
-		return nil, nil
-	}
-	res, err := ec.unmarshalInputCTATDashboardCMMIFilter(ctx, v)
-	return &res, graphql.ErrorOnPath(ctx, err)
-}
-
 func (ec *executionContext) unmarshalOCTATDashboardFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardFilter(ctx context.Context, v any) (*models.CTATDashboardFilter, error) {
 	if v == nil {
 		return nil, nil
 	}
 	res, err := ec.unmarshalInputCTATDashboardFilter(ctx, v)
-	return &res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) unmarshalOCTATDashboardSubmissionDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardSubmissionDateFilter(ctx context.Context, v any) (*models.CTATDashboardSubmissionDateFilter, error) {
-	if v == nil {
-		return nil, nil
-	}
-	res, err := ec.unmarshalInputCTATDashboardSubmissionDateFilter(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 

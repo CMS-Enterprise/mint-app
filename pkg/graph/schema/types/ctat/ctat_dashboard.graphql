@@ -4,24 +4,16 @@ enum CTATDashboardRelativeDateFilter {
   CURRENT_QUARTER
   CURRENT_CALENDAR_YEAR
   ALL_TIME
-  CUSTOM_DATE_RANGE
 }
 
 """
 Input for filtering CTAT Dashboard data
 """
 input CTATDashboardFilter {
-  divisionFilter: CTATDashboardCMMIFilter
+  divisionFilter: [CTATDashboardCMMIGroupFilter!]!
   modelFilter: [UUID!]
   contractTypeFilter: [CTATContractType!]
-  dateFilter: CTATDashboardSubmissionDateFilter
-}
-
-"""
-Input for filtering on CMMI Groups/Divisions
-"""
-input CTATDashboardCMMIFilter {
-  groups: [CTATDashboardCMMIGroupFilter!]!
+  dateFilter: CTATDashboardRelativeDateFilter!
 }
 
 """
@@ -33,15 +25,6 @@ input CTATDashboardCMMIGroupFilter {
   Use an empty list when group is OTHER, since those requests have no division.
   """
   divisions: [CTATCMMIDivisionOption!]!
-}
-
-"""
-Input for date filtering
-"""
-input CTATDashboardSubmissionDateFilter {
-  selection: CTATDashboardRelativeDateFilter!
-  startDate: Time
-  endDate: Time
 }
 
 # placeholders
