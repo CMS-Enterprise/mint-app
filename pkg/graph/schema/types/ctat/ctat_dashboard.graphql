@@ -47,6 +47,9 @@ input CTATDashboardSubmissionDateFilter {
 # placeholders
 extend type Query {
   currentBacklogSize(input: CTATDashboardFilter): Boolean!
+    @hasRole(role: MINT_ASSESSMENT)
   requestsOverTime(input: CTATDashboardFilter): Boolean!
+    @hasRole(role: MINT_ASSESSMENT)
   requestStatusFunnelView(input: CTATDashboardFilter): Boolean!
+    @hasRole(role: MINT_ASSESSMENT)
 }
