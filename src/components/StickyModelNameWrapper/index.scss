@@ -1,25 +1,33 @@
 @use 'uswds-core' as *;
 @use 'viewports' as *;
 
-.sticky-header-wrapper {
+// Zero-height sticky anchor so toggling the header never shifts page layout
+// (which caused content to jump/flash when scrolling back up)
+.sticky-header-anchor {
   position: sticky;
   top: 48px;
+  height: 0;
   @media screen and (min-width: $desktop) {
     top: 55px;
   }
+}
 
-  // Hidden by default - no opacity, no height, no pointer events
+.sticky-header-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+
   opacity: 0;
-  max-height: 0;
-  overflow: hidden;
+  visibility: hidden;
   pointer-events: none;
-  // Height transitions instantly (imperceptible), opacity fades smoothly
-  transition: opacity 200ms ease-in, max-height 10ms ease-in;
+  // Delay hiding until the fade-out completes
+  transition: opacity 200ms ease-in, visibility 0s linear 200ms;
 
-  // Visible state - fade in smoothly
   &--visible {
     opacity: 1;
-    max-height: 100%;
+    visibility: visible;
     pointer-events: auto;
+    transition: opacity 200ms ease-in, visibility 0s linear 0s;
   }
 }
