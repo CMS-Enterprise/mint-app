@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { useLocation, useParams } from 'react-router-dom';
@@ -72,6 +72,9 @@ import ReadOnlyWaiverAssessmentSurvey from './WaiverAssessmentSurvey';
 import './index.scss';
 
 type GetModelSummaryTypes = GetModelSummaryQuery['modelPlan'];
+
+// Matches the gap Sidenav leaves below the sticky chrome when scrolling to content
+const STICKY_NAV_GAP_PX = 8;
 
 export const readViewGroup = [
   'model-plan',
@@ -272,6 +275,30 @@ const ReadOnly = ({ isHelpArticle }: { isHelpArticle?: boolean }) => {
   const [statusMessage, setStatusMessage] = useState<StatusMessageType | null>(
     null
   );
+
+  // Live bottom edge of the sticky filter banner, so the sticky sidenav/contact
+  // columns never slide under it if it's hidden (flag) or changes height
+  const [stickyNavTop, setStickyNavTop] = useState<number | null>(null);
+
+  const filterBannerRef = useCallback((banner: HTMLDivElement | null) => {
+    if (!banner) return undefined;
+
+    const updateStickyNavTop = () =>
+      setStickyNavTop(
+        parseFloat(window.getComputedStyle(banner).top) +
+          banner.offsetHeight +
+          STICKY_NAV_GAP_PX
+      );
+
+    updateStickyNavTop();
+    const observer = new ResizeObserver(updateStickyNavTop);
+    observer.observe(banner);
+
+    return () => {
+      observer.disconnect();
+      setStickyNavTop(null);
+    };
+  }, []);
 
   const [isFilterViewModalOpen, setIsFilterViewModalOpen] =
     useState<boolean>(false);
@@ -492,6 +519,7 @@ const ReadOnly = ({ isHelpArticle }: { isHelpArticle?: boolean }) => {
             }
             openFilterModal={() => setIsFilterViewModalOpen(true)}
             openExportModal={() => setIsExportModalOpen(true)}
+            ref={filterBannerRef}
           />
         )}
 
@@ -502,7 +530,16 @@ const ReadOnly = ({ isHelpArticle }: { isHelpArticle?: boolean }) => {
           isFilteredView={!!filteredView}
         />
 
-        <div id="scroll-element">
+        <div
+          id="scroll-element"
+          style={
+            stickyNavTop !== null
+              ? ({
+                  '--read-view-sticky-nav-top': `${stickyNavTop}px`
+                } as React.CSSProperties)
+              : undefined
+          }
+        >
           <GridContainer className="model-plan-alert-wrapper">
             {ModelWarning}
           </GridContainer>

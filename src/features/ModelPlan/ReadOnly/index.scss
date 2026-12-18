@@ -36,11 +36,12 @@
       padding-right: 2rem;
     }
   }
-  // Sit below the sticky nav + model name header + filter banner (bottom at 180px) with an 8px gap
+  // --read-view-sticky-nav-top is set from the filter banner's live bottom edge.
+  // Fallback: just below the sticky model name header (bottom at 112px) when the banner is hidden.
   .sticky-nav {
     align-self: start;
     position: sticky;
-    top: 188px;
+    top: var(--read-view-sticky-nav-top, 120px);
   }
 
   .model-plan__model-leads__wrapper {

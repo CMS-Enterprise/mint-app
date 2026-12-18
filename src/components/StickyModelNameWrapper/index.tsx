@@ -46,11 +46,10 @@ interface StickyModelNameWrapperProps {
  *
  * How it works:
  * - Monitors scroll position relative to a trigger element (typically a PageHeading)
- * - Uses a hidden measurement element to calculate the sticky header's height
- * - Shows the sticky header when the trigger element scrolls past the top of the viewport
+ * - Renders the header in a zero-height sticky anchor so showing/hiding it never shifts page layout
+ * - Shows the header once the trigger has scrolled under the nav bar and the anchor is stuck
  * - The sticky header fades in/out smoothly using CSS transitions
  * - Includes a "back to top" button for easy navigation
- * - The header becomes visible when the bottom of the trigger element reaches the sticky header's height from the top
  *
  * Usage:
  * - With custom content:
@@ -77,8 +76,8 @@ const StickyModelNameWrapper = ({
 }: StickyModelNameWrapperProps) => {
   const { t: h } = useTranslation('generalReadOnly');
   const { t: miscellaneousT } = useTranslation('miscellaneous');
-  // Ref for measuring the height of the sticky header (hidden, off-screen)
-  const measurementRef = useRef<HTMLDivElement>(null);
+  // Zero-height sticky anchor that positions the header below the nav bar
+  const anchorRef = useRef<HTMLDivElement>(null);
   const [isStickyHeaderVisible, setIsStickyHeaderVisible] =
     useState<boolean>(false);
 
@@ -87,16 +86,18 @@ const StickyModelNameWrapper = ({
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
     const handleScroll = () => {
-      if (!triggerRef.current || !measurementRef.current) return;
+      if (!triggerRef.current || !anchorRef.current) return;
 
-      const triggerRect = triggerRef.current.getBoundingClientRect();
-      // Use the hidden measurement element to get the height
-      const stickyHeaderHeight = measurementRef.current.offsetHeight;
+      const stickyTop =
+        parseFloat(window.getComputedStyle(anchorRef.current).top) || 0;
+      const triggerBottom = triggerRef.current.getBoundingClientRect().bottom;
+      const anchorTop = anchorRef.current.getBoundingClientRect().top;
 
-      // Show sticky header when the bottom of the trigger element reaches
-      // the sticky header's height from the top of viewport
-      // This ensures smooth transition as the trigger scrolls past
-      setIsStickyHeaderVisible(triggerRect.bottom <= stickyHeaderHeight);
+      // Show only once the trigger has scrolled under the nav bar AND the anchor
+      // is stuck, so the header never fades in mid-page before it sticks
+      setIsStickyHeaderVisible(
+        triggerBottom <= stickyTop && anchorTop <= stickyTop + 1
+      );
     };
 
     // Optimized scroll handler using requestAnimationFrame for smoother performance
@@ -148,7 +149,7 @@ const StickyModelNameWrapper = ({
     return children;
   };
 
-  // Render the sticky header content once for reuse
+  // Sticky header content
   const stickyContent = (
     <GridContainer>
       <div className="display-flex flex-justify show-when-sticky">
@@ -168,40 +169,22 @@ const StickyModelNameWrapper = ({
   );
 
   return (
-    <>
-      {/* Hidden measurement element - always rendered but off-screen for height calculation */}
+    // Sticky header - always rendered but faded in/out smoothly
+    <div ref={anchorRef} className="sticky-header-anchor z-300">
       <div
-        ref={measurementRef}
-        className={classNames('sticky-header-wrapper', className)}
-        style={{
-          position: 'absolute',
-          visibility: 'hidden',
-          top: '-9999px',
-          left: '-9999px',
-          width: '100%'
-        }}
-        aria-hidden="true"
+        className={classNames(
+          'sticky-header-wrapper shadow-2 bg-white',
+          className,
+          {
+            'sticky-header-wrapper--visible': isStickyHeaderVisible
+          }
+        )}
+        aria-hidden={!isStickyHeaderVisible}
+        role="banner"
       >
         {stickyContent}
       </div>
-
-      {/* Sticky header - always rendered but faded in/out smoothly */}
-      <div className="sticky-header-anchor z-300">
-        <div
-          className={classNames(
-            'sticky-header-wrapper shadow-2 bg-white',
-            className,
-            {
-              'sticky-header-wrapper--visible': isStickyHeaderVisible
-            }
-          )}
-          aria-hidden={!isStickyHeaderVisible}
-          role="banner"
-        >
-          {stickyContent}
-        </div>
-      </div>
-    </>
+    </div>
   );
 };
 
