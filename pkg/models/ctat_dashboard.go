@@ -10,12 +10,12 @@ import (
 type CTATDashboardRelativeDateFilter string
 
 const (
-	CTATDashboardRelativeDateFilterPastWeek         CTATDashboardRelativeDateFilter = "PAST_WEEK"
-	CTATDashboardRelativeDateFilterPastMonth        CTATDashboardRelativeDateFilter = "PAST_MONTH"
-	CTATDashboardRelativeDateFilterPastQuarter      CTATDashboardRelativeDateFilter = "PAST_QUARTER"
-	CTATDashboardRelativeDateFilterPastCalendarYear CTATDashboardRelativeDateFilter = "PAST_CALENDAR_YEAR"
-	CTATDashboardRelativeDateFilterAllTime          CTATDashboardRelativeDateFilter = "ALL_TIME"
-	CTATDashboardRelativeDateFilterCustomDateRange  CTATDashboardRelativeDateFilter = "CUSTOM_DATE_RANGE"
+	CTATDashboardRelativeDateFilterCurrentWeek         CTATDashboardRelativeDateFilter = "CURRENT_WEEK"
+	CTATDashboardRelativeDateFilterCurrentMonth        CTATDashboardRelativeDateFilter = "CURRENT_MONTH"
+	CTATDashboardRelativeDateFilterCurrentQuarter      CTATDashboardRelativeDateFilter = "CURRENT_QUARTER"
+	CTATDashboardRelativeDateFilterCurrentCalendarYear CTATDashboardRelativeDateFilter = "CURRENT_CALENDAR_YEAR"
+	CTATDashboardRelativeDateFilterAllTime             CTATDashboardRelativeDateFilter = "ALL_TIME"
+	CTATDashboardRelativeDateFilterCustomDateRange     CTATDashboardRelativeDateFilter = "CUSTOM_DATE_RANGE"
 )
 
 // Input for filtering CTAT Dashboard data

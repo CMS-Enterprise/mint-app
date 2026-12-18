@@ -105,6 +105,7 @@ type ResolverRoot interface {
 	WaiverAssessmentSurvey() WaiverAssessmentSurveyResolver
 	WaiverAssessmentSurveyMarkedCompleteActivityMeta() WaiverAssessmentSurveyMarkedCompleteActivityMetaResolver
 	WaiverInfo() WaiverInfoResolver
+	CTATDashboardFilter() CTATDashboardFilterResolver
 }
 
 type DirectiveRoot struct {
@@ -3703,6 +3704,11 @@ type WaiverAssessmentSurveyMarkedCompleteActivityMetaResolver interface {
 }
 type WaiverInfoResolver interface {
 	Waivers(ctx context.Context, obj *models.WaiverInfo) ([]*models.Waiver, error)
+}
+
+type CTATDashboardFilterResolver interface {
+	ModelFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []uuid.UUID) error
+	ContractTypeFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []models.CTATContractType) error
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -20444,10 +20450,10 @@ type EnumTranslation {
 }
 `, BuiltIn: false},
 	{Name: "../schema/types/ctat/ctat_dashboard.graphql", Input: `enum CTATDashboardRelativeDateFilter {
-  PAST_WEEK
-  PAST_MONTH
-  PAST_QUARTER
-  PAST_CALENDAR_YEAR
+  CURRENT_WEEK
+  CURRENT_MONTH
+  CURRENT_QUARTER
+  CURRENT_CALENDAR_YEAR
   ALL_TIME
   CUSTOM_DATE_RANGE
 }
@@ -20457,8 +20463,8 @@ Input for filtering CTAT Dashboard data
 """
 input CTATDashboardFilter {
   divisionFilter: CTATDashboardCMMIFilter
-  modelFilter: UUID
-  contractTypeFilter: CTATContractType
+  modelFilter: [UUID!]
+  contractTypeFilter: [CTATContractType!]
   dateFilter: CTATDashboardSubmissionDateFilter
 }
 
@@ -104995,18 +105001,22 @@ func (ec *executionContext) unmarshalInputCTATDashboardFilter(ctx context.Contex
 			it.DivisionFilter = data
 		case "modelFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modelFilter"))
-			data, err := ec.unmarshalOUUID2ᚖgithubᚗcomᚋgoogleᚋuuidᚐUUID(ctx, v)
+			data, err := ec.unmarshalOUUID2ᚕgithubᚗcomᚋgoogleᚋuuidᚐUUIDᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.ModelFilter = data
+			if err = ec.Resolvers.CTATDashboardFilter().ModelFilter(ctx, &it, data); err != nil {
+				return it, err
+			}
 		case "contractTypeFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("contractTypeFilter"))
-			data, err := ec.unmarshalOCTATContractType2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx, v)
+			data, err := ec.unmarshalOCTATContractType2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractTypeᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.ContractTypeFilter = data
+			if err = ec.Resolvers.CTATDashboardFilter().ContractTypeFilter(ctx, &it, data); err != nil {
+				return it, err
+			}
 		case "dateFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("dateFilter"))
 			data, err := ec.unmarshalOCTATDashboardSubmissionDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardSubmissionDateFilter(ctx, v)
@@ -129859,6 +129869,21 @@ func (ec *executionContext) marshalNCTATCMMIGroupOption2githubᚗcomᚋcmsᚑent
 	return res
 }
 
+func (ec *executionContext) unmarshalNCTATContractType2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx context.Context, v any) (models.CTATContractType, error) {
+	tmp, err := graphql.UnmarshalString(v)
+	res := models.CTATContractType(tmp)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNCTATContractType2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx context.Context, sel ast.SelectionSet, v models.CTATContractType) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalString(string(v))
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "CTATContractType!")
+	}
+	return res
+}
+
 func (ec *executionContext) unmarshalNCTATDashboardCMMIGroupFilter2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx context.Context, v any) ([]*models.CTATDashboardCMMIGroupFilter, error) {
 	vSlice := graphql.CoerceList(v)
 	var err error
@@ -135036,6 +135061,42 @@ func (ec *executionContext) marshalOCTATContractActivityType2ᚖgithubᚗcomᚋc
 	_ = ctx
 	res := graphql.MarshalString(string(*v))
 	return res
+}
+
+func (ec *executionContext) unmarshalOCTATContractType2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractTypeᚄ(ctx context.Context, v any) ([]models.CTATContractType, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.CTATContractType, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNCTATContractType2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOCTATContractType2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractTypeᚄ(ctx context.Context, sel ast.SelectionSet, v []models.CTATContractType) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNCTATContractType2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) unmarshalOCTATContractType2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx context.Context, v any) (*models.CTATContractType, error) {

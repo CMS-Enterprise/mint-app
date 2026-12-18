@@ -359,19 +359,19 @@ export type CtatDashboardCmmiGroupFilter = {
 
 /** Input for filtering CTAT Dashboard data */
 export type CtatDashboardFilter = {
-  contractTypeFilter?: InputMaybe<CtatContractType>;
+  contractTypeFilter?: InputMaybe<Array<CtatContractType>>;
   dateFilter?: InputMaybe<CtatDashboardSubmissionDateFilter>;
   divisionFilter?: InputMaybe<CtatDashboardCmmiFilter>;
-  modelFilter?: InputMaybe<Scalars['UUID']['input']>;
+  modelFilter?: InputMaybe<Array<Scalars['UUID']['input']>>;
 };
 
 export enum CtatDashboardRelativeDateFilter {
   ALL_TIME = 'ALL_TIME',
-  CUSTOM_DATE_RANGE = 'CUSTOM_DATE_RANGE',
-  PAST_CALENDAR_YEAR = 'PAST_CALENDAR_YEAR',
-  PAST_MONTH = 'PAST_MONTH',
-  PAST_QUARTER = 'PAST_QUARTER',
-  PAST_WEEK = 'PAST_WEEK'
+  CURRENT_CALENDAR_YEAR = 'CURRENT_CALENDAR_YEAR',
+  CURRENT_MONTH = 'CURRENT_MONTH',
+  CURRENT_QUARTER = 'CURRENT_QUARTER',
+  CURRENT_WEEK = 'CURRENT_WEEK',
+  CUSTOM_DATE_RANGE = 'CUSTOM_DATE_RANGE'
 }
 
 /** Input for date filtering */

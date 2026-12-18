@@ -1,8 +1,8 @@
 enum CTATDashboardRelativeDateFilter {
-  PAST_WEEK
-  PAST_MONTH
-  PAST_QUARTER
-  PAST_CALENDAR_YEAR
+  CURRENT_WEEK
+  CURRENT_MONTH
+  CURRENT_QUARTER
+  CURRENT_CALENDAR_YEAR
   ALL_TIME
   CUSTOM_DATE_RANGE
 }
@@ -12,8 +12,8 @@ Input for filtering CTAT Dashboard data
 """
 input CTATDashboardFilter {
   divisionFilter: CTATDashboardCMMIFilter
-  modelFilter: UUID
-  contractTypeFilter: CTATContractType
+  modelFilter: [UUID!]
+  contractTypeFilter: [CTATContractType!]
   dateFilter: CTATDashboardSubmissionDateFilter
 }
 
