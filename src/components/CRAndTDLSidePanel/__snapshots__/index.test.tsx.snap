@@ -22,7 +22,7 @@ exports[`The CRAndTDLSidePanel component > renders TDL without crashing (flag di
         <p
           class="text-bold"
         >
-          TDL Status:
+          TDL status:
         </p>
         <p>
           Test Status

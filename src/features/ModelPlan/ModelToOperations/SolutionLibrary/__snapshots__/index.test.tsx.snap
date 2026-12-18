@@ -124,7 +124,7 @@ exports[`SolutionLibrary Component > renders correctly and matches snapshot 1`] 
                 data-testid="label"
                 for="help-articles-search"
               >
-                Search Table
+                Search table
               </label>
               <input
                 class="usa-input"

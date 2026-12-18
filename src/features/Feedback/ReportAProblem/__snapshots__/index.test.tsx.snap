@@ -206,7 +206,7 @@ exports[`Report a problem form > matches snapshot 1`] = `
                     class="usa-radio__label"
                     for="report-a-problem-section-READ_VIEW"
                   >
-                    Model Plan Read View
+                    Model Plan read view
                   </label>
                 </div>
                 <div

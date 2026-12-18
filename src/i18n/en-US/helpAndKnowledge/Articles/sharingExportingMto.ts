@@ -45,7 +45,7 @@ To share, complete the following fields in the form:`,
   },
   step5: {
     heading: 'Click “Share” or “Export”',
-    text: 'If you have chosen to share your content, click the button labeled “Share”. From the Share screen, you may also choose to click the button labeled “Copy link to Read View”. This will copy a link to your MTO content to your clipboard, allowing you to paste that link in other situations such as email, Slack, or another chat tool. If you have chosen to export, click the button labeled “Export”. If at any time you change your mind, you may click the “Cancel” button or the X icon in the top right corner to close the pop-up without sharing or exporting.'
+    text: 'If you have chosen to share your content, click the button labeled “Share”. From the Share screen, you may also choose to click the button labeled “Copy link to read view”. This will copy a link to your MTO content to your clipboard, allowing you to paste that link in other situations such as email, Slack, or another chat tool. If you have chosen to export, click the button labeled “Export”. If at any time you change your mind, you may click the “Cancel” button or the X icon in the top right corner to close the pop-up without sharing or exporting.'
   },
   fromReadView: 'From the read view',
   readViewStep1: {
@@ -65,10 +65,10 @@ To share, complete the following fields in the form:`,
   readViewStep3: {
     heading: 'Click the “Share or export” button',
     altText:
-      'A screenshot of the Read View header area for a model, showing various actions including the ability to share or export',
-    text: 'From the Read View of your model, click the button labeled “Share or export”. You can find it below the header area on the right side of the filter bar, next to the button labeled “Filter”.',
+      'A screenshot of the read view header area for a model, showing various actions including the ability to share or export',
+    text: 'From the read view of your model, click the button labeled “Share or export”. You can find it below the header area on the right side of the filter bar, next to the button labeled “Filter”.',
     caption:
-      'Image caption: A screenshot of the Read View header area for a model, showing various actions including the ability to share or export.'
+      'Image caption: A screenshot of the read view header area for a model, showing various actions including the ability to share or export.'
   },
   readViewStep4: {
     heading: 'Choose share or export and complete the content in the form',
@@ -90,7 +90,7 @@ To share, complete the following fields in the form:`,
   },
   readViewStep5: {
     heading: 'Click “Share” or “Export”',
-    text: 'If you have chosen to share your content, click the button labeled “Share”. From the Share screen, you may also choose to click the button labeled “Copy link to Read View”. This will copy a link to your MTO content to your clipboard, allowing you to paste that link in other situations such as email, Slack, or another chat tool. If you have chosen to export, click the button labeled “Export”. If at any time you change your mind, you may click the “Cancel” button or the X icon in the top right corner to close the pop-up without sharing or exporting.'
+    text: 'If you have chosen to share your content, click the button labeled “Share”. From the Share screen, you may also choose to click the button labeled “Copy link to read view”. This will copy a link to your MTO content to your clipboard, allowing you to paste that link in other situations such as email, Slack, or another chat tool. If you have chosen to export, click the button labeled “Export”. If at any time you change your mind, you may click the “Cancel” button or the X icon in the top right corner to close the pop-up without sharing or exporting.'
   }
 };
 

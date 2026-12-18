@@ -112,7 +112,7 @@ exports[`HKC Waiver library Component > renders correctly and matches snapshot 1
             data-testid="label"
             for="waiver-library-table-search"
           >
-            Search Table
+            Search table
           </label>
           <input
             class="usa-input height-5"

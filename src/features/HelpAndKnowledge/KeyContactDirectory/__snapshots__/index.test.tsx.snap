@@ -58,7 +58,7 @@ exports[`KeyContactDirectory > matches snapshot 1`] = `
             data-testid="label"
             for="key-contact-directory-table-search"
           >
-            Search Table
+            Search table
           </label>
           <input
             class="usa-input"

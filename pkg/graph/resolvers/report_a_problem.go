@@ -61,7 +61,7 @@ func humanizeSection(section *model.ReportAProblemSection, sectionOther *string)
 
 	switch *section {
 	case model.ReportAProblemSectionReadView:
-		return "Model Plan Read View"
+		return "Model Plan read view"
 	case model.ReportAProblemSectionTaskList:
 		return "Model Plan"
 	case model.ReportAProblemSectionItSolutions:

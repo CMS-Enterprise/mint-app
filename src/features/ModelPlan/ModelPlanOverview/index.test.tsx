@@ -56,7 +56,7 @@ describe('Read Only Model Plan Overivew', () => {
     await waitFor(() => {
       expect(screen.getByTestId('model-plan-overview')).toBeInTheDocument();
       expect(
-        screen.getByText('CMMI Models and Demonstrations')
+        screen.getByText('CMMI models and demonstrations')
       ).toBeInTheDocument();
       expect(screen.getByText('All models')).toBeInTheDocument();
     });

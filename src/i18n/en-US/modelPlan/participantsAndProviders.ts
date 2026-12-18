@@ -26,9 +26,9 @@ export const participantsAndProviders: TranslationParticipantsAndProviders = {
       COMMERCIAL_PAYERS: 'Commercial payers',
       COMMUNITY_BASED_ORGANIZATIONS: 'Community-based organizations (CBO)',
       CONVENER: 'Convener',
-      ENTITIES: 'Legal Entities',
+      ENTITIES: 'Legal entities',
       MEDICAID_MANAGED_CARE_ORGANIZATIONS:
-        'Medicaid Managed Care organizations',
+        'Medicaid managed care organizations',
       MEDICAID_PROVIDERS: 'Medicaid providers',
       MEDICARE_ADVANTAGE_PLANS: 'Medicare Advantage plans',
       MEDICARE_ADVANTAGE_PRESCRIPTION_DRUG_PLANS:
@@ -629,8 +629,8 @@ export const participantsAndProviders: TranslationParticipantsAndProviders = {
     formType: TranslationFormType.CHECKBOX,
     order: 4.02,
     options: {
-      SURETY_BOND: 'Surety Bond',
-      LETTER_OF_CREDIT: 'Letter of Credit',
+      SURETY_BOND: 'Surety bond',
+      LETTER_OF_CREDIT: 'Letter of credit',
       ESCROW: 'Escrow',
       OTHER: 'Other'
     },
@@ -1180,8 +1180,8 @@ export const participantsAndProvidersMisc: Record<string, string | object> = {
     table: {
       caption: 'Below is a list of existing provider/supplier types.',
       headers: {
-        providerType: 'Provider Type',
-        specialtyCode: 'Specialty Code',
+        providerType: 'Provider type',
+        specialtyCode: 'Specialty code',
         description: {
           PROVIDER_TYPES_INSTITUTIONAL: 'Description',
           PHYSICIANS:

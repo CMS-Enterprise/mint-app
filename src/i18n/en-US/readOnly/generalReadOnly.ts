@@ -51,8 +51,8 @@ const generalReadOnly = {
       'There was an error emailing this Model Plan to the specified recipients.',
     shareAlert:
       'At least one selected individual is external to the CMS organization. Please be sure they should see the information you’re sharing before proceeding.',
-    copyLinkReadView: 'Copy link to Read View',
-    copyLinkFilteredReadView: 'Copy link to filtered Read View',
+    copyLinkReadView: 'Copy link to read view',
+    copyLinkFilteredReadView: 'Copy link to filtered read view',
     cancel: 'Cancel',
     export: 'Export',
     exportPlan: 'Export this Model Plan',
