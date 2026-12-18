@@ -3,6 +3,7 @@ import { Controller, FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  Button,
   Fieldset,
   Form,
   FormGroup,
@@ -216,6 +217,18 @@ const ActiveModelWaivers = () => {
                         {questionConfig.sublabel}
                       </p>
                     )}
+
+                    <Button
+                      type="button"
+                      data-testid="which-waivers-apply-button"
+                      className="margin-y-05 line-height-sans-5 deep-underline"
+                      unstyled
+                      onClick={() => {}}
+                    >
+                      {waiverAssessmentSurveyMiscT(
+                        'activeModelWaivers.whichWaiversApply'
+                      )}
+                    </Button>
 
                     <Controller
                       name={

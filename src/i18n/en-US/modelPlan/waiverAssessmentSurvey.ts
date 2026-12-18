@@ -758,7 +758,8 @@ const waiverAssessmentSurveyMisc = {
   activeModelWaivers: {
     heading: 'Categories of active waivers',
     description:
-      'The following questions will help us rule out waivers that may not be applicable to your model, reducing the total number of questions you need to answer to complete this survey. The waivers you select using these questions are all currently used in active models.'
+      'The following questions will help us rule out waivers that may not be applicable to your model, reducing the total number of questions you need to answer to complete this survey. The waivers you select using these questions are all currently used in active models.',
+    whichWaiversApply: 'Which active waivers does this question apply to?'
   },
   availableWaivers: {
     heading: 'Available waivers',

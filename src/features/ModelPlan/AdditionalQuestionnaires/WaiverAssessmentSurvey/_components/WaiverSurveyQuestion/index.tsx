@@ -164,7 +164,7 @@ const WaiverSurveyQuestion = ({
                       const selectedVal = e.target.value;
 
                       childField.onChange(
-                        selectedVal === 'default' ? '' : selectedVal
+                        selectedVal === 'default' ? null : selectedVal
                       );
 
                       if (

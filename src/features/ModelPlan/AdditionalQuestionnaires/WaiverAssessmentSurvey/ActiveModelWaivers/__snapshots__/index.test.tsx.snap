@@ -48,6 +48,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Does your model modify Medicare shared savings programs?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -117,6 +124,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Does your model bundle payments?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -245,6 +259,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Does your model offer risk sharing arrangements?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -319,6 +340,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 For example: telehealth, at home
               </p>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -393,6 +421,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 For example: Nurse Practitioner (NP)/Physician’s Assistant (PA) flexibility, Community Health Worker (CHW) inclusion, etc.
               </p>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -526,6 +561,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 For example: diabetic shoes
               </p>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -654,6 +696,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Will your model be modifying quality measurements or payments via waivers?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -787,6 +836,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Not including duals.
               </p>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -856,6 +912,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Does your model impact home- and community-based service payments?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -984,6 +1047,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Does your model impact managed care waivers?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -1112,6 +1182,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Will your model offer safe harbor protection of patient incentives (including reduced cost-sharing or additional services)?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -1181,6 +1258,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Will your model offer safe harbor protection related to expenses or remuneration?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
