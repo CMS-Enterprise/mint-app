@@ -200,7 +200,7 @@ const ActiveModelWaivers = () => {
                 {questionConfigs.map(questionConfig => (
                   <FormGroup
                     key={questionConfig.gqlField}
-                    className="margin-top-0 margin-bottom-2"
+                    className="margin-top-0 margin-bottom-3"
                   >
                     <Label
                       htmlFor={`${convertCamelCaseToKebabCase(

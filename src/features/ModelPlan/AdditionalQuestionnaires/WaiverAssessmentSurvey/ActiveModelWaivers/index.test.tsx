@@ -40,7 +40,9 @@ describe('ActiveModelWaivers Component', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Active model waivers')).toBeInTheDocument();
+      expect(
+        screen.getByText('Categories of active waivers')
+      ).toBeInTheDocument();
     });
 
     expect(
@@ -49,7 +51,9 @@ describe('ActiveModelWaivers Component', () => {
       )
     ).toBeInTheDocument();
 
-    expect(screen.getByText('Available waivers')).toBeInTheDocument();
+    expect(
+      screen.getByText('Categories of active waivers')
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /next/i }));
 
@@ -70,7 +74,9 @@ describe('ActiveModelWaivers Component', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Active model waivers')).toBeInTheDocument();
+      expect(
+        screen.getByText('Categories of active waivers')
+      ).toBeInTheDocument();
     });
 
     expect(asFragment()).toMatchSnapshot();
