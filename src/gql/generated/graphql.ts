@@ -355,7 +355,7 @@ export type CtatDashboardCmmiGroupFilter = {
 /** Input for filtering CTAT Dashboard data */
 export type CtatDashboardFilter = {
   contractTypeFilter?: InputMaybe<Array<CtatContractType>>;
-  dateFilter: CtatDashboardRelativeDateFilter;
+  dateFilter?: InputMaybe<CtatDashboardRelativeDateFilter>;
   divisionFilter: Array<CtatDashboardCmmiGroupFilter>;
   modelFilter?: InputMaybe<Array<Scalars['UUID']['input']>>;
 };

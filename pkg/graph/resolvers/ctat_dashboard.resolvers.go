@@ -9,9 +9,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/google/uuid"
-
-	"github.com/cms-enterprise/mint-app/pkg/graph/generated"
 	"github.com/cms-enterprise/mint-app/pkg/models"
 )
 
@@ -29,30 +26,3 @@ func (r *queryResolver) RequestsOverTime(ctx context.Context, input *models.CTAT
 func (r *queryResolver) RequestStatusFunnelView(ctx context.Context, input *models.CTATDashboardFilter) (bool, error) {
 	panic(fmt.Errorf("not implemented: RequestStatusFunnelView - requestStatusFunnelView"))
 }
-
-// DivisionFilter is the resolver for the divisionFilter field.
-func (r *cTATDashboardFilterResolver) DivisionFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []*models.CTATDashboardCMMIGroupFilter) error {
-	panic(fmt.Errorf("not implemented: DivisionFilter - divisionFilter"))
-}
-
-// ModelFilter is the resolver for the modelFilter field.
-func (r *cTATDashboardFilterResolver) ModelFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []uuid.UUID) error {
-	panic(fmt.Errorf("not implemented: ModelFilter - modelFilter"))
-}
-
-// ContractTypeFilter is the resolver for the contractTypeFilter field.
-func (r *cTATDashboardFilterResolver) ContractTypeFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []models.CTATContractType) error {
-	panic(fmt.Errorf("not implemented: ContractTypeFilter - contractTypeFilter"))
-}
-
-// DateFilter is the resolver for the dateFilter field.
-func (r *cTATDashboardFilterResolver) DateFilter(ctx context.Context, obj *models.CTATDashboardFilter, data models.CTATDashboardRelativeDateFilter) error {
-	panic(fmt.Errorf("not implemented: DateFilter - dateFilter"))
-}
-
-// CTATDashboardFilter returns generated.CTATDashboardFilterResolver implementation.
-func (r *Resolver) CTATDashboardFilter() generated.CTATDashboardFilterResolver {
-	return &cTATDashboardFilterResolver{r}
-}
-
-type cTATDashboardFilterResolver struct{ *Resolver }

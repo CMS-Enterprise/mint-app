@@ -105,7 +105,6 @@ type ResolverRoot interface {
 	WaiverAssessmentSurvey() WaiverAssessmentSurveyResolver
 	WaiverAssessmentSurveyMarkedCompleteActivityMeta() WaiverAssessmentSurveyMarkedCompleteActivityMetaResolver
 	WaiverInfo() WaiverInfoResolver
-	CTATDashboardFilter() CTATDashboardFilterResolver
 }
 
 type DirectiveRoot struct {
@@ -3704,13 +3703,6 @@ type WaiverAssessmentSurveyMarkedCompleteActivityMetaResolver interface {
 }
 type WaiverInfoResolver interface {
 	Waivers(ctx context.Context, obj *models.WaiverInfo) ([]*models.Waiver, error)
-}
-
-type CTATDashboardFilterResolver interface {
-	DivisionFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []*models.CTATDashboardCMMIGroupFilter) error
-	ModelFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []uuid.UUID) error
-	ContractTypeFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []models.CTATContractType) error
-	DateFilter(ctx context.Context, obj *models.CTATDashboardFilter, data models.CTATDashboardRelativeDateFilter) error
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -20464,7 +20456,7 @@ input CTATDashboardFilter {
   divisionFilter: [CTATDashboardCMMIGroupFilter!]!
   modelFilter: [UUID!]
   contractTypeFilter: [CTATContractType!]
-  dateFilter: CTATDashboardRelativeDateFilter!
+  dateFilter: CTATDashboardRelativeDateFilter
 }
 
 """
@@ -104936,40 +104928,32 @@ func (ec *executionContext) unmarshalInputCTATDashboardFilter(ctx context.Contex
 		switch k {
 		case "divisionFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("divisionFilter"))
-			data, err := ec.unmarshalNCTATDashboardCMMIGroupFilter2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx, v)
+			data, err := ec.unmarshalNCTATDashboardCMMIGroupFilter2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			if err = ec.Resolvers.CTATDashboardFilter().DivisionFilter(ctx, &it, data); err != nil {
-				return it, err
-			}
+			it.DivisionFilter = data
 		case "modelFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modelFilter"))
 			data, err := ec.unmarshalOUUID2ᚕgithubᚗcomᚋgoogleᚋuuidᚐUUIDᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			if err = ec.Resolvers.CTATDashboardFilter().ModelFilter(ctx, &it, data); err != nil {
-				return it, err
-			}
+			it.ModelFilter = data
 		case "contractTypeFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("contractTypeFilter"))
 			data, err := ec.unmarshalOCTATContractType2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractTypeᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			if err = ec.Resolvers.CTATDashboardFilter().ContractTypeFilter(ctx, &it, data); err != nil {
-				return it, err
-			}
+			it.ContractTypeFilter = data
 		case "dateFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("dateFilter"))
-			data, err := ec.unmarshalNCTATDashboardRelativeDateFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx, v)
+			data, err := ec.unmarshalOCTATDashboardRelativeDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			if err = ec.Resolvers.CTATDashboardFilter().DateFilter(ctx, &it, data); err != nil {
-				return it, err
-			}
+			it.DateFilter = data
 		}
 	}
 	return it, nil
@@ -129774,38 +129758,23 @@ func (ec *executionContext) marshalNCTATContractType2githubᚗcomᚋcmsᚑenterp
 	return res
 }
 
-func (ec *executionContext) unmarshalNCTATDashboardCMMIGroupFilter2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx context.Context, v any) ([]*models.CTATDashboardCMMIGroupFilter, error) {
+func (ec *executionContext) unmarshalNCTATDashboardCMMIGroupFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx context.Context, v any) (models.CTATDashboardCMMIGroupFilter, error) {
+	res, err := ec.unmarshalInputCTATDashboardCMMIGroupFilter(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNCTATDashboardCMMIGroupFilter2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx context.Context, v any) ([]models.CTATDashboardCMMIGroupFilter, error) {
 	vSlice := graphql.CoerceList(v)
 	var err error
-	res := make([]*models.CTATDashboardCMMIGroupFilter, len(vSlice))
+	res := make([]models.CTATDashboardCMMIGroupFilter, len(vSlice))
 	for i := range vSlice {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNCTATDashboardCMMIGroupFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx, vSlice[i])
+		res[i], err = ec.unmarshalNCTATDashboardCMMIGroupFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx, vSlice[i])
 		if err != nil {
 			return nil, err
 		}
 	}
 	return res, nil
-}
-
-func (ec *executionContext) unmarshalNCTATDashboardCMMIGroupFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx context.Context, v any) (*models.CTATDashboardCMMIGroupFilter, error) {
-	res, err := ec.unmarshalInputCTATDashboardCMMIGroupFilter(ctx, v)
-	return &res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) unmarshalNCTATDashboardRelativeDateFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx context.Context, v any) (models.CTATDashboardRelativeDateFilter, error) {
-	tmp, err := graphql.UnmarshalString(v)
-	res := models.CTATDashboardRelativeDateFilter(tmp)
-	return res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalNCTATDashboardRelativeDateFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx context.Context, sel ast.SelectionSet, v models.CTATDashboardRelativeDateFilter) graphql.Marshaler {
-	_ = sel
-	res := graphql.MarshalString(string(v))
-	if res == graphql.Null {
-		graphql.AddInvalidNullFromMarshaler(ctx, "CTATDashboardRelativeDateFilter!")
-	}
-	return res
 }
 
 func (ec *executionContext) marshalNCTATDiscussion2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDiscussionᚄ(ctx context.Context, sel ast.SelectionSet, v []*models.CTATDiscussion) graphql.Marshaler {
@@ -135014,6 +134983,25 @@ func (ec *executionContext) unmarshalOCTATDashboardFilter2ᚖgithubᚗcomᚋcms�
 	}
 	res, err := ec.unmarshalInputCTATDashboardFilter(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalOCTATDashboardRelativeDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx context.Context, v any) (*models.CTATDashboardRelativeDateFilter, error) {
+	if v == nil {
+		return nil, nil
+	}
+	tmp, err := graphql.UnmarshalString(v)
+	res := models.CTATDashboardRelativeDateFilter(tmp)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOCTATDashboardRelativeDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx context.Context, sel ast.SelectionSet, v *models.CTATDashboardRelativeDateFilter) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	_ = sel
+	_ = ctx
+	res := graphql.MarshalString(string(*v))
+	return res
 }
 
 func (ec *executionContext) unmarshalOCTATRequestDocumentInput2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐCTATRequestDocumentInputᚄ(ctx context.Context, v any) ([]*model.CTATRequestDocumentInput, error) {

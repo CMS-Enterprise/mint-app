@@ -13,7 +13,7 @@ input CTATDashboardFilter {
   divisionFilter: [CTATDashboardCMMIGroupFilter!]!
   modelFilter: [UUID!]
   contractTypeFilter: [CTATContractType!]
-  dateFilter: CTATDashboardRelativeDateFilter!
+  dateFilter: CTATDashboardRelativeDateFilter
 }
 
 """
