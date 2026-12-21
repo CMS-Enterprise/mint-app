@@ -20496,7 +20496,7 @@ enum CTATRequestsOverTimeGranularity {
 Input for filtering CTAT Dashboard data
 """
 input CTATDashboardFilter {
-  divisionFilter: [CTATDashboardCMMIGroupFilter!]!
+  divisionFilter: [CTATDashboardCMMIGroupFilter!]
   modelFilter: [UUID!]
   contractTypeFilter: [CTATContractType!]
   dateFilter: CTATDashboardRelativeDateFilter
@@ -105102,7 +105102,7 @@ func (ec *executionContext) unmarshalInputCTATDashboardFilter(ctx context.Contex
 		switch k {
 		case "divisionFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("divisionFilter"))
-			data, err := ec.unmarshalNCTATDashboardCMMIGroupFilter2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx, v)
+			data, err := ec.unmarshalOCTATDashboardCMMIGroupFilter2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -130013,20 +130013,6 @@ func (ec *executionContext) unmarshalNCTATDashboardCMMIGroupFilter2githubᚗcom�
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNCTATDashboardCMMIGroupFilter2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx context.Context, v any) ([]models.CTATDashboardCMMIGroupFilter, error) {
-	vSlice := graphql.CoerceList(v)
-	var err error
-	res := make([]models.CTATDashboardCMMIGroupFilter, len(vSlice))
-	for i := range vSlice {
-		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNCTATDashboardCMMIGroupFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx, vSlice[i])
-		if err != nil {
-			return nil, err
-		}
-	}
-	return res, nil
-}
-
 func (ec *executionContext) marshalNCTATDiscussion2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDiscussionᚄ(ctx context.Context, sel ast.SelectionSet, v []*models.CTATDiscussion) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
@@ -135267,6 +135253,23 @@ func (ec *executionContext) marshalOCTATContractType2ᚖgithubᚗcomᚋcmsᚑent
 	_ = ctx
 	res := graphql.MarshalString(string(*v))
 	return res
+}
+
+func (ec *executionContext) unmarshalOCTATDashboardCMMIGroupFilter2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx context.Context, v any) ([]models.CTATDashboardCMMIGroupFilter, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.CTATDashboardCMMIGroupFilter, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNCTATDashboardCMMIGroupFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
 }
 
 func (ec *executionContext) unmarshalOCTATDashboardFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardFilter(ctx context.Context, v any) (*models.CTATDashboardFilter, error) {

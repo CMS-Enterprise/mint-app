@@ -17,7 +17,7 @@ enum CTATRequestsOverTimeGranularity {
 Input for filtering CTAT Dashboard data
 """
 input CTATDashboardFilter {
-  divisionFilter: [CTATDashboardCMMIGroupFilter!]!
+  divisionFilter: [CTATDashboardCMMIGroupFilter!]
   modelFilter: [UUID!]
   contractTypeFilter: [CTATContractType!]
   dateFilter: CTATDashboardRelativeDateFilter
