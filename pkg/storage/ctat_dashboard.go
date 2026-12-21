@@ -40,6 +40,11 @@ func CTATDashboardAllTimeGranularity(
 		return model.CTATRequestsOverTimeGranularityWeek, nil
 	}
 
+	// arbitrary choice, 2 months (8 weeks) is the cutoff for when we display weeks vs months
+	if earliest.EarliestSubmittedDts.Before(time.Now().AddDate(0, -2, 0)) {
+		return model.CTATRequestsOverTimeGranularityMonth, nil
+	}
+
 	// The granularity thresholds will use earliest.EarliestSubmittedDts in the next step.
 	return model.CTATRequestsOverTimeGranularityWeek, nil
 }
