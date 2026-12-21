@@ -20,7 +20,7 @@ func (r *queryResolver) CurrentBacklogSize(ctx context.Context, input *models.CT
 
 // RequestsOverTime is the resolver for the requestsOverTime field.
 func (r *queryResolver) RequestsOverTime(ctx context.Context, input *models.CTATDashboardFilter) (*model.RequestsOverTime, error) {
-	panic(fmt.Errorf("not implemented: RequestsOverTime - requestsOverTime"))
+	return RequestsOverTime(ctx, r.store, input)
 }
 
 // RequestStatusFunnelView is the resolver for the requestStatusFunnelView field.
