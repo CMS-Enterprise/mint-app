@@ -140,7 +140,10 @@ const WaiverSurveyQuestion = ({
               {childOptionNoConfig.label}
             </Label>
 
-            <p className="text-base margin-y-1">
+            <p
+              className="text-base margin-y-1"
+              aria-describedby={childOptionNoConfig.sublabel || ''}
+            >
               {childOptionNoConfig.sublabel}
             </p>
 

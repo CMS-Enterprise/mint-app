@@ -175,7 +175,7 @@ describe('The waiver assessment survey Form', () => {
         cy.contains(
           '.read-only-section',
           'Does your model bundle payments?'
-        ).should('contain', 'No, Other');
+        ).should('contain', 'No, Other - Not answered yet');
       });
 
     // The checkbox is disabled since survey is incomplete
