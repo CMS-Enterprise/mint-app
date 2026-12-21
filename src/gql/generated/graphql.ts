@@ -562,6 +562,13 @@ export enum CtatRequestUrgency {
   MEDIUM = 'MEDIUM'
 }
 
+export enum CtatRequestsOverTimeGranularity {
+  DAY = 'DAY',
+  MONTH = 'MONTH',
+  WEEK = 'WEEK',
+  YEAR = 'YEAR'
+}
+
 /** CTATRequestsTableData contains the requests and the request count for the table information for an admin */
 export type CtatRequestsTableData = {
   __typename: 'CTATRequestsTableData';
@@ -5402,7 +5409,7 @@ export type Query = {
   planPayments: PlanPayments;
   planTDL: PlanTdl;
   requestStatusFunnelView: Scalars['Boolean']['output'];
-  requestsOverTime: Scalars['Boolean']['output'];
+  requestsOverTime: RequestsOverTime;
   searchOktaUsers: Array<UserInfo>;
   /**
    * TranslatedAuditCollection returns a collection of translated audits, with access dependant on who is viewing the audits.
@@ -5678,6 +5685,18 @@ export enum ReportAProblemSeverity {
   OTHER = 'OTHER',
   PREVENTED_TASK = 'PREVENTED_TASK'
 }
+
+export type RequestsOverTime = {
+  __typename: 'RequestsOverTime';
+  data: Array<RequestsOverTimeData>;
+  granularity: CtatRequestsOverTimeGranularity;
+};
+
+export type RequestsOverTimeData = {
+  __typename: 'RequestsOverTimeData';
+  count: Scalars['Int']['output'];
+  periodStartDate: Scalars['Time']['output'];
+};
 
 /** A user role associated with a job code */
 export enum Role {

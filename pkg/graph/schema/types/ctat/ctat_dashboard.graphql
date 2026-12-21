@@ -6,6 +6,13 @@ enum CTATDashboardRelativeDateFilter {
   ALL_TIME
 }
 
+enum CTATRequestsOverTimeGranularity {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
 """
 Input for filtering CTAT Dashboard data
 """
@@ -27,11 +34,21 @@ input CTATDashboardCMMIGroupFilter {
   divisions: [CTATCMMIDivisionOption!]!
 }
 
+type RequestsOverTime {
+  granularity: CTATRequestsOverTimeGranularity!
+  data: [RequestsOverTimeData!]!
+}
+
+type RequestsOverTimeData {
+  periodStartDate: Time!
+  count: Int!
+}
+
 # placeholders
 extend type Query {
   currentBacklogSize(input: CTATDashboardFilter): Boolean!
     @hasRole(role: MINT_ASSESSMENT)
-  requestsOverTime(input: CTATDashboardFilter): Boolean!
+  requestsOverTime(input: CTATDashboardFilter): RequestsOverTime!
     @hasRole(role: MINT_ASSESSMENT)
   requestStatusFunnelView(input: CTATDashboardFilter): Boolean!
     @hasRole(role: MINT_ASSESSMENT)

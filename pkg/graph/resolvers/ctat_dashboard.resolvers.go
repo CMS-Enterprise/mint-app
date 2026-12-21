@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/cms-enterprise/mint-app/pkg/graph/model"
 	"github.com/cms-enterprise/mint-app/pkg/models"
 )
 
@@ -18,7 +19,7 @@ func (r *queryResolver) CurrentBacklogSize(ctx context.Context, input *models.CT
 }
 
 // RequestsOverTime is the resolver for the requestsOverTime field.
-func (r *queryResolver) RequestsOverTime(ctx context.Context, input *models.CTATDashboardFilter) (bool, error) {
+func (r *queryResolver) RequestsOverTime(ctx context.Context, input *models.CTATDashboardFilter) (*model.RequestsOverTime, error) {
 	panic(fmt.Errorf("not implemented: RequestsOverTime - requestsOverTime"))
 }
 
