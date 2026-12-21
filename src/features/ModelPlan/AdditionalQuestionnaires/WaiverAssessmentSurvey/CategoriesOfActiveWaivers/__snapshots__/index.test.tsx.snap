@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
+exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
 <DocumentFragment>
   <div
     class="mint-body-normal"
@@ -27,8 +27,8 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
     <div>
       <form
         class="usa-form maxw-none"
-        data-testid="waiver-assessment-survey-active-model-waivers-form"
-        id="waiver-assessment-survey-active-model-waivers-form"
+        data-testid="waiver-assessment-survey-categories-of-active-waivers-form"
+        id="waiver-assessment-survey-categories-of-active-waivers-form"
       >
         <fieldset
           class="usa-fieldset"
@@ -1339,7 +1339,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
             </p>
           </div>
           <div
-            id="waiver-assessment-survey-active-model-waivers-form"
+            id="waiver-assessment-survey-categories-of-active-waivers-form"
           >
             <div
               class="margin-top-6 margin-bottom-3 display-flex"
@@ -1354,7 +1354,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               <button
                 class="usa-button margin-top-0"
                 data-testid="button"
-                id="waiver-assessment-survey-active-model-waivers-form-next-button"
+                id="waiver-assessment-survey-categories-of-active-waivers-form-next-button"
                 type="submit"
               >
                 Next

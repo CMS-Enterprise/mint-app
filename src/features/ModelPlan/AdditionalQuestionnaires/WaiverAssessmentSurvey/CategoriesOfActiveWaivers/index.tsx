@@ -12,9 +12,9 @@ import {
 } from '@trussworks/react-uswds';
 import NotFoundPartial from 'features/NotFound/NotFoundPartial';
 import {
-  GetActiveModelWaiversQuery,
+  GetCategoriesOfActiveWaiversQuery,
   TypedUpdateWaiverAssessmentSurveyDocument,
-  useGetActiveModelWaiversQuery
+  useGetCategoriesOfActiveWaiversQuery
 } from 'gql/generated/graphql';
 
 import ConfirmLeaveRHF from 'components/ConfirmLeave/ConfirmLeaveRHF';
@@ -30,12 +30,15 @@ import { convertCamelCaseToKebabCase } from 'utils/modelPlan';
 
 import WaiverSurveyQuestion from '../_components/WaiverSurveyQuestion';
 
-type ActiveModelWaiversData =
-  GetActiveModelWaiversQuery['modelPlan']['questionnaires']['waiverAssessmentSurvey'];
+type CategoriesOfActiveWaiversData =
+  GetCategoriesOfActiveWaiversQuery['modelPlan']['questionnaires']['waiverAssessmentSurvey'];
 
-type ActiveModelWaiversForm = Omit<ActiveModelWaiversData, '__typename' | 'id'>;
+type CategoriesOfActiveWaiversForm = Omit<
+  CategoriesOfActiveWaiversData,
+  '__typename' | 'id'
+>;
 
-const defaultFormValues: ActiveModelWaiversForm = {
+const defaultFormValues: CategoriesOfActiveWaiversForm = {
   modifiesMedicareSavingsPrograms: null,
   modifiesMedicareSavingsProgramsOther: '',
   modifiesMedicareSavingsProgramsWhyNot: null,
@@ -74,7 +77,7 @@ const defaultFormValues: ActiveModelWaiversForm = {
   offersExpensesRemunerationSafeHarborProtectionWhyNot: null
 };
 
-const ActiveModelWaivers = () => {
+const CategoriesOfActiveWaivers = () => {
   const { t: waiverAssessmentSurveyMiscT } = useTranslation(
     'waiverAssessmentSurveyMisc'
   );
@@ -121,7 +124,7 @@ const ActiveModelWaivers = () => {
 
   const navigate = useNavigate();
 
-  const { data, loading, error } = useGetActiveModelWaiversQuery({
+  const { data, loading, error } = useGetCategoriesOfActiveWaiversQuery({
     variables: {
       id: modelID
     },
@@ -129,7 +132,7 @@ const ActiveModelWaivers = () => {
   });
 
   const mappedFormData = mapDefaultFormValues<
-    ActiveModelWaiversForm & { id?: string }
+    CategoriesOfActiveWaiversForm & { id?: string }
   >(data?.modelPlan?.questionnaires.waiverAssessmentSurvey, {
     ...defaultFormValues,
     id: ''
@@ -137,7 +140,7 @@ const ActiveModelWaivers = () => {
 
   const { id: waiverID, ...formData } = mappedFormData;
 
-  const methods = useForm<ActiveModelWaiversForm>({
+  const methods = useForm<CategoriesOfActiveWaiversForm>({
     values: formData,
     mode: 'onChange'
   });
@@ -145,7 +148,7 @@ const ActiveModelWaivers = () => {
   const { handleSubmit, watch, control } = methods;
 
   const { mutationError, loading: isSubmitting } =
-    useHandleMutation<ActiveModelWaiversForm>(
+    useHandleMutation<CategoriesOfActiveWaiversForm>(
       TypedUpdateWaiverAssessmentSurveyDocument,
       {
         id: waiverID || '',
@@ -167,13 +170,15 @@ const ActiveModelWaivers = () => {
   return (
     <div className="mint-body-normal">
       <FormHeader
-        header={waiverAssessmentSurveyMiscT('activeModelWaivers.heading')}
+        header={waiverAssessmentSurveyMiscT(
+          'categoriesOfActiveWaivers.heading'
+        )}
         currentPage={3}
         totalPages={5}
       />
 
       <p className="margin-top-neg-1 margin-bottom-4 text-base-dark">
-        {waiverAssessmentSurveyMiscT('activeModelWaivers.description')}
+        {waiverAssessmentSurveyMiscT('categoriesOfActiveWaivers.description')}
       </p>
 
       <div>
@@ -185,8 +190,8 @@ const ActiveModelWaivers = () => {
           />
 
           <Form
-            id="waiver-assessment-survey-active-model-waivers-form"
-            data-testid="waiver-assessment-survey-active-model-waivers-form"
+            id="waiver-assessment-survey-categories-of-active-waivers-form"
+            data-testid="waiver-assessment-survey-categories-of-active-waivers-form"
             className="maxw-none"
             onSubmit={handleSubmit(() => {
               navigate(
@@ -226,13 +231,13 @@ const ActiveModelWaivers = () => {
                       onClick={() => {}}
                     >
                       {waiverAssessmentSurveyMiscT(
-                        'activeModelWaivers.whichWaiversApply'
+                        'categoriesOfActiveWaivers.whichWaiversApply'
                       )}
                     </Button>
 
                     <Controller
                       name={
-                        questionConfig.gqlField as keyof ActiveModelWaiversForm
+                        questionConfig.gqlField as keyof CategoriesOfActiveWaiversForm
                       }
                       control={control}
                       render={({ field: { ref, ...field } }) => (
@@ -267,7 +272,7 @@ const ActiveModelWaivers = () => {
               </div>
 
               <FormFooter
-                id="waiver-assessment-survey-active-model-waivers-form"
+                id="waiver-assessment-survey-categories-of-active-waivers-form"
                 homeArea={additionalQuestionnairesT(
                   'saveAndReturnToQuestionnaires'
                 )}
@@ -285,4 +290,4 @@ const ActiveModelWaivers = () => {
   );
 };
 
-export default ActiveModelWaivers;
+export default CategoriesOfActiveWaivers;

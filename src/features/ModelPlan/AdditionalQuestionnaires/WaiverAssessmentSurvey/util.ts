@@ -605,7 +605,7 @@ export const buildWaiverQuestionsSectionsConfig = (
   waiverSurveyQuestions: {
     heading: headings.waiverSurveyQuestions,
     config: questionConfigs.waiverSurveyQuestionsConfig,
-    href: '../active-model-waivers'
+    href: '../categories-of-active-waivers'
   }
 });
 
