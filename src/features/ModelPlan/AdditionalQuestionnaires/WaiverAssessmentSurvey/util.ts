@@ -3,6 +3,7 @@ import {
   GetAllWaiverAssessmentSurveyQuery,
   GetModelPlanQuestionsQuery,
   GetWaiversQuery,
+  NotSelectedReason,
   WaiverSelectionInput
 } from 'gql/generated/graphql';
 
@@ -793,11 +794,34 @@ export const isWaiverSurveyQuestionComplete = (
     return true;
   }
 
+  // A "No" answer may have a specified other field
   if (parentValue === false) {
-    const whyNotField =
-      questionConfig.childRelation?.[Bool.false]?.[0]?.().gqlField;
+    const whyNotConfig = questionConfig.childRelation?.[Bool.false]?.[0]?.();
 
-    return whyNotField ? isSelectedEnum(surveyData[whyNotField]) : false;
+    const whyNotField = whyNotConfig?.gqlField;
+
+    if (!whyNotField) {
+      return false;
+    }
+
+    // For "OTHER" responses, check if specified other field
+    if (surveyData[whyNotField] === 'OTHER') {
+      const optionsRelatedInfoConfig = isTranslationFieldPropertiesWithOptions(
+        whyNotConfig
+      )
+        ? (whyNotConfig.optionsRelatedInfo as
+            Partial<Record<NotSelectedReason, string>> | undefined)
+        : undefined;
+
+      const specifiedOtherField = optionsRelatedInfoConfig?.OTHER;
+
+      return specifiedOtherField
+        ? isNonEmptyString(surveyData[specifiedOtherField])
+        : false;
+    }
+
+    // For non-"OTHER" responses, check if the selected enum value is valid
+    return isSelectedEnum(surveyData[whyNotField]);
   }
 
   return false;

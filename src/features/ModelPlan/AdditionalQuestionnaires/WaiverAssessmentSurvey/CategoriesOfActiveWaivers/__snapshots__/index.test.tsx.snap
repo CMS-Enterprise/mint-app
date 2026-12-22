@@ -199,7 +199,7 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="If you choose "Other", you will be asked to provide an explanation."
+                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
@@ -497,7 +497,7 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="If you choose "Other", you will be asked to provide an explanation."
+                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
@@ -638,7 +638,7 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="If you choose "Other", you will be asked to provide an explanation."
+                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
@@ -774,7 +774,7 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="If you choose "Other", you will be asked to provide an explanation."
+                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
@@ -991,7 +991,7 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="If you choose "Other", you will be asked to provide an explanation."
+                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
@@ -1127,7 +1127,7 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="If you choose "Other", you will be asked to provide an explanation."
+                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
