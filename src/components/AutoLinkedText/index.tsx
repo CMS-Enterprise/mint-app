@@ -7,7 +7,15 @@ const LINK_CANDIDATE_REGEX =
 
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 const EMAIL_REGEX = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
-const TRAILING_PUNCTUATION_REGEX = /[),.;:!?]+$/;
+const TRAILING_PUNCTUATION_CHARACTERS = new Set([
+  ')',
+  ',',
+  '.',
+  ';',
+  ':',
+  '!',
+  '?'
+]);
 
 // Reject invisible/bidi formatting chars that can obscure the visible URL.
 const UNSAFE_FORMAT_CHARACTER_REGEX =
@@ -30,16 +38,30 @@ const hasPunycodeHostname = (hostname: string) =>
     .split('.')
     .some(part => part.startsWith('xn--'));
 
-const splitTrailingPunctuation = (candidate: string) => {
-  const punctuation = candidate.match(TRAILING_PUNCTUATION_REGEX)?.[0] || '';
+const countCharacter = (text: string, character: string) =>
+  text.split(character).length - 1;
 
-  if (!punctuation) {
-    return { linkedText: candidate, trailingText: '' };
+// Strip trailing punctuation, but keep a ")" that closes a "(" inside the URL
+// (e.g. https://en.wikipedia.org/wiki/Foo_(bar))
+const splitTrailingPunctuation = (candidate: string) => {
+  let end = candidate.length;
+
+  while (end > 0 && TRAILING_PUNCTUATION_CHARACTERS.has(candidate[end - 1])) {
+    const text = candidate.slice(0, end);
+
+    if (
+      candidate[end - 1] === ')' &&
+      countCharacter(text, '(') >= countCharacter(text, ')')
+    ) {
+      break;
+    }
+
+    end -= 1;
   }
 
   return {
-    linkedText: candidate.slice(0, -punctuation.length),
-    trailingText: punctuation
+    linkedText: candidate.slice(0, end),
+    trailingText: candidate.slice(end)
   };
 };
 

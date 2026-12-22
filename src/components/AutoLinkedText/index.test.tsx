@@ -127,6 +127,28 @@ describe('AutoLinkedText', () => {
     expect(screen.getByText(/, then continue\./)).toBeInTheDocument();
   });
 
+  it('keeps balanced closing parentheses in URL links', () => {
+    render(
+      <AutoLinkedText text="See https://en.wikipedia.org/wiki/Foo_(bar)." />
+    );
+
+    expect(
+      openExternalLinkModal(/https:\/\/en\.wikipedia\.org\/wiki\/Foo_\(bar\)/)
+    ).toHaveAttribute('href', 'https://en.wikipedia.org/wiki/Foo_(bar)');
+  });
+
+  it('excludes unbalanced closing parentheses from URL links', () => {
+    render(
+      <AutoLinkedText text="(see https://www.cms.gov/Foo_(bar)), then continue" />
+    );
+
+    expect(openExternalLinkModal(/https:\/\/www\.cms\.gov/)).toHaveAttribute(
+      'href',
+      'https://www.cms.gov/Foo_(bar)'
+    );
+    expect(screen.getByText(/\), then continue/)).toBeInTheDocument();
+  });
+
   it('rejects hrefs with control characters', () => {
     expect(getSafeHref('https://www.cms.gov\nbad')).toBeNull();
   });
