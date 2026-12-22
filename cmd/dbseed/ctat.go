@@ -404,7 +404,7 @@ func (s *Seeder) seedCTATRequests(
 	s.seedCTATDiscussionThread(populationHealthTicket, requesterJANE, adminADMI, now.Add(-4*time.Hour), 7)
 	s.seedCTATDiscussionThread(crossCmmiTicket, requesterBTMN, adminADMI, now.AddDate(0, 0, -21), 6)
 
-	// Keep the existing CTAT fixtures and add enough dashboard fixtures for 50 total requests.
+	// Keep the existing CTAT fixtures and seed additional CTAT requests for dashboard testing and demoing purposes
 	const totalCTATRequests = 500
 	firstSubmission := now.AddDate(-2, 0, 0)
 	step := now.Sub(firstSubmission) / time.Duration(totalCTATRequests-1)
