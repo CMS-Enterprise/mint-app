@@ -20,7 +20,7 @@ import (
 func (r *mutationResolver) UpdatePlanOpsEvalAndLearning(ctx context.Context, id uuid.UUID, changes map[string]any) (*models.PlanOpsEvalAndLearning, error) {
 	principal := appcontext.Principal(ctx)
 	logger := appcontext.ZLogger(ctx)
-	return PlanOpsEvalAndLearningUpdate(logger, id, changes, principal, r.store)
+	return PlanOpsEvalAndLearningUpdate(logger, id, changes, principal, r.store, r.emailService, r.addressBook)
 }
 
 // Stakeholders is the resolver for the stakeholders field.

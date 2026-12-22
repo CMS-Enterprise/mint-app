@@ -63,11 +63,18 @@ const TASK_STATUS_CONFIG: Partial<Record<PlanTaskStatus, TaskStatusConfig>> = {
 const USER_MARK_STATUS_TASKS = [
   PlanTaskKey.TWO_PAGER,
   PlanTaskKey.BSG_MODEL,
+  PlanTaskKey.REVIEW_RREG,
   PlanTaskKey.SIX_PAGER,
   PlanTaskKey.DRAFT_ICIP,
   PlanTaskKey.OA_PRESENTATION,
   PlanTaskKey.APPROVED_ICIP,
   PlanTaskKey.CR_AND_TDLS
+];
+
+// Tasks whose secondary page is part of the workflow, so it stays in this tab
+const SAME_TAB_SECONDARY_TASKS: PlanTaskKey[] = [
+  PlanTaskKey.CR_AND_TDLS,
+  PlanTaskKey.IDDOC_QUESTIONNAIRE
 ];
 
 const TASK_DOCUMENT_TYPE: Partial<Record<PlanTaskKey, DocumentType>> = {
@@ -247,8 +254,7 @@ const TaskCard = ({
       ) : (
         <UswdsReactLink
           to={secondaryPath}
-          // The CR and TDL page is part of the workflow, so it stays in this tab
-          target={isCRAndTDLs ? undefined : '_blank'}
+          target={SAME_TAB_SECONDARY_TASKS.includes(key) ? undefined : '_blank'}
           rel="noopener noreferrer"
           className="usa-button usa-button--outline margin-right-2"
           variant="unstyled"

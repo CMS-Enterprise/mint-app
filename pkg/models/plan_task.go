@@ -30,6 +30,7 @@ const (
 	PlanTaskKeyModelPlan              PlanTaskKey = "MODEL_PLAN"
 	PlanTaskKeyTwoPager               PlanTaskKey = "TWO_PAGER"
 	PlanTaskKeyBsgModel               PlanTaskKey = "BSG_MODEL"
+	PlanTaskKeyReviewRreg             PlanTaskKey = "REVIEW_RREG"
 	PlanTaskKeySixPager               PlanTaskKey = "SIX_PAGER"
 	PlanTaskKeyDataExchange           PlanTaskKey = "DATA_EXCHANGE"
 	PlanTaskKeyWaiverAssessmentSurvey PlanTaskKey = "WAIVER_ASSESSMENT_SURVEY"
@@ -39,6 +40,7 @@ const (
 	PlanTaskKeyPrepareForClearance    PlanTaskKey = "PREPARE_FOR_CLEARANCE"
 	PlanTaskKeyApprovedIcip           PlanTaskKey = "APPROVED_ICIP"
 	PlanTaskKeyOaPresentation         PlanTaskKey = "OA_PRESENTATION"
+	PlanTaskKeyIddocQuestionnaire     PlanTaskKey = "IDDOC_QUESTIONNAIRE"
 )
 
 // PrepareForClearanceTriggerDays is how many days before a model plan's internal clearance start
@@ -61,6 +63,7 @@ const PrepareForClearanceTriggerDays = 20
 var manuallyMarkablePlanTaskKeys = map[PlanTaskKey]bool{
 	PlanTaskKeyTwoPager:       true,
 	PlanTaskKeyBsgModel:       true,
+	PlanTaskKeyReviewRreg:     true,
 	PlanTaskKeySixPager:       true,
 	PlanTaskKeyDraftIcip:      true,
 	PlanTaskKeyOaPresentation: true,
@@ -81,6 +84,8 @@ type PlanTaskDefault struct {
 // DRAFT_ICIP starts UPCOMING and is activated once SIX_PAGER is marked complete.
 // OA_PRESENTATION starts UPCOMING and is activated once SIX_PAGER is marked complete.
 // CR_AND_TDLS starts NOT_NEEDED until the model selects Medicare FFS.
+// IDDOC_QUESTIONNAIRE starts NOT_NEEDED and is synced from the 4i and ACO-OS questionnaire by a
+// database trigger (see V308__Sync_IDDOC_Questionnaire_Plan_Task.sql).
 // PREPARE_FOR_CLEARANCE starts UPCOMING and is activated by the clearance-date job.
 // APPROVED_ICIP starts UPCOMING and moves to TO_DO once clearance starts (see
 // ApprovedIcipStateForModelStatus).
@@ -88,12 +93,14 @@ var DefaultPlanTasks = []PlanTaskDefault{
 	{PlanTaskKeyModelPlan, PlanTaskStateToDo},
 	{PlanTaskKeyTwoPager, PlanTaskStateToDo},
 	{PlanTaskKeyBsgModel, PlanTaskStateUpcoming},
+	{PlanTaskKeyReviewRreg, PlanTaskStateUpcoming},
 	{PlanTaskKeySixPager, PlanTaskStateUpcoming},
 	{PlanTaskKeyDataExchange, PlanTaskStateToDo},
 	{PlanTaskKeyWaiverAssessmentSurvey, PlanTaskStateToDo},
 	{PlanTaskKeyDraftIcip, PlanTaskStateUpcoming},
 	{PlanTaskKeyMto, PlanTaskStateToDo},
 	{PlanTaskKeyCRAndTDLs, PlanTaskStateNotNeeded},
+	{PlanTaskKeyIddocQuestionnaire, PlanTaskStateNotNeeded},
 	{PlanTaskKeyPrepareForClearance, PlanTaskStateUpcoming},
 	{PlanTaskKeyApprovedIcip, PlanTaskStateUpcoming},
 	{PlanTaskKeyOaPresentation, PlanTaskStateUpcoming},
@@ -110,7 +117,7 @@ func (k PlanTaskKey) IsManuallyMarkable() bool {
 // one-way transition: the target task is never moved back to UPCOMING, even if the triggering task
 // is later marked incomplete again (see PlanTaskMarkComplete in pkg/graph/resolvers/plan_task.go).
 var planTaskActivationTriggers = map[PlanTaskKey][]PlanTaskKey{
-	PlanTaskKeyTwoPager: {PlanTaskKeyBsgModel, PlanTaskKeySixPager},
+	PlanTaskKeyTwoPager: {PlanTaskKeyBsgModel, PlanTaskKeyReviewRreg, PlanTaskKeySixPager},
 	PlanTaskKeySixPager: {PlanTaskKeyDraftIcip, PlanTaskKeyOaPresentation},
 }
 
@@ -159,6 +166,7 @@ var planTaskKeyDisplayNames = map[PlanTaskKey]string{
 	PlanTaskKeyModelPlan:              "Model Plan",
 	PlanTaskKeyTwoPager:               "Prepare for your 2-page review meeting with CMMI Front Office",
 	PlanTaskKeyBsgModel:               "BSG model kick off meeting",
+	PlanTaskKeyReviewRreg:             "Review your model with RREG",
 	PlanTaskKeySixPager:               "Prepare for your 6-page review meeting with CMMI Front Office",
 	PlanTaskKeyDataExchange:           "Data exchange approach",
 	PlanTaskKeyWaiverAssessmentSurvey: "Complete your waiver assessment survey",
@@ -168,6 +176,7 @@ var planTaskKeyDisplayNames = map[PlanTaskKey]string{
 	PlanTaskKeyPrepareForClearance:    "Prepare for clearance",
 	PlanTaskKeyOaPresentation:         "Office of the Administrator (OA) presentation",
 	PlanTaskKeyApprovedIcip:           "Add approved ICIP",
+	PlanTaskKeyIddocQuestionnaire:     "4i and ACO-OS questionnaire",
 }
 
 // DisplayName returns a short human-readable name for this task key.

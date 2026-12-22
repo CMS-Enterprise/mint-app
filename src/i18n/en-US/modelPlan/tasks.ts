@@ -95,18 +95,34 @@ const tasks = {
     secondaryAction: 'View CMMI planning resources on SharePoint',
     [PlanTaskState.UPCOMING]: {
       heading: 'BSG model kick off meeting',
-      primaryAction: 'Email the MINT Team',
-      success: '<bold>BSG model kick off meeting</bold> is now complete.'
+      primaryAction: 'Email the MINT Team'
     },
     [PlanTaskState.TO_DO]: {
       heading: 'BSG model kick off meeting',
-      primaryAction: 'Email the MINT Team',
-      success: '<bold>BSG model kick off meeting</bold> is now complete.'
+      primaryAction: 'Email the MINT Team'
     },
     [PlanTaskState.COMPLETE]: {
       heading: 'BSG model kick off meeting',
-      primaryAction: 'Email the MINT Team',
-      success: '<bold>BSG model kick off meeting</bold> is now to-do.'
+      primaryAction: 'Email the MINT Team'
+    }
+  },
+  [PlanTaskKey.REVIEW_RREG]: {
+    copy: 'Though you have likely already been working with a Research and Rapid Cycle Evaluation Group (RREG) team member, your team will need to have a more formal review process with RREG and group leadership to discuss your evaluation strategy and obtain sign-off before submitting your 6-pager to the CMMI Front Office (FO). Be prepared to discuss how your model demonstrates clear model logic, your model’s measurable outcomes and evaluation strategy, model evaluation cost estimates, and how you will achieve a well-defined model population, among other topics related to your model’s evaluation.',
+    primaryPath: 'RREG_FO@cms.hhs.gov',
+    secondaryPath:
+      'https://cmsgovonline.sharepoint.com/sites/cms-sharepoint-CMMI-Home/SitePages/CMMI-Process-Manuals.aspx',
+    secondaryAction: 'View CMMI planning resources on SharePoint',
+    [PlanTaskState.UPCOMING]: {
+      heading: 'Review your model with RREG',
+      primaryAction: 'Email RREG'
+    },
+    [PlanTaskState.TO_DO]: {
+      heading: 'Review your model with RREG',
+      primaryAction: 'Email RREG'
+    },
+    [PlanTaskState.COMPLETE]: {
+      heading: 'Review your model with RREG',
+      primaryAction: 'Email RREG'
     }
   },
   [PlanTaskKey.SIX_PAGER]: {
@@ -148,24 +164,15 @@ const tasks = {
     secondaryAction: 'View ICIP template on SharePoint',
     [PlanTaskState.UPCOMING]: {
       heading: 'Start your ICIP',
-      primaryAction: 'Upload draft ICIP',
-      success: '<bold>Start your ICIP</bold> is now complete.',
-      error:
-        'We encountered an error moving your task to complete. Please try again. If the problem persists, try again later.'
+      primaryAction: 'Upload draft ICIP'
     },
     [PlanTaskState.TO_DO]: {
       heading: 'Start your ICIP',
-      primaryAction: 'Upload draft ICIP',
-      success: '<bold>Start your ICIP</bold> is now complete.',
-      error:
-        'We encountered an error moving your task to complete. Please try again. If the problem persists, try again later.'
+      primaryAction: 'Upload draft ICIP'
     },
     [PlanTaskState.COMPLETE]: {
       heading: 'Start your ICIP',
-      primaryAction: 'Upload draft ICIP',
-      success: '<bold>Start your ICIP</bold> is now to-do.',
-      error:
-        'We encountered an error marking your task to-do. Please try again. If the problem persists, try again later.'
+      primaryAction: 'Upload draft ICIP'
     }
   },
   [PlanTaskKey.DATA_EXCHANGE]: {
@@ -258,6 +265,25 @@ const tasks = {
     [PlanTaskState.COMPLETE]: {
       heading: 'Add your Original Medicare CRs and TDLs',
       primaryAction: 'Add CRs or TDLs in ECHIMP'
+    }
+  },
+  [PlanTaskKey.IDDOC_QUESTIONNAIRE]: {
+    copy: 'Your responses in your Model Plan and/or model-to-operations (MTO) matrix indicate that you plan to use either the 4innovation (4i) or Accountable Care Organization - Operational System (ACO-OS) system. In order to better support your onboarding to 4i or ACO-OS, your team will need to fill out a questionnaire of additional, more-detailed information about how you plan to implement and operationalize your model.',
+    primaryPath:
+      '/models/{{modelID}}/collaboration-area/additional-questionnaires/iddoc-questionnaire/operations',
+    secondaryPath: '/models/{{modelID}}/collaboration-area/model-to-operations',
+    secondaryAction: 'Go to MTO',
+    [PlanTaskState.TO_DO]: {
+      heading: 'Start your questionnaire for 4i or ACO-OS',
+      primaryAction: 'Start'
+    },
+    [PlanTaskState.IN_PROGRESS]: {
+      heading: 'Finalize your questionnaire for 4i or ACO-OS',
+      primaryAction: 'Continue'
+    },
+    [PlanTaskState.COMPLETE]: {
+      heading: 'Finalize your questionnaire for 4i or ACO-OS',
+      primaryAction: 'Go to questionnaire'
     }
   },
   [PlanTaskKey.PREPARE_FOR_CLEARANCE]: {
