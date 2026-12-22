@@ -142,7 +142,7 @@ const WaiverSurveyQuestion = ({
 
             <p
               className="text-base margin-y-1"
-              aria-describedby="specifyOtherHelp"
+              id={`${convertCamelCaseToKebabCase(childOptionNoName)}-help`}
             >
               {childOptionNoConfig.sublabel}
             </p>
@@ -162,6 +162,11 @@ const WaiverSurveyQuestion = ({
                     {...childField}
                     inputRef={childRef}
                     id={convertCamelCaseToKebabCase(childOptionNoName)}
+                    aria-describedby={
+                      childOptionNoConfig.sublabel
+                        ? `${convertCamelCaseToKebabCase(childOptionNoName)}-help`
+                        : undefined
+                    }
                     value={childField.value || 'default'}
                     onChange={e => {
                       const selectedVal = e.target.value;

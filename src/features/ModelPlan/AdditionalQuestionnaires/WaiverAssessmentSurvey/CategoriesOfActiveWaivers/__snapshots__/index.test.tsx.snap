@@ -199,12 +199,13 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
+                    id="bundles-payments-why-not-help"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
                   </p>
                   <select
+                    aria-describedby="bundles-payments-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="bundles-payments-why-not"
@@ -497,12 +498,13 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
+                    id="modifies-care-team-scope-of-practice-why-not-help"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
                   </p>
                   <select
+                    aria-describedby="modifies-care-team-scope-of-practice-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="modifies-care-team-scope-of-practice-why-not"
@@ -638,12 +640,13 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
+                    id="modifies-care-delivery-with-claims-based-payments-why-not-help"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
                   </p>
                   <select
+                    aria-describedby="modifies-care-delivery-with-claims-based-payments-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="modifies-care-delivery-with-claims-based-payments-why-not"
@@ -774,12 +777,13 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
+                    id="modifies-quality-measurements-or-payments-via-waivers-why-not-help"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
                   </p>
                   <select
+                    aria-describedby="modifies-quality-measurements-or-payments-via-waivers-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="modifies-quality-measurements-or-payments-via-waivers-why-not"
@@ -991,12 +995,13 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
+                    id="impacts-home-community-based-service-payments-why-not-help"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
                   </p>
                   <select
+                    aria-describedby="impacts-home-community-based-service-payments-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="impacts-home-community-based-service-payments-why-not"
@@ -1127,12 +1132,13 @@ exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
                     Please explain why not
                   </label>
                   <p
-                    aria-describedby="specifyOtherHelp"
                     class="text-base margin-y-1"
+                    id="impacts-managed-care-waivers-why-not-help"
                   >
                     If you choose "Other", you will be asked to provide an explanation.
                   </p>
                   <select
+                    aria-describedby="impacts-managed-care-waivers-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="impacts-managed-care-waivers-why-not"
