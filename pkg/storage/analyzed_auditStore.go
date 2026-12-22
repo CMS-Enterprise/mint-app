@@ -108,6 +108,37 @@ func AnalyzedAuditGetByModelPlanIDsAndDate(
 	return analyzedAudits, nil
 }
 
+// AnalyzedAuditGetByModelPlanIDsAndDateRange gets and returns all AnalyzedAudits by modelPlanIDs between startDate and endDate (inclusive)
+func AnalyzedAuditGetByModelPlanIDsAndDateRange(
+	np sqlutils.NamedPreparer,
+	_ logging.ILogger,
+	modelPlanIDs []uuid.UUID,
+	startDate time.Time,
+	endDate time.Time,
+) ([]*models.AnalyzedAudit, error) {
+
+	var analyzedAudits []*models.AnalyzedAudit
+
+	stmt, err := np.PrepareNamed(sqlqueries.AnalyzedAudit.CollectionGetByModelPlanIDsAndDateRange)
+	if err != nil {
+		return nil, err
+	}
+	defer stmt.Close()
+
+	arg := map[string]interface{}{
+		"model_plan_ids": pq.Array(modelPlanIDs),
+		"start_date":     startDate.Format("2006-01-02"),
+		"end_date":       endDate.Format("2006-01-02"),
+	}
+
+	err = stmt.Select(&analyzedAudits, arg)
+
+	if err != nil {
+		return nil, err
+	}
+	return analyzedAudits, nil
+}
+
 // AnalyzedAuditGetByDate gets and returns all AnalyzedAudits by date
 func AnalyzedAuditGetByDate(np sqlutils.NamedPreparer, _ logging.ILogger, date time.Time) ([]*models.AnalyzedAudit, error) {
 

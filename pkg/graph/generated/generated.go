@@ -2941,6 +2941,7 @@ type ComplexityRoot struct {
 		UserID                                               func(childComplexity int) int
 		WaiverAssessmentSurveyMarkedComplete                 func(childComplexity int) int
 		WaiverAssessmentSurveyMarkedCompleteNotificationType func(childComplexity int) int
+		WeeklyDigestComplete                                 func(childComplexity int) int
 	}
 
 	UserNotifications struct {
@@ -3655,6 +3656,7 @@ type UserNotificationResolver interface {
 }
 type UserNotificationPreferencesResolver interface {
 	DailyDigestComplete(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error)
+	WeeklyDigestComplete(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error)
 	ModelFollowerUpdate(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error)
 	AddedAsCollaborator(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error)
 	TaggedInDiscussion(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error)
@@ -18471,6 +18473,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.UserNotificationPreferences.WaiverAssessmentSurveyMarkedCompleteNotificationType(childComplexity), true
+	case "UserNotificationPreferences.weeklyDigestComplete":
+		if e.ComplexityRoot.UserNotificationPreferences.WeeklyDigestComplete == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UserNotificationPreferences.WeeklyDigestComplete(childComplexity), true
 
 	case "UserNotifications.notifications":
 		if e.ComplexityRoot.UserNotifications.Notifications == nil {
@@ -26545,6 +26553,7 @@ type UserNotificationPreferences {
   userID: UUID!
 
   dailyDigestComplete: [UserNotificationPreferenceFlag!]!
+  weeklyDigestComplete: [UserNotificationPreferenceFlag!]!
   modelFollowerUpdate: [UserNotificationPreferenceFlag!]!
 
   addedAsCollaborator: [UserNotificationPreferenceFlag!]!
@@ -26593,6 +26602,7 @@ UserNotificationPreferencesChanges represents the ways that a UserNotifications 
 input UserNotificationPreferencesChanges
   @goModel(model: "map[string]interface{}") {
   dailyDigestComplete: [UserNotificationPreferenceFlag!]
+  weeklyDigestComplete: [UserNotificationPreferenceFlag!]
   modelFollowerUpdate: [UserNotificationPreferenceFlag!]
 
   addedAsCollaborator: [UserNotificationPreferenceFlag!]
@@ -30721,6 +30731,8 @@ func (ec *executionContext) childFields_UserNotificationPreferences(ctx context.
 		return ec.fieldContext_UserNotificationPreferences_userID(ctx, field)
 	case "dailyDigestComplete":
 		return ec.fieldContext_UserNotificationPreferences_dailyDigestComplete(ctx, field)
+	case "weeklyDigestComplete":
+		return ec.fieldContext_UserNotificationPreferences_weeklyDigestComplete(ctx, field)
 	case "modelFollowerUpdate":
 		return ec.fieldContext_UserNotificationPreferences_modelFollowerUpdate(ctx, field)
 	case "addedAsCollaborator":
@@ -99067,6 +99079,29 @@ func (ec *executionContext) fieldContext_UserNotificationPreferences_dailyDigest
 	return graphql.NewScalarFieldContext("UserNotificationPreferences", field, true, true, "UserNotificationPreferenceFlag")
 }
 
+func (ec *executionContext) _UserNotificationPreferences_weeklyDigestComplete(ctx context.Context, field graphql.CollectedField, obj *models.UserNotificationPreferences) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UserNotificationPreferences_weeklyDigestComplete(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.UserNotificationPreferences().WeeklyDigestComplete(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []models.UserNotificationPreferenceFlag) graphql.Marshaler {
+			return ec.marshalNUserNotificationPreferenceFlag2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐUserNotificationPreferenceFlagᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UserNotificationPreferences_weeklyDigestComplete(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UserNotificationPreferences", field, true, true, "UserNotificationPreferenceFlag")
+}
+
 func (ec *executionContext) _UserNotificationPreferences_modelFollowerUpdate(ctx context.Context, field graphql.CollectedField, obj *models.UserNotificationPreferences) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -109672,7 +109707,7 @@ func (ec *executionContext) unmarshalInputUserNotificationPreferencesChanges(ctx
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"dailyDigestComplete", "modelFollowerUpdate", "addedAsCollaborator", "taggedInDiscussion", "taggedInDiscussionReply", "newDiscussionReply", "modelPlanShared", "newModelPlan", "newTaskAdded", "taskCompleted", "datesChanged", "datesChangedNotificationType", "dataExchangeApproachMarkedComplete", "dataExchangeApproachMarkedCompleteNotificationType", "newDiscussionAdded", "newDiscussionAddedNotificationType", "iddocQuestionnaireComplete", "iddocQuestionnaireCompletedNotificationType", "waiverAssessmentSurveyMarkedComplete", "waiverAssessmentSurveyMarkedCompleteNotificationType", "incorrectModelStatus", "mtoReadyForReview", "mtoReadyForReviewNotificationType"}
+	fieldsInOrder := [...]string{"dailyDigestComplete", "weeklyDigestComplete", "modelFollowerUpdate", "addedAsCollaborator", "taggedInDiscussion", "taggedInDiscussionReply", "newDiscussionReply", "modelPlanShared", "newModelPlan", "newTaskAdded", "taskCompleted", "datesChanged", "datesChangedNotificationType", "dataExchangeApproachMarkedComplete", "dataExchangeApproachMarkedCompleteNotificationType", "newDiscussionAdded", "newDiscussionAddedNotificationType", "iddocQuestionnaireComplete", "iddocQuestionnaireCompletedNotificationType", "waiverAssessmentSurveyMarkedComplete", "waiverAssessmentSurveyMarkedCompleteNotificationType", "incorrectModelStatus", "mtoReadyForReview", "mtoReadyForReviewNotificationType"}
 	it = make(map[string]any, len(asMap))
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
@@ -109687,6 +109722,13 @@ func (ec *executionContext) unmarshalInputUserNotificationPreferencesChanges(ctx
 				return it, err
 			}
 			it["dailyDigestComplete"] = data
+		case "weeklyDigestComplete":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("weeklyDigestComplete"))
+			data, err := ec.unmarshalOUserNotificationPreferenceFlag2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐUserNotificationPreferenceFlagᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it["weeklyDigestComplete"] = data
 		case "modelFollowerUpdate":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modelFollowerUpdate"))
 			data, err := ec.unmarshalOUserNotificationPreferenceFlag2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐUserNotificationPreferenceFlagᚄ(ctx, v)
@@ -127299,6 +127341,12 @@ func (ec *executionContext) _UserNotificationPreferences(ctx context.Context, se
 				true, true,
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._UserNotificationPreferences_dailyDigestComplete(ctx, field, obj)
+				})
+		case "weeklyDigestComplete":
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._UserNotificationPreferences_weeklyDigestComplete(ctx, field, obj)
 				})
 		case "modelFollowerUpdate":
 			out.ResolveConcurrently(ec.OperationContext, &deferred, i,

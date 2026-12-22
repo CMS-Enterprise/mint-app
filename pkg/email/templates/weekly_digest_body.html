@@ -1,0 +1,41 @@
+{{template "shared_header.html"}}
+
+{{template "shared_non_mint_mailbox_header.html" .}}
+<hr/>
+<br/>
+
+<h2>Your weekly updates</h2>
+<p>{{.StartDate}} – {{.EndDate}}</p>
+<br/>
+
+{{range $audit := .AnalyzedAudits}}
+
+<br />
+
+<h3>{{$audit.ModelName}}</h3>
+
+<ul>
+  {{range $auditChange := $audit.Changes.HumanizedSubset 5}}
+    <li>
+      {{$auditChange}}
+    </li>
+  {{end}}
+</ul>
+
+<br />
+
+<a href="{{$.ClientAddress}}/models/{{$audit.ModelPlanID}}/read-view"> View this model in MINT </a>
+
+<br />
+<br />
+
+{{end}}
+
+<hr />
+<br />
+
+<p>To stop receiving notifications for a specific model, unfollow that model.</p>
+<br/>
+{{template "shared_access_banner.html" .}}
+
+{{template "shared_footer.html"}}

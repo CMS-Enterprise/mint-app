@@ -10,6 +10,7 @@ SELECT
     UNP.id,
     UNP.user_id,
     UNP.daily_digest_complete,
+    UNP.weekly_digest_complete,
     UNP.added_as_collaborator,
     UNP.tagged_in_discussion,
     UNP.tagged_in_discussion_reply,

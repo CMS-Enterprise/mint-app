@@ -130,13 +130,36 @@ func (w *Worker) AnalyzedAuditBatchJobSuccess(ctx context.Context, args ...inter
 	}
 
 	dateAnalyzed := args[0]
+	dateStr, ok := dateAnalyzed.(string)
+	if !ok {
+		logger.Error("args[0] is not a string", zap.String("type", fmt.Sprintf("%T", dateAnalyzed)))
+		return fmt.Errorf("args[0] must be a string, got %T", dateAnalyzed)
+	}
+	date, err := time.Parse("2006-01-02", dateStr)
+	if err != nil {
+		logger.Error("failed to parse date", zap.String("dateStr", dateStr), zap.Error(err))
+		return err
+	}
+
 	help := faktory_worker.HelperFor(ctx)
-	// Kick off DigestEmailBatchJob
+	// Kick off DigestEmailBatchJob, and the WeeklyDigestEmailBatchJob at the end of the week
 	return help.With(func(cl *faktory.Client) error {
 		logger.Info("Analyzed Audit Batch Job was successful.")
-		job := faktory.NewJob(digestEmailBatchJobName, dateAnalyzed)
+		job := faktory.NewJob(digestEmailBatchJobName, dateStr)
 		job.Queue = criticalQueue
 		logger.Info("Pushing digest email batch job")
-		return cl.Push(job)
+		pushErr := cl.Push(job)
+		if pushErr != nil {
+			return pushErr
+		}
+
+		if !isWeeklyDigestEndDate(date) {
+			return nil
+		}
+
+		weeklyJob := faktory.NewJob(weeklyDigestEmailBatchJobName, dateStr)
+		weeklyJob.Queue = criticalQueue
+		logger.Info("Pushing weekly digest email batch job")
+		return cl.Push(weeklyJob)
 	})
 }
