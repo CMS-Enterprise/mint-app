@@ -15,10 +15,10 @@ filtered_requests AS (
     FROM ctat_request AS request
     WHERE (
         NOT :apply_division_filter
-        OR request.cmmi_division::TEXT = ANY(CAST(:named_divisions AS TEXT[]))
+        OR CAST(request.cmmi_division AS TEXT) = ANY(CAST(:named_divisions AS TEXT[]))
         OR (
             request.cmmi_division = 'OTHER'
-            AND request.cmmi_group::TEXT = ANY(CAST(:other_division_groups AS TEXT[]))
+            AND CAST(request.cmmi_group AS TEXT) = ANY(CAST(:other_division_groups AS TEXT[]))
         )
         OR (:include_other_group AND request.cmmi_group = 'OTHER')
     )
@@ -34,7 +34,7 @@ filtered_requests AS (
     )
     AND (
         NOT :apply_contract_type_filter
-        OR request.contract_type::TEXT = ANY(CAST(:contract_types AS TEXT[]))
+        OR CAST(request.contract_type AS TEXT) = ANY(CAST(:contract_types AS TEXT[]))
     )
     AND (
         CAST(:start_at AS TIMESTAMPTZ) IS NULL
@@ -89,7 +89,7 @@ counts AS (
 
 SELECT
     periods.period_local AT TIME ZONE 'America/New_York' AS period_start_date,
-    COALESCE(counts.request_count, 0)::INTEGER AS count
+    CAST(COALESCE(counts.request_count, 0) AS INTEGER) AS count
 FROM periods
 LEFT JOIN counts ON counts.period_local = periods.period_local
 ORDER BY periods.period_local;

@@ -2,10 +2,10 @@ SELECT MIN(request.created_dts) AS earliest_submitted_dts
 FROM ctat_request AS request
 WHERE (
     NOT :apply_division_filter -- this will be `false` if no filter was selected for this category, so this section will automatically pass
-    OR request.cmmi_division::TEXT = ANY(CAST(:named_divisions AS TEXT[]))
+    OR CAST(request.cmmi_division AS TEXT) = ANY(CAST(:named_divisions AS TEXT[]))
     OR (
         request.cmmi_division = 'OTHER'
-        AND request.cmmi_group::TEXT = ANY(CAST(:other_division_groups AS TEXT[]))
+        AND CAST(request.cmmi_group AS TEXT) = ANY(CAST(:other_division_groups AS TEXT[]))
     )
     OR (:include_other_group AND request.cmmi_group = 'OTHER')
 )
@@ -21,5 +21,5 @@ AND (
 )
 AND (
     NOT :apply_contract_type_filter -- this will be `false` if no filter was selected for this category, so this section will automatically pass
-    OR request.contract_type::TEXT = ANY(CAST(:contract_types AS TEXT[]))
+    OR CAST(request.contract_type AS TEXT) = ANY(CAST(:contract_types AS TEXT[]))
 );
