@@ -5,6 +5,9 @@ import {
   CustomTimelineDateType,
   DataExchangeApproachStatus,
   DiscussionTopicType,
+  GetActiveWaiversDocument,
+  GetActiveWaiversQuery,
+  GetActiveWaiversQueryVariables,
   GetAllCommonWaiversDocument,
   GetAllCommonWaiversQuery,
   GetAllCommonWaiversQueryVariables,
@@ -382,6 +385,39 @@ export const CategoriesOfActiveWaiversMocks: MockedResponse<
     },
     result: {
       data: categoriesOfActiveWaiversDataMocks
+    }
+  }
+];
+
+export const activeWaiversDataMocks: GetActiveWaiversQuery = {
+  __typename: 'Query',
+  commonWaiversBySurveyQuestionField: [
+    {
+      __typename: 'CommonWaiver',
+      id: 'waiver_2',
+      name: 'Zip Waiver 1',
+      surveyQuestionField: 'modifiesMedicareSavingsPrograms'
+    },
+    {
+      __typename: 'CommonWaiver',
+      id: 'waiver_1',
+      name: 'Test Waiver 2',
+      surveyQuestionField: 'modifiesMedicareSavingsPrograms'
+    }
+  ]
+};
+
+export const ActiveWaiversMocks: MockedResponse<
+  GetActiveWaiversQuery,
+  GetActiveWaiversQueryVariables
+>[] = [
+  {
+    request: {
+      query: GetActiveWaiversDocument,
+      variables: { surveyQuestionField: 'modifiesMedicareSavingsPrograms' }
+    },
+    result: {
+      data: activeWaiversDataMocks
     }
   }
 ];
