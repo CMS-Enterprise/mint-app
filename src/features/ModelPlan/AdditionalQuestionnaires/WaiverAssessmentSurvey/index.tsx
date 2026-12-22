@@ -15,7 +15,7 @@ import useStickyHeader from 'hooks/useStickyHeader';
 import QuestionnaireBanner from '../_components/Banner';
 
 import AboutWaiverAssessmentSurvey from './AboutWaiverAssessmentSurvey';
-import ActiveModelWaivers from './ActiveModelWaivers';
+import CategoriesOfActiveWaivers from './CategoriesOfActiveWaivers';
 import ConfirmAndSubmit from './ConfirmAndSubmit';
 import ModelPlanQuestions from './ModelPlanQuestions';
 import WaiverSelectionAndConfirmation from './WaiverSelectionAndConfirmation';
@@ -109,8 +109,8 @@ export const waiverAssessmentSurveyRoutes = {
       element: <ModelPlanQuestions />
     },
     {
-      path: '/models/:modelID/collaboration-area/additional-questionnaires/waiver-assessment-survey/active-model-waivers',
-      element: <ActiveModelWaivers />
+      path: '/models/:modelID/collaboration-area/additional-questionnaires/waiver-assessment-survey/categories-of-active-waivers',
+      element: <CategoriesOfActiveWaivers />
     },
     {
       path: '/models/:modelID/collaboration-area/additional-questionnaires/waiver-assessment-survey/waiver-selection-and-confirmation',

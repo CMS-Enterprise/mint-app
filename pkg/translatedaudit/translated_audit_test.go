@@ -317,7 +317,7 @@ func TestWaiverAssessmentSurveyReasonHistoryLabels(t *testing.T) {
 				"bundles_payments_other": {Old: "first explanation", New: "second explanation"},
 			},
 			fieldName: "bundles_payments_other",
-			wantLabel: "Please specify other (Does your model bundle payments?)",
+			wantLabel: "Please describe \"Other\" (Does your model bundle payments?)",
 		},
 		{
 			name: "reason changed without Yes/No answer",
@@ -334,7 +334,7 @@ func TestWaiverAssessmentSurveyReasonHistoryLabels(t *testing.T) {
 				"bundles_payments_other":   {Old: nil, New: "explanation"},
 			},
 			fieldName: "bundles_payments_other",
-			wantLabel: "Please specify other",
+			wantLabel: "Please describe \"Other\"",
 		},
 		{
 			name: "reason changed with Yes/No answer",

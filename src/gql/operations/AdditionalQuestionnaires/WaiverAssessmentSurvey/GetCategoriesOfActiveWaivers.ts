@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 
 export default gql(/* GraphQL */ `
-  query GetActiveModelWaivers($id: UUID!) {
+  query GetCategoriesOfActiveWaivers($id: UUID!) {
     modelPlan(id: $id) {
       id
       questionnaires {

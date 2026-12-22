@@ -8,14 +8,15 @@ import {
 } from '../../../gql/generated/graphql';
 
 const notSelectedReasonOptions: Record<NotSelectedReason, string> = {
-  OUT_OF_SCOPE: 'Outside of model scope (e.g. Medicaid-only waiver)',
+  OUT_OF_SCOPE: 'Outside scope of model (e.g. this is a Medicaid-only model)',
   OVERLAPS:
-    'Waiver overlaps with another model test or incentive (e.g. payment or scope of practice)',
+    'This type overlaps with another model test or incentive (e.g. payment or scope of practice)',
   NOT_TESTING:
-    'The model will not be testing this waiver or payment type (e.g. bundles)',
+    'The model will not be testing this payment type (e.g., this model will not be testing bundles)',
   NOT_ENGAGED:
-    'The model does not engage with the user of this waiver (e.g. WISeR, CGT)',
-  FEEDBACK_AGAINST_USE: 'Feedback from participants against waiver use',
+    'The users of this waiver type are not a part of this model. (e.g. WISeR, CGT)',
+  FEEDBACK_AGAINST_USE:
+    'This model received feedback from participants against waiver use',
   OTHER: 'Other'
 };
 
@@ -44,6 +45,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'ModifiesMedicareSavingsProgramsWhyNot',
     dbField: 'modifies_medicare_savings_programs_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -57,8 +60,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'modifiesMedicareSavingsProgramsOther',
     goField: 'ModifiesMedicareSavingsProgramsOther',
     dbField: 'modifies_medicare_savings_programs_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.013,
@@ -87,6 +90,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'BundlesPaymentsWhyNot',
     dbField: 'bundles_payments_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -100,8 +105,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'bundlesPaymentsOther',
     goField: 'BundlesPaymentsOther',
     dbField: 'bundles_payments_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.023,
@@ -130,6 +135,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'OffersRiskSharingArrangementsWhyNot',
     dbField: 'offers_risk_sharing_arrangements_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -143,8 +150,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'offersRiskSharingArrangementsOther',
     goField: 'OffersRiskSharingArrangementsOther',
     dbField: 'offers_risk_sharing_arrangements_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.033,
@@ -174,6 +181,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'ImpactsSiteOfCarePaymentsWhyNot',
     dbField: 'impacts_site_of_care_payments_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -187,8 +196,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'impactsSiteOfCarePaymentsOther',
     goField: 'ImpactsSiteOfCarePaymentsOther',
     dbField: 'impacts_site_of_care_payments_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.043,
@@ -221,6 +230,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'ModifiesCareTeamScopeOfPracticeWhyNot',
     dbField: 'modifies_care_team_scope_of_practice_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -234,8 +245,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'modifiesCareTeamScopeOfPracticeOther',
     goField: 'ModifiesCareTeamScopeOfPracticeOther',
     dbField: 'modifies_care_team_scope_of_practice_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.053,
@@ -269,6 +280,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'ModifiesCareDeliveryWithClaimsBasedPaymentsWhyNot',
     dbField: 'modifies_care_delivery_with_claims_based_payments_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -283,8 +296,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'modifiesCareDeliveryWithClaimsBasedPaymentsOther',
     goField: 'ModifiesCareDeliveryWithClaimsBasedPaymentsOther',
     dbField: 'modifies_care_delivery_with_claims_based_payments_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.063,
@@ -317,6 +330,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'ModifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot',
     dbField: 'modifies_quality_measurements_or_payments_via_waivers_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -331,8 +346,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'modifiesQualityMeasurementsOrPaymentsViaWaiversOther',
     goField: 'ModifiesQualityMeasurementsOrPaymentsViaWaiversOther',
     dbField: 'modifies_quality_measurements_or_payments_via_waivers_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.073,
@@ -364,6 +379,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'ImpactsMedicaidOnlyBeneficiariesWhyNot',
     dbField: 'impacts_medicaid_only_beneficiaries_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -378,8 +395,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'impactsMedicaidOnlyBeneficiariesOther',
     goField: 'ImpactsMedicaidOnlyBeneficiariesOther',
     dbField: 'impacts_medicaid_only_beneficiaries_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.083,
@@ -411,6 +428,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'ImpactsHomeCommunityBasedServicePaymentsWhyNot',
     dbField: 'impacts_home_community_based_service_payments_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -425,8 +444,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'impactsHomeCommunityBasedServicePaymentsOther',
     goField: 'ImpactsHomeCommunityBasedServicePaymentsOther',
     dbField: 'impacts_home_community_based_service_payments_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.093,
@@ -455,6 +474,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'ImpactsManagedCareWaiversWhyNot',
     dbField: 'impacts_managed_care_waivers_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -468,8 +489,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'impactsManagedCareWaiversOther',
     goField: 'ImpactsManagedCareWaiversOther',
     dbField: 'impacts_managed_care_waivers_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.103,
@@ -502,6 +523,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'OffersPatientIncentivesSafeHarborProtectionWhyNot',
     dbField: 'offers_patient_incentives_safe_harbor_protection_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -516,8 +539,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'offersPatientIncentivesSafeHarborProtectionOther',
     goField: 'OffersPatientIncentivesSafeHarborProtectionOther',
     dbField: 'offers_patient_incentives_safe_harbor_protection_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.113,
@@ -550,6 +573,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     goField: 'OffersExpensesRemunerationSafeHarborProtectionWhyNot',
     dbField: 'offers_expenses_remuneration_safe_harbor_protection_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
@@ -564,8 +589,8 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
     gqlField: 'offersExpensesRemunerationSafeHarborProtectionOther',
     goField: 'OffersExpensesRemunerationSafeHarborProtectionOther',
     dbField: 'offers_expenses_remuneration_safe_harbor_protection_other',
-    label: 'Please specify',
-    exportLabel: 'Please specify other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 3.123,
@@ -730,15 +755,16 @@ const waiverAssessmentSurveyMisc = {
     usingReason: 'Please explain why your model intends to use this waiver',
     notUsingReason: 'Please explain why your model is not using this waiver.'
   },
-  activeModelWaivers: {
-    heading: 'Active model waivers',
+  categoriesOfActiveWaivers: {
+    heading: 'Categories of active waivers',
     description:
-      'The following questions will help us rule out waivers that may not be applicable to your model, reducing the total number of questions you need to answer to complete this survey. The waivers you select using these questions are all currently used in active models.'
+      'The following questions will help us rule out waivers that may not be applicable to your model, reducing the total number of questions you need to answer to complete this survey. The waivers you select using these questions are all currently used in active models.',
+    whichWaiversApply: 'Which active waivers does this question apply to?'
   },
   availableWaivers: {
     heading: 'Available waivers',
     description:
-      'There are {{count}} total available waivers that are currently used in active models. Based on your answers to the above questions, MINT will rule out any waivers that are likely not needed for your model. You will be asked to confirm waiver selections on the next page. Adjusting your answers to the questions above may change the list of selected waivers.'
+      'There are {{count}} total available waivers that are currently used in active models. Based on your answers to the above questions, MINT will rule out any waivers that are likely not needed for your model. You will be asked to confirm waiver selections on the next page. Adjusting your answers to the questions above may change the list of suggested waivers.'
   },
   ...waiverTypes,
   waiverSelectionAndConfirmation: {

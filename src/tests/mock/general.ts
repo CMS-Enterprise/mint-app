@@ -5,9 +5,6 @@ import {
   CustomTimelineDateType,
   DataExchangeApproachStatus,
   DiscussionTopicType,
-  GetActiveModelWaiversDocument,
-  GetActiveModelWaiversQuery,
-  GetActiveModelWaiversQueryVariables,
   GetAllCommonWaiversDocument,
   GetAllCommonWaiversQuery,
   GetAllCommonWaiversQueryVariables,
@@ -23,6 +20,9 @@ import {
   GetAnalyticsSummaryDocument,
   GetAnalyticsSummaryQuery,
   GetAnalyticsSummaryQueryVariables,
+  GetCategoriesOfActiveWaiversDocument,
+  GetCategoriesOfActiveWaiversQuery,
+  GetCategoriesOfActiveWaiversQueryVariables,
   GetCollaborationAreaDocument,
   GetCollaborationAreaQuery,
   GetCollaborationAreaQueryVariables,
@@ -320,7 +320,7 @@ export const modelPlanQuestionsMocks: MockedResponse<
   }
 ];
 
-const activeModelWaiversDataMocks: GetActiveModelWaiversQuery = {
+const categoriesOfActiveWaiversDataMocks: GetCategoriesOfActiveWaiversQuery = {
   __typename: 'Query',
   modelPlan: {
     __typename: 'ModelPlan',
@@ -371,17 +371,17 @@ const activeModelWaiversDataMocks: GetActiveModelWaiversQuery = {
   }
 };
 
-export const ActiveModelWaiversMocks: MockedResponse<
-  GetActiveModelWaiversQuery,
-  GetActiveModelWaiversQueryVariables
+export const CategoriesOfActiveWaiversMocks: MockedResponse<
+  GetCategoriesOfActiveWaiversQuery,
+  GetCategoriesOfActiveWaiversQueryVariables
 >[] = [
   {
     request: {
-      query: GetActiveModelWaiversDocument,
+      query: GetCategoriesOfActiveWaiversDocument,
       variables: { id: modelID }
     },
     result: {
-      data: activeModelWaiversDataMocks
+      data: categoriesOfActiveWaiversDataMocks
     }
   }
 ];
