@@ -113,7 +113,7 @@ func (suite *WorkerSuite) TestAnalyzedAuditJob() {
 	}
 	_, benErr := resolvers.PlanBeneficiariesUpdate(suite.testConfigs.Logger, beneficiary.ID, reviewChanges, suite.testConfigs.Principal, worker.Store)
 	suite.NoError(benErr)
-	_, opsErr := resolvers.PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, ops.ID, reviewChanges, suite.testConfigs.Principal, worker.Store)
+	_, opsErr := resolvers.PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, ops.ID, reviewChanges, suite.testConfigs.Principal, worker.Store, nil, email.AddressBook{})
 	suite.NoError(opsErr)
 	_, paymentErr := resolvers.PlanPaymentsUpdate(suite.testConfigs.Logger, worker.Store, payment.ID, reviewChanges, suite.testConfigs.Principal)
 	suite.NoError(paymentErr)
