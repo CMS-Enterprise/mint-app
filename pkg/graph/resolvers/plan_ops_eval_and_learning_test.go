@@ -1,6 +1,7 @@
 package resolvers
 
 import (
+	"github.com/cms-enterprise/mint-app/pkg/email"
 	"github.com/cms-enterprise/mint-app/pkg/models"
 )
 
@@ -19,7 +20,7 @@ func (suite *ResolverSuite) TestPlanOpsEvalAndLearningUpdate() {
 		"dataCollectionFrequencyContinually": "some test value for data collection frequency",
 	}
 
-	oel, err := PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oelExisting.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store)
+	oel, err := PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oelExisting.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store, nil, email.AddressBook{})
 	suite.NoError(err)
 
 	suite.EqualValues("some test value for data sharing frequency", *oel.DataSharingFrequencyContinually)

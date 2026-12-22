@@ -69,7 +69,8 @@ export const getSectionStartedCount = (modelPlan: ModelPlan): number => {
  * Returns the most recent edit (timestamp and editor) for the area of the model
  * plan that a collaboration task represents: model-plan sections (via
  * {@link getLastModifiedSection}), MTO matrix activity, or the data exchange
- * questionnaire. Returns null when there is no edit data for that task.
+ * and 4i/ACO-OS questionnaires. Returns null when there is no edit data for that
+ * task.
  */
 export function getLastEditSectionForTask(
   taskKey: PlanTaskKey,
@@ -101,6 +102,21 @@ export function getLastEditSectionForTask(
         modifiedDts: dataExchangeApproach.modifiedDts,
         modifiedByUserAccount: {
           commonName: dataExchangeApproach.modifiedByUserAccount.commonName
+        }
+      };
+    }
+    return null;
+  }
+  if (taskKey === PlanTaskKey.IDDOC_QUESTIONNAIRE) {
+    const iddocQuestionnaire = modelPlan?.questionnaires?.iddocQuestionnaire;
+    if (
+      iddocQuestionnaire?.modifiedDts &&
+      iddocQuestionnaire.modifiedByUserAccount?.commonName
+    ) {
+      return {
+        modifiedDts: iddocQuestionnaire.modifiedDts,
+        modifiedByUserAccount: {
+          commonName: iddocQuestionnaire.modifiedByUserAccount.commonName
         }
       };
     }

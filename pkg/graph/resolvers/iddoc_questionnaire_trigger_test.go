@@ -29,7 +29,7 @@ func (suite *ResolverSuite) TestIDDOCQuestionnaireNeededTriggerOnOEL() {
 		"iddocSupport": true,
 	}
 
-	updatedOEL, err := PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oel.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store)
+	updatedOEL, err := PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oel.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store, nil, email.AddressBook{})
 	suite.NoError(err)
 	suite.NotNil(updatedOEL)
 	suite.True(*updatedOEL.IddocSupport)
@@ -45,7 +45,7 @@ func (suite *ResolverSuite) TestIDDOCQuestionnaireNeededTriggerOnOEL() {
 		"iddocSupport": false,
 	}
 
-	updatedOEL, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oel.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store)
+	updatedOEL, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oel.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store, nil, email.AddressBook{})
 	suite.NoError(err)
 	suite.NotNil(updatedOEL)
 	suite.False(*updatedOEL.IddocSupport)
@@ -195,7 +195,7 @@ func (suite *ResolverSuite) TestIDDOCQuestionnaireNeededTriggerMultipleCondition
 	changes := map[string]interface{}{
 		"iddocSupport": true,
 	}
-	_, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oel.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store)
+	_, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oel.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store, nil, email.AddressBook{})
 	suite.NoError(err)
 
 	// Add an INNOVATION solution
@@ -232,7 +232,7 @@ func (suite *ResolverSuite) TestIDDOCQuestionnaireNeededTriggerMultipleCondition
 	changes = map[string]interface{}{
 		"iddocSupport": false,
 	}
-	_, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oel.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store)
+	_, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oel.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store, nil, email.AddressBook{})
 	suite.NoError(err)
 
 	iddocQuestionnaire, err = IDDOCQuestionnaireGetByModelPlanIDLoader(suite.testConfigs.Context, plan.ID)
