@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -25,9 +25,14 @@ import PageNumber from 'components/PageNumber';
 import Spinner from 'components/Spinner';
 import useHandleMutation from 'hooks/useHandleMutation';
 import usePlanTranslation from 'hooks/usePlanTranslation';
+import {
+  Bool,
+  TranslationFieldPropertiesWithOptionsAndChildren
+} from 'types/translation';
 import mapDefaultFormValues from 'utils/mapDefaultFormValues';
 import { convertCamelCaseToKebabCase } from 'utils/modelPlan';
 
+import ActiveWaiversModal from '../_components/ActiveWaiversModal';
 import WaiverSurveyQuestion from '../_components/WaiverSurveyQuestion';
 
 type CategoriesOfActiveWaiversData =
@@ -124,6 +129,15 @@ const CategoriesOfActiveWaivers = () => {
 
   const navigate = useNavigate();
 
+  const [isActiveWaiversModalOpen, setIsActiveWaiversModalOpen] =
+    useState(false);
+
+  const [selectedSurveyQuestion, setSelectedSurveyQuestion] =
+    useState<TranslationFieldPropertiesWithOptionsAndChildren<
+      Bool,
+      void
+    > | null>(null);
+
   const { data, loading, error } = useGetCategoriesOfActiveWaiversQuery({
     variables: {
       id: modelID
@@ -189,6 +203,14 @@ const CategoriesOfActiveWaivers = () => {
             url={mutationError.destinationURL}
           />
 
+          {selectedSurveyQuestion && isActiveWaiversModalOpen && (
+            <ActiveWaiversModal
+              isOpen={isActiveWaiversModalOpen}
+              closeModal={() => setIsActiveWaiversModalOpen(false)}
+              selectedSurveyQuestion={selectedSurveyQuestion}
+            />
+          )}
+
           <Form
             id="waiver-assessment-survey-categories-of-active-waivers-form"
             data-testid="waiver-assessment-survey-categories-of-active-waivers-form"
@@ -228,7 +250,10 @@ const CategoriesOfActiveWaivers = () => {
                       data-testid="which-waivers-apply-button"
                       className="margin-y-05 line-height-sans-5 deep-underline"
                       unstyled
-                      onClick={() => {}}
+                      onClick={() => {
+                        setSelectedSurveyQuestion(questionConfig);
+                        setIsActiveWaiversModalOpen(true);
+                      }}
                     >
                       {waiverAssessmentSurveyMiscT(
                         'categoriesOfActiveWaivers.whichWaiversApply'
