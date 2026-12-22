@@ -118,7 +118,7 @@ const SingleValue = <T extends string | keyof T, C extends string | keyof C>({
         : undefined;
 
       const specifiedOtherValue = specifiedOtherField
-        ? values[specifiedOtherField].trim() || miscellaneousT('notAnswered')
+        ? values[specifiedOtherField]?.trim() || miscellaneousT('notAnswered')
         : miscellaneousT('notAnswered');
 
       return `${parentValue}, ${childFieldValue} - ${specifiedOtherValue}`;
