@@ -181,7 +181,7 @@ func (suite *ResolverSuite) TestReadyForClearanceRead() {
 	suite.NoError(err)
 	_, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, opsEvalLearning.ID, map[string]interface{}{
 		"status": model.TaskStatusInputReadyForClearance,
-	}, suite.testConfigs.Principal, suite.testConfigs.Store)
+	}, suite.testConfigs.Principal, suite.testConfigs.Store, nil, email.AddressBook{})
 	suite.NoError(err)
 	// Clearance start date is 15 days out & we've marked ops, eval, & learning as ready for clearance - should still be "In Progress"
 	planClearance, err = ReadyForClearanceRead(suite.testConfigs.Logger, suite.testConfigs.Store, plan.ID)
