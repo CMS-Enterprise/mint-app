@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
+exports[`CategoriesOfActiveWaivers Component > matches snapshot 1`] = `
 <DocumentFragment>
   <div
     class="mint-body-normal"
@@ -11,7 +11,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
       <h2
         class="margin-0 margin-right-2 display-inline"
       >
-        Active model waivers
+        Categories of active waivers
       </h2>
       <div
         class="mint-body-large text-base display-inline"
@@ -27,8 +27,8 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
     <div>
       <form
         class="usa-form maxw-none"
-        data-testid="waiver-assessment-survey-active-model-waivers-form"
-        id="waiver-assessment-survey-active-model-waivers-form"
+        data-testid="waiver-assessment-survey-categories-of-active-waivers-form"
+        id="waiver-assessment-survey-categories-of-active-waivers-form"
       >
         <fieldset
           class="usa-fieldset"
@@ -38,7 +38,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
             class="tablet:grid-col-6 margin-bottom-6"
           >
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -48,6 +48,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Does your model modify Medicare shared savings programs?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -79,15 +86,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -116,7 +114,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               </div>
             </div>
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -126,6 +124,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Does your model bundle payments?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -157,15 +162,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -202,7 +198,14 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                   >
                     Please explain why not
                   </label>
+                  <p
+                    class="text-base margin-y-1"
+                    id="bundles-payments-why-not-help"
+                  >
+                    If you choose "Other", you will be asked to provide an explanation.
+                  </p>
                   <select
+                    aria-describedby="bundles-payments-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="bundles-payments-why-not"
@@ -216,27 +219,27 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                     <option
                       value="OUT_OF_SCOPE"
                     >
-                      Outside of model scope (e.g. Medicaid-only waiver)
+                      Outside scope of model (e.g. this is a Medicaid-only model)
                     </option>
                     <option
                       value="OVERLAPS"
                     >
-                      Waiver overlaps with another model test or incentive (e.g. payment or scope of practice)
+                      This type overlaps with another model test or incentive (e.g. payment or scope of practice)
                     </option>
                     <option
                       value="NOT_TESTING"
                     >
-                      The model will not be testing this waiver or payment type (e.g. bundles)
+                      The model will not be testing this payment type (e.g., this model will not be testing bundles)
                     </option>
                     <option
                       value="NOT_ENGAGED"
                     >
-                      The model does not engage with the user of this waiver (e.g. WISeR, CGT)
+                      The users of this waiver type are not a part of this model. (e.g. WISeR, CGT)
                     </option>
                     <option
                       value="FEEDBACK_AGAINST_USE"
                     >
-                      Feedback from participants against waiver use
+                      This model received feedback from participants against waiver use
                     </option>
                     <option
                       value="OTHER"
@@ -248,7 +251,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               </div>
             </div>
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -258,6 +261,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Does your model offer risk sharing arrangements?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -289,15 +299,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -326,7 +327,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               </div>
             </div>
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -341,6 +342,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 For example: telehealth, at home
               </p>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -372,15 +380,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -409,7 +408,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               </div>
             </div>
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -424,6 +423,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 For example: Nurse Practitioner (NP)/Physician’s Assistant (PA) flexibility, Community Health Worker (CHW) inclusion, etc.
               </p>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -455,15 +461,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -500,7 +497,14 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                   >
                     Please explain why not
                   </label>
+                  <p
+                    class="text-base margin-y-1"
+                    id="modifies-care-team-scope-of-practice-why-not-help"
+                  >
+                    If you choose "Other", you will be asked to provide an explanation.
+                  </p>
                   <select
+                    aria-describedby="modifies-care-team-scope-of-practice-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="modifies-care-team-scope-of-practice-why-not"
@@ -514,27 +518,27 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                     <option
                       value="OUT_OF_SCOPE"
                     >
-                      Outside of model scope (e.g. Medicaid-only waiver)
+                      Outside scope of model (e.g. this is a Medicaid-only model)
                     </option>
                     <option
                       value="OVERLAPS"
                     >
-                      Waiver overlaps with another model test or incentive (e.g. payment or scope of practice)
+                      This type overlaps with another model test or incentive (e.g. payment or scope of practice)
                     </option>
                     <option
                       value="NOT_TESTING"
                     >
-                      The model will not be testing this waiver or payment type (e.g. bundles)
+                      The model will not be testing this payment type (e.g., this model will not be testing bundles)
                     </option>
                     <option
                       value="NOT_ENGAGED"
                     >
-                      The model does not engage with the user of this waiver (e.g. WISeR, CGT)
+                      The users of this waiver type are not a part of this model. (e.g. WISeR, CGT)
                     </option>
                     <option
                       value="FEEDBACK_AGAINST_USE"
                     >
-                      Feedback from participants against waiver use
+                      This model received feedback from participants against waiver use
                     </option>
                     <option
                       value="OTHER"
@@ -546,7 +550,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               </div>
             </div>
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -561,6 +565,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 For example: diabetic shoes
               </p>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -592,15 +603,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -637,7 +639,14 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                   >
                     Please explain why not
                   </label>
+                  <p
+                    class="text-base margin-y-1"
+                    id="modifies-care-delivery-with-claims-based-payments-why-not-help"
+                  >
+                    If you choose "Other", you will be asked to provide an explanation.
+                  </p>
                   <select
+                    aria-describedby="modifies-care-delivery-with-claims-based-payments-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="modifies-care-delivery-with-claims-based-payments-why-not"
@@ -651,27 +660,27 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                     <option
                       value="OUT_OF_SCOPE"
                     >
-                      Outside of model scope (e.g. Medicaid-only waiver)
+                      Outside scope of model (e.g. this is a Medicaid-only model)
                     </option>
                     <option
                       value="OVERLAPS"
                     >
-                      Waiver overlaps with another model test or incentive (e.g. payment or scope of practice)
+                      This type overlaps with another model test or incentive (e.g. payment or scope of practice)
                     </option>
                     <option
                       value="NOT_TESTING"
                     >
-                      The model will not be testing this waiver or payment type (e.g. bundles)
+                      The model will not be testing this payment type (e.g., this model will not be testing bundles)
                     </option>
                     <option
                       value="NOT_ENGAGED"
                     >
-                      The model does not engage with the user of this waiver (e.g. WISeR, CGT)
+                      The users of this waiver type are not a part of this model. (e.g. WISeR, CGT)
                     </option>
                     <option
                       value="FEEDBACK_AGAINST_USE"
                     >
-                      Feedback from participants against waiver use
+                      This model received feedback from participants against waiver use
                     </option>
                     <option
                       value="OTHER"
@@ -683,7 +692,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               </div>
             </div>
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -693,6 +702,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Will your model be modifying quality measurements or payments via waivers?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -724,15 +740,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -769,7 +776,14 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                   >
                     Please explain why not
                   </label>
+                  <p
+                    class="text-base margin-y-1"
+                    id="modifies-quality-measurements-or-payments-via-waivers-why-not-help"
+                  >
+                    If you choose "Other", you will be asked to provide an explanation.
+                  </p>
                   <select
+                    aria-describedby="modifies-quality-measurements-or-payments-via-waivers-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="modifies-quality-measurements-or-payments-via-waivers-why-not"
@@ -783,27 +797,27 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                     <option
                       value="OUT_OF_SCOPE"
                     >
-                      Outside of model scope (e.g. Medicaid-only waiver)
+                      Outside scope of model (e.g. this is a Medicaid-only model)
                     </option>
                     <option
                       value="OVERLAPS"
                     >
-                      Waiver overlaps with another model test or incentive (e.g. payment or scope of practice)
+                      This type overlaps with another model test or incentive (e.g. payment or scope of practice)
                     </option>
                     <option
                       value="NOT_TESTING"
                     >
-                      The model will not be testing this waiver or payment type (e.g. bundles)
+                      The model will not be testing this payment type (e.g., this model will not be testing bundles)
                     </option>
                     <option
                       value="NOT_ENGAGED"
                     >
-                      The model does not engage with the user of this waiver (e.g. WISeR, CGT)
+                      The users of this waiver type are not a part of this model. (e.g. WISeR, CGT)
                     </option>
                     <option
                       value="FEEDBACK_AGAINST_USE"
                     >
-                      Feedback from participants against waiver use
+                      This model received feedback from participants against waiver use
                     </option>
                     <option
                       value="OTHER"
@@ -815,7 +829,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               </div>
             </div>
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -830,6 +844,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Not including duals.
               </p>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -861,15 +882,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -898,7 +910,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               </div>
             </div>
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -908,6 +920,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Does your model impact home- and community-based service payments?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -939,15 +958,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -984,7 +994,14 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                   >
                     Please explain why not
                   </label>
+                  <p
+                    class="text-base margin-y-1"
+                    id="impacts-home-community-based-service-payments-why-not-help"
+                  >
+                    If you choose "Other", you will be asked to provide an explanation.
+                  </p>
                   <select
+                    aria-describedby="impacts-home-community-based-service-payments-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="impacts-home-community-based-service-payments-why-not"
@@ -998,27 +1015,27 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                     <option
                       value="OUT_OF_SCOPE"
                     >
-                      Outside of model scope (e.g. Medicaid-only waiver)
+                      Outside scope of model (e.g. this is a Medicaid-only model)
                     </option>
                     <option
                       value="OVERLAPS"
                     >
-                      Waiver overlaps with another model test or incentive (e.g. payment or scope of practice)
+                      This type overlaps with another model test or incentive (e.g. payment or scope of practice)
                     </option>
                     <option
                       value="NOT_TESTING"
                     >
-                      The model will not be testing this waiver or payment type (e.g. bundles)
+                      The model will not be testing this payment type (e.g., this model will not be testing bundles)
                     </option>
                     <option
                       value="NOT_ENGAGED"
                     >
-                      The model does not engage with the user of this waiver (e.g. WISeR, CGT)
+                      The users of this waiver type are not a part of this model. (e.g. WISeR, CGT)
                     </option>
                     <option
                       value="FEEDBACK_AGAINST_USE"
                     >
-                      Feedback from participants against waiver use
+                      This model received feedback from participants against waiver use
                     </option>
                     <option
                       value="OTHER"
@@ -1030,7 +1047,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               </div>
             </div>
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -1040,6 +1057,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Does your model impact managed care waivers?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -1071,15 +1095,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -1116,7 +1131,14 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                   >
                     Please explain why not
                   </label>
+                  <p
+                    class="text-base margin-y-1"
+                    id="impacts-managed-care-waivers-why-not-help"
+                  >
+                    If you choose "Other", you will be asked to provide an explanation.
+                  </p>
                   <select
+                    aria-describedby="impacts-managed-care-waivers-why-not-help"
                     class="usa-select"
                     data-testid="Select"
                     id="impacts-managed-care-waivers-why-not"
@@ -1130,27 +1152,27 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                     <option
                       value="OUT_OF_SCOPE"
                     >
-                      Outside of model scope (e.g. Medicaid-only waiver)
+                      Outside scope of model (e.g. this is a Medicaid-only model)
                     </option>
                     <option
                       value="OVERLAPS"
                     >
-                      Waiver overlaps with another model test or incentive (e.g. payment or scope of practice)
+                      This type overlaps with another model test or incentive (e.g. payment or scope of practice)
                     </option>
                     <option
                       value="NOT_TESTING"
                     >
-                      The model will not be testing this waiver or payment type (e.g. bundles)
+                      The model will not be testing this payment type (e.g., this model will not be testing bundles)
                     </option>
                     <option
                       value="NOT_ENGAGED"
                     >
-                      The model does not engage with the user of this waiver (e.g. WISeR, CGT)
+                      The users of this waiver type are not a part of this model. (e.g. WISeR, CGT)
                     </option>
                     <option
                       value="FEEDBACK_AGAINST_USE"
                     >
-                      Feedback from participants against waiver use
+                      This model received feedback from participants against waiver use
                     </option>
                     <option
                       value="OTHER"
@@ -1162,7 +1184,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               </div>
             </div>
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -1172,6 +1194,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Will your model offer safe harbor protection of patient incentives (including reduced cost-sharing or additional services)?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -1203,15 +1232,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -1240,7 +1260,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               </div>
             </div>
             <div
-              class="usa-form-group margin-top-0 margin-bottom-2"
+              class="usa-form-group margin-top-0 margin-bottom-3"
               data-testid="formGroup"
             >
               <label
@@ -1250,6 +1270,13 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               >
                 Will your model offer safe harbor protection related to expenses or remuneration?
               </label>
+              <button
+                class="usa-button usa-button--unstyled margin-y-05 line-height-sans-5 deep-underline"
+                data-testid="which-waivers-apply-button"
+                type="button"
+              >
+                Which active waivers does this question apply to?
+              </button>
               <div
                 class="display-flex flex-column"
               >
@@ -1281,15 +1308,6 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
                       </span>
                     </label>
                   </div>
-                </fieldset>
-              </div>
-              <div
-                class="display-flex flex-column"
-              >
-                <fieldset
-                  class="usa-fieldset"
-                  data-testid="fieldset"
-                >
                   <div
                     class="usa-radio margin-top-0 margin-right-1"
                     data-testid="radio"
@@ -1329,11 +1347,11 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
             <p
               class="line-height-sans-5 margin-top-0 margin-bottom-2 text-base-darkest"
             >
-              There are 1 total available waivers that are currently used in active models. Based on your answers to the above questions, MINT will rule out any waivers that are likely not needed for your model. You will be asked to confirm waiver selections on the next page. Adjusting your answers to the questions above may change the list of selected waivers.
+              There are 1 total available waivers that are currently used in active models. Based on your answers to the above questions, MINT will rule out any waivers that are likely not needed for your model. You will be asked to confirm waiver selections on the next page. Adjusting your answers to the questions above may change the list of suggested waivers.
             </p>
           </div>
           <div
-            id="waiver-assessment-survey-active-model-waivers-form"
+            id="waiver-assessment-survey-categories-of-active-waivers-form"
           >
             <div
               class="margin-top-6 margin-bottom-3 display-flex"
@@ -1348,7 +1366,7 @@ exports[`ActiveModelWaivers Component > matches snapshot 1`] = `
               <button
                 class="usa-button margin-top-0"
                 data-testid="button"
-                id="waiver-assessment-survey-active-model-waivers-form-next-button"
+                id="waiver-assessment-survey-categories-of-active-waivers-form-next-button"
                 type="submit"
               >
                 Next

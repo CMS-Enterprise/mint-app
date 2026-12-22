@@ -70,6 +70,8 @@ describe('The WaiverAssessment Survey Read Only Section', () => {
 
     render(<WaiverSurveyReadOnlySection {...data} />);
 
-    expect(screen.getByText('No, Other')).toBeInTheDocument();
+    expect(
+      screen.getByText('No, Other - Not answered yet')
+    ).toBeInTheDocument();
   });
 });

@@ -40,10 +40,10 @@ describe('The waiver assessment survey Form', () => {
 
     cy.contains('button', 'Next').click();
 
-    // Page - /waiver-assessment-survey/active-model-waivers
+    // Page - /waiver-assessment-survey/categories-of-active-waivers
     cy.url().should(
       'include',
-      '/waiver-assessment-survey/active-model-waivers'
+      '/waiver-assessment-survey/categories-of-active-waivers'
     );
 
     cy.contains(
@@ -164,7 +164,7 @@ describe('The waiver assessment survey Form', () => {
         );
       });
 
-    cy.get('[data-testid="edit-active-model-waivers-section"]')
+    cy.get('[data-testid="edit-categories-of-active-waivers-section"]')
       .parent()
       .within(() => {
         cy.contains(
@@ -175,7 +175,7 @@ describe('The waiver assessment survey Form', () => {
         cy.contains(
           '.read-only-section',
           'Does your model bundle payments?'
-        ).should('contain', 'No, Other');
+        ).should('contain', 'No, Other - Not answered yet');
       });
 
     // The checkbox is disabled since survey is incomplete

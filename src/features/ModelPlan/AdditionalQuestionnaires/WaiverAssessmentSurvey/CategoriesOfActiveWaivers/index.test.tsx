@@ -3,17 +3,17 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { MockedProvider } from '@apollo/client/testing';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ActiveModelWaiversMocks, modelID } from 'tests/mock/general';
+import { CategoriesOfActiveWaiversMocks, modelID } from 'tests/mock/general';
 
-import ActiveModelWaivers from './index';
+import CategoriesOfActiveWaivers from './index';
 
-describe('ActiveModelWaivers Component', () => {
+describe('CategoriesOfActiveWaivers Component', () => {
   const setupRouter = () => {
     return createMemoryRouter(
       [
         {
-          path: '/models/:modelID/collaboration-area/additional-questionnaires/waiver-assessment-survey/active-model-waivers',
-          element: <ActiveModelWaivers />
+          path: '/models/:modelID/collaboration-area/additional-questionnaires/waiver-assessment-survey/categories-of-active-waivers',
+          element: <CategoriesOfActiveWaivers />
         },
         {
           path: '/models/:modelID/collaboration-area/additional-questionnaires/waiver-assessment-survey/waiver-selection-and-confirmation',
@@ -22,7 +22,7 @@ describe('ActiveModelWaivers Component', () => {
       ],
       {
         initialEntries: [
-          `/models/${modelID}/collaboration-area/additional-questionnaires/waiver-assessment-survey/active-model-waivers`
+          `/models/${modelID}/collaboration-area/additional-questionnaires/waiver-assessment-survey/categories-of-active-waivers`
         ]
       }
     );
@@ -34,13 +34,18 @@ describe('ActiveModelWaivers Component', () => {
     const router = setupRouter();
 
     render(
-      <MockedProvider mocks={ActiveModelWaiversMocks} addTypename={false}>
+      <MockedProvider
+        mocks={CategoriesOfActiveWaiversMocks}
+        addTypename={false}
+      >
         <RouterProvider router={router} />
       </MockedProvider>
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Active model waivers')).toBeInTheDocument();
+      expect(
+        screen.getByText('Categories of active waivers')
+      ).toBeInTheDocument();
     });
 
     expect(
@@ -49,7 +54,9 @@ describe('ActiveModelWaivers Component', () => {
       )
     ).toBeInTheDocument();
 
-    expect(screen.getByText('Available waivers')).toBeInTheDocument();
+    expect(
+      screen.getByText('Categories of active waivers')
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /next/i }));
 
@@ -64,13 +71,18 @@ describe('ActiveModelWaivers Component', () => {
     const router = setupRouter();
 
     const { asFragment } = render(
-      <MockedProvider mocks={ActiveModelWaiversMocks} addTypename={false}>
+      <MockedProvider
+        mocks={CategoriesOfActiveWaiversMocks}
+        addTypename={false}
+      >
         <RouterProvider router={router} />
       </MockedProvider>
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Active model waivers')).toBeInTheDocument();
+      expect(
+        screen.getByText('Categories of active waivers')
+      ).toBeInTheDocument();
     });
 
     expect(asFragment()).toMatchSnapshot();
