@@ -20,7 +20,7 @@ import tables from 'i18n/en-US/modelPlan/tables';
 import { getKeys } from 'types/translation';
 import { formatDateUtc, isNeededWithinDays } from 'utils/date';
 
-import { MTOMilestoneSummary } from '.';
+import { MTOMilestoneSummary } from './ReportsAndAnalyticsHome';
 
 export type AnalyticsSummaryKey = keyof Omit<AnalyticsSummary, '__typename'>;
 

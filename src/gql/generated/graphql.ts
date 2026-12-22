@@ -345,6 +345,29 @@ export enum CtatContractType {
   TIME_AND_MATERIALS = 'TIME_AND_MATERIALS'
 }
 
+/** Input for specific in-group filtering */
+export type CtatDashboardCmmiGroupFilter = {
+  /** Use an empty list when group is OTHER, since those requests have no division. */
+  divisions: Array<CtatcmmiDivisionOption>;
+  group: CtatcmmiGroupOption;
+};
+
+/** Input for filtering CTAT Dashboard data */
+export type CtatDashboardFilter = {
+  contractTypeFilter?: InputMaybe<Array<CtatContractType>>;
+  dateFilter: CtatDashboardRelativeDateFilter;
+  divisionFilter: Array<CtatDashboardCmmiGroupFilter>;
+  modelFilter?: InputMaybe<Array<Scalars['UUID']['input']>>;
+};
+
+export enum CtatDashboardRelativeDateFilter {
+  ALL_TIME = 'ALL_TIME',
+  CURRENT_CALENDAR_YEAR = 'CURRENT_CALENDAR_YEAR',
+  CURRENT_MONTH = 'CURRENT_MONTH',
+  CURRENT_QUARTER = 'CURRENT_QUARTER',
+  CURRENT_WEEK = 'CURRENT_WEEK'
+}
+
 export type CtatDiscussion = {
   __typename: 'CTATDiscussion';
   content: Scalars['String']['output'];
@@ -5345,6 +5368,7 @@ export type Query = {
   ctatRequest: CtatRequest;
   ctatRequests: CtatRequestsTableData;
   ctatRequestsRequester: CtatRequestsTableDataRequester;
+  currentBacklogSize: Scalars['Boolean']['output'];
   currentUser: CurrentUser;
   customTimelineDate: CustomTimelineDate;
   discussions: Array<CtatDiscussion>;
@@ -5378,6 +5402,8 @@ export type Query = {
   planDocument: PlanDocument;
   planPayments: PlanPayments;
   planTDL: PlanTdl;
+  requestStatusFunnelView: Scalars['Boolean']['output'];
+  requestsOverTime: Scalars['Boolean']['output'];
   searchOktaUsers: Array<UserInfo>;
   /**
    * TranslatedAuditCollection returns a collection of translated audits, with access dependant on who is viewing the audits.
@@ -5421,6 +5447,12 @@ export type QueryCommonWaiversArgs = {
 /** Query definition for the schema */
 export type QueryCtatRequestArgs = {
   id: Scalars['UUID']['input'];
+};
+
+
+/** Query definition for the schema */
+export type QueryCurrentBacklogSizeArgs = {
+  input?: InputMaybe<CtatDashboardFilter>;
 };
 
 
@@ -5566,6 +5598,18 @@ export type QueryPlanPaymentsArgs = {
 /** Query definition for the schema */
 export type QueryPlanTdlArgs = {
   id: Scalars['UUID']['input'];
+};
+
+
+/** Query definition for the schema */
+export type QueryRequestStatusFunnelViewArgs = {
+  input?: InputMaybe<CtatDashboardFilter>;
+};
+
+
+/** Query definition for the schema */
+export type QueryRequestsOverTimeArgs = {
+  input?: InputMaybe<CtatDashboardFilter>;
 };
 
 

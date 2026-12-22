@@ -10,7 +10,7 @@ import {
   FilterGroup,
   filterGroupKey
 } from 'features/ModelPlan/ReadOnly/_components/FilterView/BodyContent/_filterGroupMapping';
-import { ReportsType } from 'features/ReportsAndAnalytics';
+import { ReportsType } from 'features/ReportsAndAnalytics/ReportsAndAnalyticsHome';
 import {
   GetAllModelDataQuery,
   GetAllModelDataQueryResult,
