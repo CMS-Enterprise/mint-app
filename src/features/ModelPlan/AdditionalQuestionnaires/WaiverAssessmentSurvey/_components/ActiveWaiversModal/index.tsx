@@ -1,7 +1,7 @@
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '@trussworks/react-uswds';
-import NotFoundPartial from 'features/NotFound';
+import { NotFoundPartial } from 'features/NotFound';
 import { useGetActiveWaiversQuery } from 'gql/generated/graphql';
 
 import { Alert } from 'components/Alert';
