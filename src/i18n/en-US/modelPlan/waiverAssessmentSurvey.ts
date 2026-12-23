@@ -759,7 +759,16 @@ const waiverAssessmentSurveyMisc = {
     heading: 'Categories of active waivers',
     description:
       'The following questions will help us rule out waivers that may not be applicable to your model, reducing the total number of questions you need to answer to complete this survey. The waivers you select using these questions are all currently used in active models.',
-    whichWaiversApply: 'Which active waivers does this question apply to?'
+    whichWaiversApply: 'Which active waivers does this question apply to?',
+    activeWaiversModal: {
+      heading: 'Active waivers in this category',
+      questionLabel:
+        '<bold>Waiver category question:</bold> {{surveyQuestion}}',
+      description:
+        'If you answer “No” to the above question, MINT will rule out the following waivers. You may override MINT’s suggestions and select these waivers if they are still applicable to your model.',
+      noActiveWaivers:
+        'There are not currently any waivers associated with this waiver category question.'
+    }
   },
   availableWaivers: {
     heading: 'Available waivers',
