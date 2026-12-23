@@ -1,0 +1,71 @@
+meta {
+  name: Get Common Waiver Model Plans
+  type: graphql
+  seq: 18
+}
+
+post {
+  url: {{url}}
+  body: graphql
+  auth: apikey
+}
+
+auth:apikey {
+  key: Authorization
+  value: Local {"EUAID":"{{EUAID}}","jobCodes":{{jobCodes}},"favorLocalAuth":true}
+  placement: header
+}
+
+body:graphql {
+  query commonWaiverModelPlans($commonWaiverID: UUID!) {
+    commonWaiverModelPlans(commonWaiverID: $commonWaiverID) {
+      commonWaiverID
+      usedInActiveModels
+      modelPlans {
+        id
+        modelName
+        status
+      }
+      inDevelopment {
+        id
+        modelName
+        status
+      }
+      active {
+        id
+        modelName
+        status
+      }
+      ended {
+        id
+        modelName
+        status
+      }
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "commonWaiverID": "00000002-0000-0000-0000-000000000001"
+  }
+}
+
+tests {
+  test("returns the model plans that will use the common waiver, split by status", function () {
+    const body = res.getBody();
+    expect(body.errors).to.be.undefined;
+
+    const result = body.data.commonWaiverModelPlans;
+    expect(result.commonWaiverID).to.equal("00000002-0000-0000-0000-000000000001");
+
+    const allIDs = result.modelPlans.map(plan => plan.id);
+    [...result.inDevelopment, ...result.active, ...result.ended].forEach(plan => {
+      expect(allIDs).to.include(plan.id);
+    });
+
+    result.active.forEach(plan => expect(plan.status).to.equal("ACTIVE"));
+    result.ended.forEach(plan => expect(plan.status).to.equal("ENDED"));
+    expect(result.usedInActiveModels).to.equal(result.active.length > 0);
+  });
+}
