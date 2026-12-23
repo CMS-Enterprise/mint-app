@@ -1,0 +1,290 @@
+import React, { useState } from 'react';
+import ReactModal from 'react-modal';
+import { Button, Icon, Select } from '@trussworks/react-uswds';
+import {
+  CtatcmmiDivisionOption,
+  CtatcmmiGroupOption,
+  CtatContractType,
+  CtatDashboardRelativeDateFilter
+} from 'gql/generated/graphql';
+
+import CheckboxField from 'components/CheckboxField';
+import {
+  cmmiDivisions,
+  cmmiGroups,
+  contractTypes
+} from 'i18n/en-US/helpAndKnowledge/contractAssistance';
+
+import {
+  DashboardFilters,
+  dateFilterLabels,
+  divisionsForGroup,
+  emptyDashboardFilters,
+  namedGroups
+} from './filters';
+
+type Props = {
+  appliedFilters: DashboardFilters;
+  onApply: (filters: DashboardFilters) => void;
+  models: { id: string; modelName: string }[];
+  modelsLoading: boolean;
+};
+
+const FilterPanel = ({
+  appliedFilters,
+  onApply,
+  models,
+  modelsLoading
+}: Props) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [draft, setDraft] = useState<DashboardFilters>(appliedFilters);
+
+  const open = () => {
+    setDraft({
+      ...appliedFilters,
+      divisionFilter: appliedFilters.divisionFilter.map(group => ({
+        ...group,
+        divisions: [...group.divisions]
+      })),
+      modelFilter: [...appliedFilters.modelFilter],
+      contractTypeFilter: [...appliedFilters.contractTypeFilter]
+    });
+    setIsOpen(true);
+  };
+
+  const toggleGroup = (group: CtatcmmiGroupOption) => {
+    const selected = draft.divisionFilter.some(item => item.group === group);
+    if (selected) {
+      setDraft(current => ({
+        ...current,
+        divisionFilter: current.divisionFilter.filter(
+          item => item.group !== group
+        )
+      }));
+    } else {
+      setDraft(current => ({
+        ...current,
+        divisionFilter: [
+          ...current.divisionFilter,
+          {
+            group,
+            divisions:
+              group === CtatcmmiGroupOption.OTHER
+                ? []
+                : divisionsForGroup(group as (typeof namedGroups)[number])
+          }
+        ]
+      }));
+    }
+  };
+
+  const toggleDivision = (
+    group: (typeof namedGroups)[number],
+    division: CtatcmmiDivisionOption
+  ) => {
+    setDraft(current => {
+      const existing = current.divisionFilter.find(
+        item => item.group === group
+      );
+      const divisions = existing?.divisions.includes(division)
+        ? existing.divisions.filter(value => value !== division)
+        : [...(existing?.divisions ?? []), division];
+
+      return {
+        ...current,
+        divisionFilter: [
+          ...current.divisionFilter.filter(item => item.group !== group),
+          ...(divisions.length ? [{ group, divisions }] : [])
+        ]
+      };
+    });
+  };
+
+  const toggleContractType = (type: CtatContractType) => {
+    setDraft(current => ({
+      ...current,
+      contractTypeFilter: current.contractTypeFilter.includes(type)
+        ? current.contractTypeFilter.filter(value => value !== type)
+        : [...current.contractTypeFilter, type]
+    }));
+  };
+
+  return (
+    <>
+      <Button
+        type="button"
+        outline
+        onClick={open}
+        className="ctat-dashboard__filter-button"
+      >
+        <Icon.FilterList aria-hidden="true" /> Filter
+      </Button>
+      <ReactModal
+        isOpen={isOpen}
+        onRequestClose={() => setIsOpen(false)}
+        shouldCloseOnOverlayClick={false}
+        appElement={document.getElementById('root')!}
+        overlayClassName="mint-modal__overlay ctat-dashboard__filter-overlay"
+        className="mint-modal__content ctat-dashboard__filter-modal"
+        contentLabel="CTAT dashboard filters"
+      >
+        <div className="ctat-dashboard__filter-header">
+          <h2>Filter</h2>
+          <button
+            type="button"
+            aria-label="Close filters"
+            onClick={() => setIsOpen(false)}
+          >
+            <Icon.Close aria-hidden="true" />
+          </button>
+        </div>
+        <div className="ctat-dashboard__filter-body">
+          <fieldset>
+            <legend>By CMMI group or division</legend>
+            <p>This filters by the “CMMI group” and “CMMI division” fields.</p>
+            {namedGroups.map(group => {
+              const selected =
+                draft.divisionFilter.find(item => item.group === group)
+                  ?.divisions ?? [];
+              return (
+                <div key={group} className="ctat-dashboard__group">
+                  <CheckboxField
+                    id={`ctat-group-${group}`}
+                    name={`group-${group}`}
+                    value={group}
+                    label={cmmiGroups[group]}
+                    checked={selected.length > 0}
+                    onChange={() => toggleGroup(group)}
+                    onBlur={() => {}}
+                  />
+                  <div className="ctat-dashboard__divisions">
+                    {divisionsForGroup(group).map(division => (
+                      <CheckboxField
+                        key={`${group}-${division}`}
+                        id={`ctat-division-${group}-${division}`}
+                        name={`division-${group}-${division}`}
+                        value={division}
+                        label={
+                          division === CtatcmmiDivisionOption.OTHER
+                            ? `Other ${group} division`
+                            : cmmiDivisions[division]
+                        }
+                        checked={selected.includes(division)}
+                        onChange={() => toggleDivision(group, division)}
+                        onBlur={() => {}}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            <CheckboxField
+              id="ctat-group-other"
+              name="group-OTHER"
+              value={CtatcmmiGroupOption.OTHER}
+              label={cmmiGroups[CtatcmmiGroupOption.OTHER]}
+              checked={draft.divisionFilter.some(
+                item => item.group === CtatcmmiGroupOption.OTHER
+              )}
+              onChange={() => toggleGroup(CtatcmmiGroupOption.OTHER)}
+              onBlur={() => {}}
+            />
+          </fieldset>
+
+          <fieldset>
+            <legend>By model or demonstration</legend>
+            <p>This filters by the “model or demonstration” field.</p>
+            <Select
+              id="ctat-dashboard-model"
+              name="modelFilter"
+              aria-label="Model or demonstration"
+              value={draft.modelFilter[0] ?? ''}
+              disabled={modelsLoading}
+              onChange={event =>
+                setDraft(current => ({
+                  ...current,
+                  modelFilter: event.target.value ? [event.target.value] : []
+                }))
+              }
+            >
+              <option value="">
+                {modelsLoading ? 'Loading models…' : 'All models'}
+              </option>
+              {models.map(model => (
+                <option key={model.id} value={model.id}>
+                  {model.modelName}
+                </option>
+              ))}
+            </Select>
+          </fieldset>
+
+          <fieldset>
+            <legend>By contract type</legend>
+            <p>This filters by the “contract type” field.</p>
+            <div className="ctat-dashboard__contract-types">
+              {Object.values(CtatContractType).map(type => (
+                <CheckboxField
+                  key={type}
+                  id={`ctat-contract-${type}`}
+                  name={`contract-${type}`}
+                  value={type}
+                  label={contractTypes[type]}
+                  checked={draft.contractTypeFilter.includes(type)}
+                  onChange={() => toggleContractType(type)}
+                  onBlur={() => {}}
+                />
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>By submission date</legend>
+            <p>
+              This filters by the date contract assistance requests were
+              submitted.
+            </p>
+            <Select
+              id="ctat-dashboard-date"
+              name="dateFilter"
+              aria-label="Submission date"
+              value={draft.dateFilter}
+              onChange={event =>
+                setDraft(current => ({
+                  ...current,
+                  dateFilter: event.target
+                    .value as CtatDashboardRelativeDateFilter
+                }))
+              }
+            >
+              {Object.values(CtatDashboardRelativeDateFilter).map(value => (
+                <option key={value} value={value}>
+                  {dateFilterLabels[value]}
+                </option>
+              ))}
+            </Select>
+          </fieldset>
+        </div>
+        <div className="ctat-dashboard__filter-footer">
+          <Button
+            type="button"
+            unstyled
+            onClick={() => setDraft(emptyDashboardFilters())}
+          >
+            Clear all
+          </Button>
+          <Button
+            type="button"
+            onClick={() => {
+              onApply(draft);
+              setIsOpen(false);
+            }}
+          >
+            Apply filter
+          </Button>
+        </div>
+      </ReactModal>
+    </>
+  );
+};
+
+export default FilterPanel;
