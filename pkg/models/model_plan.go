@@ -25,6 +25,17 @@ func (m *ModelPlanWithCTATRequestID) ToModelPlan() *ModelPlan {
 	return &m.ModelPlan
 }
 
+// ModelPlanWithCommonWaiverID wraps a model plan with the common waiver it uses.
+type ModelPlanWithCommonWaiverID struct {
+	ModelPlan
+	CommonWaiverID uuid.UUID `json:"commonWaiverID" db:"common_waiver_id"`
+}
+
+// ToModelPlan returns the embedded model plan.
+func (m *ModelPlanWithCommonWaiverID) ToModelPlan() *ModelPlan {
+	return &m.ModelPlan
+}
+
 // NewModelPlan returns a new unarchived model plan with a default status of ModelStatusPlanDraft
 func NewModelPlan(createdBy uuid.UUID, modelName string) *ModelPlan {
 	return &ModelPlan{

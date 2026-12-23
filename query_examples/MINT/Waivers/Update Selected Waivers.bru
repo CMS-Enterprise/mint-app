@@ -1,0 +1,42 @@
+meta {
+  name: Update Selected Waivers
+  type: graphql
+  seq: 17
+}
+
+post {
+  url: {{url}}
+  body: graphql
+  auth: apikey
+}
+
+auth:apikey {
+  key: Authorization
+  value: Local {"EUAID":"{{EUAID}}","jobCodes":{{jobCodes}},"favorLocalAuth":true}
+  placement: header
+}
+
+body:graphql {
+  mutation updateSelectedWaivers($modelPlanID: UUID!, $changes: [WaiverSelectionInput!]!) {
+    updateSelectedWaivers(modelPlanID: $modelPlanID, changes: $changes) {
+      id
+      modelPlanID
+      commonWaiverID
+      willUseWaiver
+      usingReason
+      notUsingReason
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "modelPlanID": "{{modelPlanID}}",
+    "changes": [
+      {
+        "commonWaiverID": "00000002-0000-0000-0000-000000000001",
+        "willUseWaiver": true
+      }
+    ]
+  }
+}

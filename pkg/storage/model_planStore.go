@@ -39,6 +39,15 @@ func ModelPlansGetByCTATRequestIDsLOADER(np sqlutils.NamedPreparer, _ *zap.Logge
 	return res, nil
 }
 
+// ModelPlansGetByCommonWaiverIDsLOADER returns the non-archived model plans that will use each of the supplied common waivers
+func ModelPlansGetByCommonWaiverIDsLOADER(np sqlutils.NamedPreparer, _ *zap.Logger, commonWaiverIDs []uuid.UUID) ([]*models.ModelPlanWithCommonWaiverID, error) {
+	args := map[string]any{
+		"common_waiver_ids": pq.Array(commonWaiverIDs),
+	}
+
+	return sqlutils.SelectProcedure[models.ModelPlanWithCommonWaiverID](np, sqlqueries.ModelPlan.GetByCommonWaiverIDLoader, args)
+}
+
 // ModelPlanCreate creates a model plan using a transaction
 func ModelPlanCreate(np sqlutils.NamedPreparer, logger *zap.Logger, plan *models.ModelPlan) (*models.ModelPlan, error) {
 	if plan.ID == uuid.Nil {

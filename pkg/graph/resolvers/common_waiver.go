@@ -24,3 +24,13 @@ func GetAllCommonWaiversByModelPlanID(ctx context.Context, modelPlanID *uuid.UUI
 func CommonWaiverGetByID(ctx context.Context, id uuid.UUID) (*models.CommonWaiver, error) {
 	return loaders.CommonWaiver.ByID.Load(ctx, id)
 }
+
+// CommonWaiverModelPlansGetByCommonWaiverID returns the model plans that will use a common waiver, wrapped so
+// they are fetched once and split into status groups by the convenience fields
+func CommonWaiverModelPlansGetByCommonWaiverID(ctx context.Context, commonWaiverID uuid.UUID) (*models.CommonWaiverModelPlans, error) {
+	modelPlans, err := loaders.ModelPlan.ByCommonWaiverID.Load(ctx, commonWaiverID)
+	if err != nil {
+		return nil, err
+	}
+	return models.NewCommonWaiverModelPlans(commonWaiverID, modelPlans), nil
+}
