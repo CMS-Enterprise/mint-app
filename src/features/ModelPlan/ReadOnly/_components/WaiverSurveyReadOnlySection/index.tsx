@@ -47,17 +47,17 @@ const WaiverSurveyReadOnlySection = <
           </span>
         </div>
 
-        {(value === null || value === undefined) && (
+        {value === null || value === undefined ? (
           <em className="text-base mint-text-medium">
             {miscellaneousT('notAnswered')}
           </em>
+        ) : (
+          <SingleValue
+            field={field}
+            values={values}
+            translations={translations}
+          />
         )}
-
-        <SingleValue
-          field={field}
-          values={values}
-          translations={translations}
-        />
       </div>
     </Grid>
   );
@@ -93,8 +93,13 @@ const SingleValue = <T extends string | keyof T, C extends string | keyof C>({
 
   const childConfig = childRelation[value as T]?.[0]();
 
+  // Answers without a follow-up field (e.g. "Yes") only show the answer
   if (!childConfig) {
-    return null;
+    return parentValue ? (
+      <div className="margin-y-0 mint-text-medium line-height-sans-4 text-pre-line text-overflow-wrap-break-word">
+        {parentValue}
+      </div>
+    ) : null;
   }
 
   const childValue = values[childConfig.gqlField];
@@ -106,11 +111,27 @@ const SingleValue = <T extends string | keyof T, C extends string | keyof C>({
     ? childConfig.options[childValue]
     : childValue;
 
+  const getDisplayValues = () => {
+    if (childValue === 'OTHER') {
+      const specifiedOtherField = childHasOptions
+        ? childConfig.optionsRelatedInfo?.[childValue]
+        : undefined;
+
+      const specifiedOtherValue = specifiedOtherField
+        ? values[specifiedOtherField]?.trim() || miscellaneousT('notAnswered')
+        : miscellaneousT('notAnswered');
+
+      return `${parentValue}, ${childFieldValue} - ${specifiedOtherValue}`;
+    }
+
+    return childFieldValue
+      ? `${parentValue}, ${childFieldValue}`
+      : `${parentValue}, ${miscellaneousT('notAnswered')}`;
+  };
+
   return (
     <div className="margin-y-0 mint-text-medium line-height-sans-4 text-pre-line text-overflow-wrap-break-word">
-      {childFieldValue
-        ? `${parentValue}, ${childFieldValue}`
-        : `${parentValue}, ${miscellaneousT('notAnswered')}`}
+      {getDisplayValues()}
     </div>
   );
 };

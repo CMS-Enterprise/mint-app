@@ -40,10 +40,10 @@ describe('The waiver assessment survey Form', () => {
 
     cy.contains('button', 'Next').click();
 
-    // Page - /waiver-assessment-survey/active-model-waivers
+    // Page - /waiver-assessment-survey/categories-of-active-waivers
     cy.url().should(
       'include',
-      '/waiver-assessment-survey/active-model-waivers'
+      '/waiver-assessment-survey/categories-of-active-waivers'
     );
 
     cy.contains(
@@ -55,10 +55,6 @@ describe('The waiver assessment survey Form', () => {
         cy.get('[data-testid="modifies-medicare-savings-programs-true"]').check(
           { force: true }
         );
-
-        cy.get('[data-testid="modifies-medicare-savings-programs-example"]')
-          .should('be.visible')
-          .type('Example details for Medicare Savings Programs');
       });
 
     cy.contains('label', 'Does your model bundle payments?')
@@ -168,21 +164,18 @@ describe('The waiver assessment survey Form', () => {
         );
       });
 
-    cy.get('[data-testid="edit-active-model-waivers-section"]')
+    cy.get('[data-testid="edit-categories-of-active-waivers-section"]')
       .parent()
       .within(() => {
         cy.contains(
           '.read-only-section',
           'Does your model modify Medicare shared savings programs?'
-        ).should(
-          'contain',
-          'Yes, Example details for Medicare Savings Programs'
-        );
+        ).should('contain', 'Yes');
 
         cy.contains(
           '.read-only-section',
           'Does your model bundle payments?'
-        ).should('contain', 'No, Other');
+        ).should('contain', 'No, Other - Not answered yet');
       });
 
     // The checkbox is disabled since survey is incomplete

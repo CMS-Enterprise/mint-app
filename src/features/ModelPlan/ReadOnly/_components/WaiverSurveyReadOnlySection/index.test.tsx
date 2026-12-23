@@ -13,7 +13,7 @@ const defaultEmptyProps = {
   translations: waiverAssessmentSurvey,
   values: {
     modifiesMedicareSavingsPrograms: null as null | Bool,
-    modifiesMedicareSavingsProgramsExample: '',
+    modifiesMedicareSavingsProgramsOther: '',
     modifiesMedicareSavingsProgramsWhyNot: null as null | NotSelectedReason
   }
 };
@@ -37,7 +37,7 @@ describe('The WaiverAssessment Survey Read Only Section', () => {
         )
       )
     ).toBeInTheDocument();
-    expect(screen.getByText('Yes, Not answered yet')).toBeInTheDocument();
+    expect(screen.getByText('Yes')).toBeInTheDocument();
   });
 
   it('renders "No answer entered" if copy is empty', async () => {
@@ -58,21 +58,6 @@ describe('The WaiverAssessment Survey Read Only Section', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders correct yes answer when provided', async () => {
-    const data = {
-      ...defaultEmptyProps,
-      values: {
-        ...defaultEmptyProps.values,
-        modifiesMedicareSavingsPrograms: Bool.true,
-        modifiesMedicareSavingsProgramsExample: 'Example text'
-      }
-    };
-
-    render(<WaiverSurveyReadOnlySection {...data} />);
-
-    expect(screen.getByText('Yes, Example text')).toBeInTheDocument();
-  });
-
   it('renders correct no answer when provided', async () => {
     const data = {
       ...defaultEmptyProps,
@@ -85,6 +70,8 @@ describe('The WaiverAssessment Survey Read Only Section', () => {
 
     render(<WaiverSurveyReadOnlySection {...data} />);
 
-    expect(screen.getByText('No, Other')).toBeInTheDocument();
+    expect(
+      screen.getByText('No, Other - Not answered yet')
+    ).toBeInTheDocument();
   });
 });

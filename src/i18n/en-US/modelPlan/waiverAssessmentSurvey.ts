@@ -8,14 +8,15 @@ import {
 } from '../../../gql/generated/graphql';
 
 const notSelectedReasonOptions: Record<NotSelectedReason, string> = {
-  OUT_OF_SCOPE: 'Outside of model scope (e.g. Medicaid-only waiver)',
+  OUT_OF_SCOPE: 'Outside scope of model (e.g. this is a Medicaid-only model)',
   OVERLAPS:
-    'Waiver overlaps with another model test or incentive (e.g. payment or scope of practice)',
+    'This type overlaps with another model test or incentive (e.g. payment or scope of practice)',
   NOT_TESTING:
-    'The model will not be testing this waiver or payment type (e.g. bundles)',
+    'The model will not be testing this payment type (e.g., this model will not be testing bundles)',
   NOT_ENGAGED:
-    'The model does not engage with the user of this waiver (e.g. WISeR, CGT)',
-  FEEDBACK_AGAINST_USE: 'Feedback from participants against waiver use',
+    'The users of this waiver type are not a part of this model. (e.g. WISeR, CGT)',
+  FEEDBACK_AGAINST_USE:
+    'This model received feedback from participants against waiver use',
   OTHER: 'Other'
 };
 
@@ -34,34 +35,38 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [
-        () => waiverAssessmentSurvey.modifiesMedicareSavingsProgramsExample
-      ],
       false: [
         () => waiverAssessmentSurvey.modifiesMedicareSavingsProgramsWhyNot
       ]
     }
-  },
-  modifiesMedicareSavingsProgramsExample: {
-    gqlField: 'modifiesMedicareSavingsProgramsExample',
-    goField: 'ModifiesMedicareSavingsProgramsExample',
-    dbField: 'modifies_medicare_savings_programs_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.011,
-    parentRelation: () => waiverAssessmentSurvey.modifiesMedicareSavingsPrograms
   },
   modifiesMedicareSavingsProgramsWhyNot: {
     gqlField: 'modifiesMedicareSavingsProgramsWhyNot',
     goField: 'ModifiesMedicareSavingsProgramsWhyNot',
     dbField: 'modifies_medicare_savings_programs_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'modifiesMedicareSavingsProgramsOther'
+    },
     order: 3.012,
     parentRelation: () => waiverAssessmentSurvey.modifiesMedicareSavingsPrograms
+  },
+  modifiesMedicareSavingsProgramsOther: {
+    gqlField: 'modifiesMedicareSavingsProgramsOther',
+    goField: 'ModifiesMedicareSavingsProgramsOther',
+    dbField: 'modifies_medicare_savings_programs_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.013,
+    isOtherType: true,
+    otherParentField: 'modifiesMedicareSavingsProgramsWhyNot'
   },
   bundlesPayments: {
     gqlField: 'bundlesPayments',
@@ -77,30 +82,36 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [() => waiverAssessmentSurvey.bundlesPaymentsExample],
       false: [() => waiverAssessmentSurvey.bundlesPaymentsWhyNot]
     }
-  },
-  bundlesPaymentsExample: {
-    gqlField: 'bundlesPaymentsExample',
-    goField: 'BundlesPaymentsExample',
-    dbField: 'bundles_payments_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.021,
-    parentRelation: () => waiverAssessmentSurvey.bundlesPayments
   },
   bundlesPaymentsWhyNot: {
     gqlField: 'bundlesPaymentsWhyNot',
     goField: 'BundlesPaymentsWhyNot',
     dbField: 'bundles_payments_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'bundlesPaymentsOther'
+    },
     order: 3.022,
     parentRelation: () => waiverAssessmentSurvey.bundlesPayments
+  },
+  bundlesPaymentsOther: {
+    gqlField: 'bundlesPaymentsOther',
+    goField: 'BundlesPaymentsOther',
+    dbField: 'bundles_payments_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.023,
+    isOtherType: true,
+    otherParentField: 'bundlesPaymentsWhyNot'
   },
   offersRiskSharingArrangements: {
     gqlField: 'offersRiskSharingArrangements',
@@ -116,30 +127,36 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [() => waiverAssessmentSurvey.offersRiskSharingArrangementsExample],
       false: [() => waiverAssessmentSurvey.offersRiskSharingArrangementsWhyNot]
     }
-  },
-  offersRiskSharingArrangementsExample: {
-    gqlField: 'offersRiskSharingArrangementsExample',
-    goField: 'OffersRiskSharingArrangementsExample',
-    dbField: 'offers_risk_sharing_arrangements_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.031,
-    parentRelation: () => waiverAssessmentSurvey.offersRiskSharingArrangements
   },
   offersRiskSharingArrangementsWhyNot: {
     gqlField: 'offersRiskSharingArrangementsWhyNot',
     goField: 'OffersRiskSharingArrangementsWhyNot',
     dbField: 'offers_risk_sharing_arrangements_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'offersRiskSharingArrangementsOther'
+    },
     order: 3.032,
     parentRelation: () => waiverAssessmentSurvey.offersRiskSharingArrangements
+  },
+  offersRiskSharingArrangementsOther: {
+    gqlField: 'offersRiskSharingArrangementsOther',
+    goField: 'OffersRiskSharingArrangementsOther',
+    dbField: 'offers_risk_sharing_arrangements_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.033,
+    isOtherType: true,
+    otherParentField: 'offersRiskSharingArrangementsWhyNot'
   },
   impactsSiteOfCarePayments: {
     gqlField: 'impactsSiteOfCarePayments',
@@ -156,30 +173,36 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [() => waiverAssessmentSurvey.impactsSiteOfCarePaymentsExample],
       false: [() => waiverAssessmentSurvey.impactsSiteOfCarePaymentsWhyNot]
     }
-  },
-  impactsSiteOfCarePaymentsExample: {
-    gqlField: 'impactsSiteOfCarePaymentsExample',
-    goField: 'ImpactsSiteOfCarePaymentsExample',
-    dbField: 'impacts_site_of_care_payments_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.041,
-    parentRelation: () => waiverAssessmentSurvey.impactsSiteOfCarePayments
   },
   impactsSiteOfCarePaymentsWhyNot: {
     gqlField: 'impactsSiteOfCarePaymentsWhyNot',
     goField: 'ImpactsSiteOfCarePaymentsWhyNot',
     dbField: 'impacts_site_of_care_payments_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'impactsSiteOfCarePaymentsOther'
+    },
     order: 3.042,
     parentRelation: () => waiverAssessmentSurvey.impactsSiteOfCarePayments
+  },
+  impactsSiteOfCarePaymentsOther: {
+    gqlField: 'impactsSiteOfCarePaymentsOther',
+    goField: 'ImpactsSiteOfCarePaymentsOther',
+    dbField: 'impacts_site_of_care_payments_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.043,
+    isOtherType: true,
+    otherParentField: 'impactsSiteOfCarePaymentsWhyNot'
   },
   modifiesCareTeamScopeOfPractice: {
     gqlField: 'modifiesCareTeamScopeOfPractice',
@@ -197,34 +220,38 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [
-        () => waiverAssessmentSurvey.modifiesCareTeamScopeOfPracticeExample
-      ],
       false: [
         () => waiverAssessmentSurvey.modifiesCareTeamScopeOfPracticeWhyNot
       ]
     }
-  },
-  modifiesCareTeamScopeOfPracticeExample: {
-    gqlField: 'modifiesCareTeamScopeOfPracticeExample',
-    goField: 'ModifiesCareTeamScopeOfPracticeExample',
-    dbField: 'modifies_care_team_scope_of_practice_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.051,
-    parentRelation: () => waiverAssessmentSurvey.modifiesCareTeamScopeOfPractice
   },
   modifiesCareTeamScopeOfPracticeWhyNot: {
     gqlField: 'modifiesCareTeamScopeOfPracticeWhyNot',
     goField: 'ModifiesCareTeamScopeOfPracticeWhyNot',
     dbField: 'modifies_care_team_scope_of_practice_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'modifiesCareTeamScopeOfPracticeOther'
+    },
     order: 3.052,
     parentRelation: () => waiverAssessmentSurvey.modifiesCareTeamScopeOfPractice
+  },
+  modifiesCareTeamScopeOfPracticeOther: {
+    gqlField: 'modifiesCareTeamScopeOfPracticeOther',
+    goField: 'ModifiesCareTeamScopeOfPracticeOther',
+    dbField: 'modifies_care_team_scope_of_practice_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.053,
+    isOtherType: true,
+    otherParentField: 'modifiesCareTeamScopeOfPracticeWhyNot'
   },
   modifiesCareDeliveryWithClaimsBasedPayments: {
     gqlField: 'modifiesCareDeliveryWithClaimsBasedPayments',
@@ -242,38 +269,40 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [
-        () =>
-          waiverAssessmentSurvey.modifiesCareDeliveryWithClaimsBasedPaymentsExample
-      ],
       false: [
         () =>
           waiverAssessmentSurvey.modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot
       ]
     }
   },
-  modifiesCareDeliveryWithClaimsBasedPaymentsExample: {
-    gqlField: 'modifiesCareDeliveryWithClaimsBasedPaymentsExample',
-    goField: 'ModifiesCareDeliveryWithClaimsBasedPaymentsExample',
-    dbField: 'modifies_care_delivery_with_claims_based_payments_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.061,
-    parentRelation: () =>
-      waiverAssessmentSurvey.modifiesCareDeliveryWithClaimsBasedPayments
-  },
   modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot: {
     gqlField: 'modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot',
     goField: 'ModifiesCareDeliveryWithClaimsBasedPaymentsWhyNot',
     dbField: 'modifies_care_delivery_with_claims_based_payments_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'modifiesCareDeliveryWithClaimsBasedPaymentsOther'
+    },
     order: 3.062,
     parentRelation: () =>
       waiverAssessmentSurvey.modifiesCareDeliveryWithClaimsBasedPayments
+  },
+  modifiesCareDeliveryWithClaimsBasedPaymentsOther: {
+    gqlField: 'modifiesCareDeliveryWithClaimsBasedPaymentsOther',
+    goField: 'ModifiesCareDeliveryWithClaimsBasedPaymentsOther',
+    dbField: 'modifies_care_delivery_with_claims_based_payments_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.063,
+    isOtherType: true,
+    otherParentField: 'modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot'
   },
   modifiesQualityMeasurementsOrPaymentsViaWaivers: {
     gqlField: 'modifiesQualityMeasurementsOrPaymentsViaWaivers',
@@ -290,38 +319,40 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [
-        () =>
-          waiverAssessmentSurvey.modifiesQualityMeasurementsOrPaymentsViaWaiversExample
-      ],
       false: [
         () =>
           waiverAssessmentSurvey.modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot
       ]
     }
   },
-  modifiesQualityMeasurementsOrPaymentsViaWaiversExample: {
-    gqlField: 'modifiesQualityMeasurementsOrPaymentsViaWaiversExample',
-    goField: 'ModifiesQualityMeasurementsOrPaymentsViaWaiversExample',
-    dbField: 'modifies_quality_measurements_or_payments_via_waivers_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.071,
-    parentRelation: () =>
-      waiverAssessmentSurvey.modifiesQualityMeasurementsOrPaymentsViaWaivers
-  },
   modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot: {
     gqlField: 'modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot',
     goField: 'ModifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot',
     dbField: 'modifies_quality_measurements_or_payments_via_waivers_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'modifiesQualityMeasurementsOrPaymentsViaWaiversOther'
+    },
     order: 3.072,
     parentRelation: () =>
       waiverAssessmentSurvey.modifiesQualityMeasurementsOrPaymentsViaWaivers
+  },
+  modifiesQualityMeasurementsOrPaymentsViaWaiversOther: {
+    gqlField: 'modifiesQualityMeasurementsOrPaymentsViaWaiversOther',
+    goField: 'ModifiesQualityMeasurementsOrPaymentsViaWaiversOther',
+    dbField: 'modifies_quality_measurements_or_payments_via_waivers_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.073,
+    isOtherType: true,
+    otherParentField: 'modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot'
   },
   impactsMedicaidOnlyBeneficiaries: {
     gqlField: 'impactsMedicaidOnlyBeneficiaries',
@@ -338,36 +369,39 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [
-        () => waiverAssessmentSurvey.impactsMedicaidOnlyBeneficiariesExample
-      ],
       false: [
         () => waiverAssessmentSurvey.impactsMedicaidOnlyBeneficiariesWhyNot
       ]
     }
-  },
-  impactsMedicaidOnlyBeneficiariesExample: {
-    gqlField: 'impactsMedicaidOnlyBeneficiariesExample',
-    goField: 'ImpactsMedicaidOnlyBeneficiariesExample',
-    dbField: 'impacts_medicaid_only_beneficiaries_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.081,
-    parentRelation: () =>
-      waiverAssessmentSurvey.impactsMedicaidOnlyBeneficiaries
   },
   impactsMedicaidOnlyBeneficiariesWhyNot: {
     gqlField: 'impactsMedicaidOnlyBeneficiariesWhyNot',
     goField: 'ImpactsMedicaidOnlyBeneficiariesWhyNot',
     dbField: 'impacts_medicaid_only_beneficiaries_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'impactsMedicaidOnlyBeneficiariesOther'
+    },
     order: 3.082,
     parentRelation: () =>
       waiverAssessmentSurvey.impactsMedicaidOnlyBeneficiaries
+  },
+  impactsMedicaidOnlyBeneficiariesOther: {
+    gqlField: 'impactsMedicaidOnlyBeneficiariesOther',
+    goField: 'ImpactsMedicaidOnlyBeneficiariesOther',
+    dbField: 'impacts_medicaid_only_beneficiaries_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.083,
+    isOtherType: true,
+    otherParentField: 'impactsMedicaidOnlyBeneficiariesWhyNot'
   },
   impactsHomeCommunityBasedServicePayments: {
     gqlField: 'impactsHomeCommunityBasedServicePayments',
@@ -383,38 +417,40 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [
-        () =>
-          waiverAssessmentSurvey.impactsHomeCommunityBasedServicePaymentsExample
-      ],
       false: [
         () =>
           waiverAssessmentSurvey.impactsHomeCommunityBasedServicePaymentsWhyNot
       ]
     }
   },
-  impactsHomeCommunityBasedServicePaymentsExample: {
-    gqlField: 'impactsHomeCommunityBasedServicePaymentsExample',
-    goField: 'ImpactsHomeCommunityBasedServicePaymentsExample',
-    dbField: 'impacts_home_community_based_service_payments_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.091,
-    parentRelation: () =>
-      waiverAssessmentSurvey.impactsHomeCommunityBasedServicePayments
-  },
   impactsHomeCommunityBasedServicePaymentsWhyNot: {
     gqlField: 'impactsHomeCommunityBasedServicePaymentsWhyNot',
     goField: 'ImpactsHomeCommunityBasedServicePaymentsWhyNot',
     dbField: 'impacts_home_community_based_service_payments_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'impactsHomeCommunityBasedServicePaymentsOther'
+    },
     order: 3.092,
     parentRelation: () =>
       waiverAssessmentSurvey.impactsHomeCommunityBasedServicePayments
+  },
+  impactsHomeCommunityBasedServicePaymentsOther: {
+    gqlField: 'impactsHomeCommunityBasedServicePaymentsOther',
+    goField: 'ImpactsHomeCommunityBasedServicePaymentsOther',
+    dbField: 'impacts_home_community_based_service_payments_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.093,
+    isOtherType: true,
+    otherParentField: 'impactsHomeCommunityBasedServicePaymentsWhyNot'
   },
   impactsManagedCareWaivers: {
     gqlField: 'impactsManagedCareWaivers',
@@ -430,30 +466,36 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [() => waiverAssessmentSurvey.impactsManagedCareWaiversExample],
       false: [() => waiverAssessmentSurvey.impactsManagedCareWaiversWhyNot]
     }
-  },
-  impactsManagedCareWaiversExample: {
-    gqlField: 'impactsManagedCareWaiversExample',
-    goField: 'ImpactsManagedCareWaiversExample',
-    dbField: 'impacts_managed_care_waivers_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.101,
-    parentRelation: () => waiverAssessmentSurvey.impactsManagedCareWaivers
   },
   impactsManagedCareWaiversWhyNot: {
     gqlField: 'impactsManagedCareWaiversWhyNot',
     goField: 'ImpactsManagedCareWaiversWhyNot',
     dbField: 'impacts_managed_care_waivers_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'impactsManagedCareWaiversOther'
+    },
     order: 3.102,
     parentRelation: () => waiverAssessmentSurvey.impactsManagedCareWaivers
+  },
+  impactsManagedCareWaiversOther: {
+    gqlField: 'impactsManagedCareWaiversOther',
+    goField: 'ImpactsManagedCareWaiversOther',
+    dbField: 'impacts_managed_care_waivers_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.103,
+    isOtherType: true,
+    otherParentField: 'impactsManagedCareWaiversWhyNot'
   },
   offersPatientIncentivesSafeHarborProtection: {
     gqlField: 'offersPatientIncentivesSafeHarborProtection',
@@ -470,38 +512,40 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [
-        () =>
-          waiverAssessmentSurvey.offersPatientIncentivesSafeHarborProtectionExample
-      ],
       false: [
         () =>
           waiverAssessmentSurvey.offersPatientIncentivesSafeHarborProtectionWhyNot
       ]
     }
   },
-  offersPatientIncentivesSafeHarborProtectionExample: {
-    gqlField: 'offersPatientIncentivesSafeHarborProtectionExample',
-    goField: 'OffersPatientIncentivesSafeHarborProtectionExample',
-    dbField: 'offers_patient_incentives_safe_harbor_protection_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.111,
-    parentRelation: () =>
-      waiverAssessmentSurvey.offersPatientIncentivesSafeHarborProtection
-  },
   offersPatientIncentivesSafeHarborProtectionWhyNot: {
     gqlField: 'offersPatientIncentivesSafeHarborProtectionWhyNot',
     goField: 'OffersPatientIncentivesSafeHarborProtectionWhyNot',
     dbField: 'offers_patient_incentives_safe_harbor_protection_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'offersPatientIncentivesSafeHarborProtectionOther'
+    },
     order: 3.112,
     parentRelation: () =>
       waiverAssessmentSurvey.offersPatientIncentivesSafeHarborProtection
+  },
+  offersPatientIncentivesSafeHarborProtectionOther: {
+    gqlField: 'offersPatientIncentivesSafeHarborProtectionOther',
+    goField: 'OffersPatientIncentivesSafeHarborProtectionOther',
+    dbField: 'offers_patient_incentives_safe_harbor_protection_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.113,
+    isOtherType: true,
+    otherParentField: 'offersPatientIncentivesSafeHarborProtectionWhyNot'
   },
   offersExpensesRemunerationSafeHarborProtection: {
     gqlField: 'offersExpensesRemunerationSafeHarborProtection',
@@ -518,38 +562,40 @@ const waiverAssessmentSurvey: TranslationWaiverAssessmentSurvey = {
       false: 'No'
     },
     childRelation: {
-      true: [
-        () =>
-          waiverAssessmentSurvey.offersExpensesRemunerationSafeHarborProtectionExample
-      ],
       false: [
         () =>
           waiverAssessmentSurvey.offersExpensesRemunerationSafeHarborProtectionWhyNot
       ]
     }
   },
-  offersExpensesRemunerationSafeHarborProtectionExample: {
-    gqlField: 'offersExpensesRemunerationSafeHarborProtectionExample',
-    goField: 'OffersExpensesRemunerationSafeHarborProtectionExample',
-    dbField: 'offers_expenses_remuneration_safe_harbor_protection_example',
-    label: 'Please provide an example',
-    dataType: TranslationDataType.STRING,
-    formType: TranslationFormType.TEXTAREA,
-    order: 3.121,
-    parentRelation: () =>
-      waiverAssessmentSurvey.offersExpensesRemunerationSafeHarborProtection
-  },
   offersExpensesRemunerationSafeHarborProtectionWhyNot: {
     gqlField: 'offersExpensesRemunerationSafeHarborProtectionWhyNot',
     goField: 'OffersExpensesRemunerationSafeHarborProtectionWhyNot',
     dbField: 'offers_expenses_remuneration_safe_harbor_protection_why_not',
     label: 'Please explain why not',
+    sublabel:
+      'If you choose "Other", you will be asked to provide an explanation.',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.SELECT,
     options: notSelectedReasonOptions,
+    optionsRelatedInfo: {
+      OTHER: 'offersExpensesRemunerationSafeHarborProtectionOther'
+    },
     order: 3.122,
     parentRelation: () =>
       waiverAssessmentSurvey.offersExpensesRemunerationSafeHarborProtection
+  },
+  offersExpensesRemunerationSafeHarborProtectionOther: {
+    gqlField: 'offersExpensesRemunerationSafeHarborProtectionOther',
+    goField: 'OffersExpensesRemunerationSafeHarborProtectionOther',
+    dbField: 'offers_expenses_remuneration_safe_harbor_protection_other',
+    label: 'Please describe "Other"',
+    exportLabel: 'Please describe "Other"',
+    dataType: TranslationDataType.STRING,
+    formType: TranslationFormType.TEXTAREA,
+    order: 3.123,
+    isOtherType: true,
+    otherParentField: 'offersExpensesRemunerationSafeHarborProtectionWhyNot'
   },
   additionalMedicaidSpecificWaivers: {
     gqlField: 'additionalMedicaidSpecificWaivers',
@@ -709,15 +755,25 @@ const waiverAssessmentSurveyMisc = {
     usingReason: 'Please explain why your model intends to use this waiver',
     notUsingReason: 'Please explain why your model is not using this waiver.'
   },
-  activeModelWaivers: {
-    heading: 'Active model waivers',
+  categoriesOfActiveWaivers: {
+    heading: 'Categories of active waivers',
     description:
-      'The following questions will help us rule out waivers that may not be applicable to your model, reducing the total number of questions you need to answer to complete this survey. The waivers you select using these questions are all currently used in active models.'
+      'The following questions will help us rule out waivers that may not be applicable to your model, reducing the total number of questions you need to answer to complete this survey. The waivers you select using these questions are all currently used in active models.',
+    whichWaiversApply: 'Which active waivers does this question apply to?',
+    activeWaiversModal: {
+      heading: 'Active waivers in this category',
+      questionLabel:
+        '<bold>Waiver category question:</bold> {{surveyQuestion}}',
+      description:
+        'If you answer “No” to the above question, MINT will rule out the following waivers. You may override MINT’s suggestions and select these waivers if they are still applicable to your model.',
+      noActiveWaivers:
+        'There are not currently any waivers associated with this waiver category question.'
+    }
   },
   availableWaivers: {
     heading: 'Available waivers',
     description:
-      'There are {{count}} total available waivers that are currently used in active models. Based on your answers to the above questions, MINT will rule out any waivers that are likely not needed for your model. You will be asked to confirm waiver selections on the next page. Adjusting your answers to the questions above may change the list of selected waivers.'
+      'There are {{count}} total available waivers that are currently used in active models. Based on your answers to the above questions, MINT will rule out any waivers that are likely not needed for your model. You will be asked to confirm waiver selections on the next page. Adjusting your answers to the questions above may change the list of suggested waivers.'
   },
   ...waiverTypes,
   waiverSelectionAndConfirmation: {

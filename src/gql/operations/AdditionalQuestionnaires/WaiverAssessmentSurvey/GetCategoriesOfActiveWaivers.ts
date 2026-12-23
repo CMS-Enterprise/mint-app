@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 
 export default gql(/* GraphQL */ `
-  query GetActiveModelWaivers($id: UUID!) {
+  query GetCategoriesOfActiveWaivers($id: UUID!) {
     modelPlan(id: $id) {
       id
       questionnaires {
@@ -9,51 +9,51 @@ export default gql(/* GraphQL */ `
           id
 
           modifiesMedicareSavingsPrograms
-          modifiesMedicareSavingsProgramsExample
+          modifiesMedicareSavingsProgramsOther
           modifiesMedicareSavingsProgramsWhyNot
 
           bundlesPayments
-          bundlesPaymentsExample
+          bundlesPaymentsOther
           bundlesPaymentsWhyNot
 
           offersRiskSharingArrangements
-          offersRiskSharingArrangementsExample
+          offersRiskSharingArrangementsOther
           offersRiskSharingArrangementsWhyNot
 
           impactsSiteOfCarePayments
-          impactsSiteOfCarePaymentsExample
+          impactsSiteOfCarePaymentsOther
           impactsSiteOfCarePaymentsWhyNot
 
           modifiesCareTeamScopeOfPractice
-          modifiesCareTeamScopeOfPracticeExample
+          modifiesCareTeamScopeOfPracticeOther
           modifiesCareTeamScopeOfPracticeWhyNot
 
           modifiesCareDeliveryWithClaimsBasedPayments
-          modifiesCareDeliveryWithClaimsBasedPaymentsExample
+          modifiesCareDeliveryWithClaimsBasedPaymentsOther
           modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot
 
           modifiesQualityMeasurementsOrPaymentsViaWaivers
-          modifiesQualityMeasurementsOrPaymentsViaWaiversExample
+          modifiesQualityMeasurementsOrPaymentsViaWaiversOther
           modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot
 
           impactsMedicaidOnlyBeneficiaries
-          impactsMedicaidOnlyBeneficiariesExample
+          impactsMedicaidOnlyBeneficiariesOther
           impactsMedicaidOnlyBeneficiariesWhyNot
 
           impactsHomeCommunityBasedServicePayments
-          impactsHomeCommunityBasedServicePaymentsExample
+          impactsHomeCommunityBasedServicePaymentsOther
           impactsHomeCommunityBasedServicePaymentsWhyNot
 
           impactsManagedCareWaivers
-          impactsManagedCareWaiversExample
+          impactsManagedCareWaiversOther
           impactsManagedCareWaiversWhyNot
 
           offersPatientIncentivesSafeHarborProtection
-          offersPatientIncentivesSafeHarborProtectionExample
+          offersPatientIncentivesSafeHarborProtectionOther
           offersPatientIncentivesSafeHarborProtectionWhyNot
 
           offersExpensesRemunerationSafeHarborProtection
-          offersExpensesRemunerationSafeHarborProtectionExample
+          offersExpensesRemunerationSafeHarborProtectionOther
           offersExpensesRemunerationSafeHarborProtectionWhyNot
         }
       }
