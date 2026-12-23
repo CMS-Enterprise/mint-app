@@ -347,7 +347,10 @@ export enum CtatContractType {
 
 /** Input for specific in-group filtering */
 export type CtatDashboardCmmiGroupFilter = {
-  /** Use an empty list when group is OTHER, since those requests have no division. */
+  /**
+   * For named groups, an empty list is ignored. Use an empty list when group is OTHER,
+   * since those requests have no division.
+   */
   divisions: Array<CtatcmmiDivisionOption>;
   group: CtatcmmiGroupOption;
 };
@@ -355,8 +358,8 @@ export type CtatDashboardCmmiGroupFilter = {
 /** Input for filtering CTAT Dashboard data */
 export type CtatDashboardFilter = {
   contractTypeFilter?: InputMaybe<Array<CtatContractType>>;
-  dateFilter: CtatDashboardRelativeDateFilter;
-  divisionFilter: Array<CtatDashboardCmmiGroupFilter>;
+  dateFilter?: InputMaybe<CtatDashboardRelativeDateFilter>;
+  divisionFilter?: InputMaybe<Array<CtatDashboardCmmiGroupFilter>>;
   modelFilter?: InputMaybe<Array<Scalars['UUID']['input']>>;
 };
 
@@ -560,6 +563,13 @@ export enum CtatRequestUrgency {
   HIGH = 'HIGH',
   LOW = 'LOW',
   MEDIUM = 'MEDIUM'
+}
+
+export enum CtatRequestsOverTimeGranularity {
+  DAY = 'DAY',
+  MONTH = 'MONTH',
+  WEEK = 'WEEK',
+  YEAR = 'YEAR'
 }
 
 /** CTATRequestsTableData contains the requests and the request count for the table information for an admin */
@@ -5403,7 +5413,7 @@ export type Query = {
   planPayments: PlanPayments;
   planTDL: PlanTdl;
   requestStatusFunnelView: Scalars['Boolean']['output'];
-  requestsOverTime: Scalars['Boolean']['output'];
+  requestsOverTime: RequestsOverTime;
   searchOktaUsers: Array<UserInfo>;
   /**
    * TranslatedAuditCollection returns a collection of translated audits, with access dependant on who is viewing the audits.
@@ -5679,6 +5689,18 @@ export enum ReportAProblemSeverity {
   OTHER = 'OTHER',
   PREVENTED_TASK = 'PREVENTED_TASK'
 }
+
+export type RequestsOverTime = {
+  __typename: 'RequestsOverTime';
+  data: Array<RequestsOverTimeData>;
+  granularity: CtatRequestsOverTimeGranularity;
+};
+
+export type RequestsOverTimeData = {
+  __typename: 'RequestsOverTimeData';
+  count: Scalars['Int']['output'];
+  periodStartDate: Scalars['Time']['output'];
+};
 
 /** A user role associated with a job code */
 export enum Role {

@@ -6,14 +6,21 @@ enum CTATDashboardRelativeDateFilter {
   ALL_TIME
 }
 
+enum CTATRequestsOverTimeGranularity {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
 """
 Input for filtering CTAT Dashboard data
 """
 input CTATDashboardFilter {
-  divisionFilter: [CTATDashboardCMMIGroupFilter!]!
+  divisionFilter: [CTATDashboardCMMIGroupFilter!]
   modelFilter: [UUID!]
   contractTypeFilter: [CTATContractType!]
-  dateFilter: CTATDashboardRelativeDateFilter!
+  dateFilter: CTATDashboardRelativeDateFilter
 }
 
 """
@@ -22,16 +29,27 @@ Input for specific in-group filtering
 input CTATDashboardCMMIGroupFilter {
   group: CTATCMMIGroupOption!
   """
-  Use an empty list when group is OTHER, since those requests have no division.
+  For named groups, an empty list is ignored. Use an empty list when group is OTHER,
+  since those requests have no division.
   """
   divisions: [CTATCMMIDivisionOption!]!
+}
+
+type RequestsOverTime {
+  granularity: CTATRequestsOverTimeGranularity!
+  data: [RequestsOverTimeData!]!
+}
+
+type RequestsOverTimeData {
+  periodStartDate: Time!
+  count: Int!
 }
 
 # placeholders
 extend type Query {
   currentBacklogSize(input: CTATDashboardFilter): Boolean!
     @hasRole(role: MINT_ASSESSMENT)
-  requestsOverTime(input: CTATDashboardFilter): Boolean!
+  requestsOverTime(input: CTATDashboardFilter): RequestsOverTime!
     @hasRole(role: MINT_ASSESSMENT)
   requestStatusFunnelView(input: CTATDashboardFilter): Boolean!
     @hasRole(role: MINT_ASSESSMENT)

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -15,6 +16,7 @@ import (
 	"github.com/cms-enterprise/mint-app/pkg/graph/model"
 	"github.com/cms-enterprise/mint-app/pkg/graph/resolvers"
 	"github.com/cms-enterprise/mint-app/pkg/models"
+	"github.com/cms-enterprise/mint-app/pkg/sqlutils"
 	"github.com/cms-enterprise/mint-app/pkg/storage"
 )
 
@@ -85,6 +87,19 @@ func (s *Seeder) createCTATRequest(requester *authentication.ApplicationPrincipa
 	}
 
 	return request
+}
+
+// The create resolver uses the database default timestamp. Historical seed data needs a later
+// timestamp update so requests still pass through the normal create flow and create model links.
+func (s *Seeder) setCTATRequestSubmittedDts(request *models.CTATRequest, submittedDts time.Time) {
+	err := sqlutils.ExecProcedure(s.Config.Store,
+		"UPDATE ctat_request SET created_dts = :created_dts WHERE id = :id",
+		map[string]any{"id": request.ID, "created_dts": submittedDts},
+	)
+	if err != nil {
+		panic(fmt.Errorf("set CTAT seed submission date: %w", err))
+	}
+	request.CreatedDts = submittedDts
 }
 
 func (s *Seeder) createCTATDiscussion(ticket *models.CTATRequest, author authentication.Principal, role models.CTATDiscussionPoster, content string, createdDts time.Time) *models.CTATDiscussion {
@@ -322,7 +337,7 @@ func (s *Seeder) seedCTATRequests(
 	})
 
 	// Leave this ticket without discussions to exercise the empty state.
-	s.createCTATRequest(requesterBTAL, &model.CTATRequestInput{
+	analysisAndNetworksTicket := s.createCTATRequest(requesterBTAL, &model.CTATRequestInput{
 		CmmiGroup:              models.CTATCMMIGroupOptionLDG,
 		CmmiDivision:           &ldgAnalysisDivision,
 		RelatedMINTModels:      []uuid.UUID{sampleModelPlan.ID, planApproachingClearance.ID},
@@ -388,4 +403,100 @@ func (s *Seeder) seedCTATRequests(
 	s.seedCTATDiscussionThread(technologySolutionsTicket, requesterBTAL, adminADMI, now.AddDate(0, -2, 0), 1)
 	s.seedCTATDiscussionThread(populationHealthTicket, requesterJANE, adminADMI, now.Add(-4*time.Hour), 7)
 	s.seedCTATDiscussionThread(crossCmmiTicket, requesterBTMN, adminADMI, now.AddDate(0, 0, -21), 6)
+
+	// Keep the existing CTAT fixtures and seed additional CTAT requests for dashboard testing and demoing purposes
+	const totalCTATRequests = 500
+	firstSubmission := now.AddDate(-2, 0, 0)
+	step := now.Sub(firstSubmission) / time.Duration(totalCTATRequests-1)
+	submittedAt := func(index int) time.Time {
+		if index == totalCTATRequests-1 {
+			return now
+		}
+		return firstSubmission.Add(time.Duration(index) * step)
+	}
+	curatedTickets := []*models.CTATRequest{
+		operationalSupportTicket,
+		learningSystemsTicket,
+		seamlessCareTicket,
+		primaryCareTicket,
+		dataAnalyticsTicket,
+		paymentResearchTicket,
+		technologySolutionsTicket,
+		seamlessInfrastructureTicket,
+		healthCareTicket,
+		crossCmmiTicket,
+		populationHealthTicket,
+		analysisAndNetworksTicket,
+	}
+	additionalRequestCount := totalCTATRequests - len(curatedTickets)
+	for index, ticket := range curatedTickets {
+		s.setCTATRequestSubmittedDts(ticket, submittedAt(additionalRequestCount+index))
+	}
+
+	groupAndDivisionChoices := []struct {
+		group    models.CTATCMMIGroupOption
+		division models.CTATCMMIDivisionOption
+	}{
+		{models.CTATCMMIGroupOptionBSG, models.CTATCMMIDivisionOptionBSGDBOM},
+		{models.CTATCMMIGroupOptionLDG, models.CTATCMMIDivisionOptionLDGDAN},
+		{models.CTATCMMIGroupOptionPCMG, models.CTATCMMIDivisionOptionPCMGDPM},
+		{models.CTATCMMIGroupOptionPPG, models.CTATCMMIDivisionOptionPPGDDA},
+		{models.CTATCMMIGroupOptionRREG, models.CTATCMMIDivisionOptionRREGDHSR},
+		{models.CTATCMMIGroupOptionSCMG, models.CTATCMMIDivisionOptionSCMGDHPI},
+		{models.CTATCMMIGroupOptionSPHG, models.CTATCMMIDivisionOptionSPHGDMPM},
+		{models.CTATCMMIGroupOptionBSG, models.CTATCMMIDivisionOptionOther},
+		{models.CTATCMMIGroupOptionPPG, models.CTATCMMIDivisionOptionOther},
+		{models.CTATCMMIGroupOptionOther, ""},
+	}
+	contractTypes := []models.CTATContractType{
+		models.CTATContractTypeCostPlusFixedFee,
+		models.CTATContractTypeCostReimbursement,
+		models.CTATContractTypeFirmFixedPrice,
+		models.CTATContractTypeIncentiveContract,
+		models.CTATContractTypeTimeAndMaterials,
+		models.CTATContractTypeOther,
+	}
+	modelIDs := []uuid.UUID{
+		planWithBasics.ID,
+		planWithDocuments.ID,
+		sampleModelPlan.ID,
+		planWithCrTDLs.ID,
+		planApproachingClearance.ID,
+	}
+	requesters := []*authentication.ApplicationPrincipal{requesterBTAL, requesterJANE, requesterBTMN}
+
+	for index := range additionalRequestCount {
+		submittedDts := submittedAt(index)
+		choice := groupAndDivisionChoices[(index*7+3)%len(groupAndDivisionChoices)]
+		contractType := contractTypes[(index*5+1)%len(contractTypes)]
+		input := &model.CTATRequestInput{
+			CmmiGroup:              choice.group,
+			ContractType:           &contractType,
+			TypeOfHelpNeeded:       []models.CTATHelpNeededType{models.CTATHelpNeededTypeGuidanceOnMarketResearch},
+			DescribeHelpNeeded:     fmt.Sprintf("Dashboard seed request %d for reviewing CTAT submission trends.", index+1),
+			RequestUrgency:         models.CTATRequestUrgencyMedium,
+			DateAssistanceNeededBy: submittedDts.AddDate(0, 0, 14+index%21),
+		}
+		if choice.group == models.CTATCMMIGroupOptionOther {
+			input.CmmiGroupOther = new("Cross-CMMI seed group")
+		} else {
+			division := choice.division
+			input.CmmiDivision = &division
+			if division == models.CTATCMMIDivisionOptionOther {
+				input.CmmiDivisionOther = new(fmt.Sprintf("Other %s seed division", choice.group))
+			}
+		}
+		if contractType == models.CTATContractTypeOther {
+			input.ContractTypeOther = new("Other seed contract type")
+		}
+		if index%4 != 0 {
+			input.RelatedMINTModels = append(input.RelatedMINTModels, modelIDs[index%len(modelIDs)])
+		}
+		if index%7 == 0 {
+			input.RelatedMINTModels = append(input.RelatedMINTModels, modelIDs[(index+1)%len(modelIDs)])
+		}
+
+		request := s.createCTATRequest(requesters[index%len(requesters)], input)
+		s.setCTATRequestSubmittedDts(request, submittedDts)
+	}
 }

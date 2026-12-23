@@ -105,7 +105,6 @@ type ResolverRoot interface {
 	WaiverAssessmentSurvey() WaiverAssessmentSurveyResolver
 	WaiverAssessmentSurveyMarkedCompleteActivityMeta() WaiverAssessmentSurveyMarkedCompleteActivityMetaResolver
 	WaiverInfo() WaiverInfoResolver
-	CTATDashboardFilter() CTATDashboardFilterResolver
 }
 
 type DirectiveRoot struct {
@@ -2537,6 +2536,16 @@ type ComplexityRoot struct {
 		WaiverAssessmentSurvey func(childComplexity int) int
 	}
 
+	RequestsOverTime struct {
+		Data        func(childComplexity int) int
+		Granularity func(childComplexity int) int
+	}
+
+	RequestsOverTimeData struct {
+		Count           func(childComplexity int) int
+		PeriodStartDate func(childComplexity int) int
+	}
+
 	Subscription struct {
 		OnLockLockableSectionContext  func(childComplexity int, modelPlanID uuid.UUID) int
 		OnLockableSectionLocksChanged func(childComplexity int, modelPlanID uuid.UUID) int
@@ -3568,7 +3577,7 @@ type QueryResolver interface {
 	LockableSectionLocks(ctx context.Context, modelPlanID uuid.UUID) ([]*model.LockableSectionLockStatus, error)
 	NdaInfo(ctx context.Context) (*model.NDAInfo, error)
 	CurrentBacklogSize(ctx context.Context, input *models.CTATDashboardFilter) (bool, error)
-	RequestsOverTime(ctx context.Context, input *models.CTATDashboardFilter) (bool, error)
+	RequestsOverTime(ctx context.Context, input *models.CTATDashboardFilter) (*model.RequestsOverTime, error)
 	RequestStatusFunnelView(ctx context.Context, input *models.CTATDashboardFilter) (bool, error)
 	Discussions(ctx context.Context, ticketID uuid.UUID) ([]*models.CTATDiscussion, error)
 	CtatRequest(ctx context.Context, id uuid.UUID) (*models.CTATRequest, error)
@@ -3704,13 +3713,6 @@ type WaiverAssessmentSurveyMarkedCompleteActivityMetaResolver interface {
 }
 type WaiverInfoResolver interface {
 	Waivers(ctx context.Context, obj *models.WaiverInfo) ([]*models.Waiver, error)
-}
-
-type CTATDashboardFilterResolver interface {
-	DivisionFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []*models.CTATDashboardCMMIGroupFilter) error
-	ModelFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []uuid.UUID) error
-	ContractTypeFilter(ctx context.Context, obj *models.CTATDashboardFilter, data []models.CTATContractType) error
-	DateFilter(ctx context.Context, obj *models.CTATDashboardFilter, data models.CTATDashboardRelativeDateFilter) error
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -16525,6 +16527,32 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Questionnaires.WaiverAssessmentSurvey(childComplexity), true
 
+	case "RequestsOverTime.data":
+		if e.ComplexityRoot.RequestsOverTime.Data == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestsOverTime.Data(childComplexity), true
+	case "RequestsOverTime.granularity":
+		if e.ComplexityRoot.RequestsOverTime.Granularity == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestsOverTime.Granularity(childComplexity), true
+
+	case "RequestsOverTimeData.count":
+		if e.ComplexityRoot.RequestsOverTimeData.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestsOverTimeData.Count(childComplexity), true
+	case "RequestsOverTimeData.periodStartDate":
+		if e.ComplexityRoot.RequestsOverTimeData.PeriodStartDate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestsOverTimeData.PeriodStartDate(childComplexity), true
+
 	case "Subscription.onLockLockableSectionContext":
 		if e.ComplexityRoot.Subscription.OnLockLockableSectionContext == nil {
 			break
@@ -20457,14 +20485,21 @@ type EnumTranslation {
   ALL_TIME
 }
 
+enum CTATRequestsOverTimeGranularity {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
 """
 Input for filtering CTAT Dashboard data
 """
 input CTATDashboardFilter {
-  divisionFilter: [CTATDashboardCMMIGroupFilter!]!
+  divisionFilter: [CTATDashboardCMMIGroupFilter!]
   modelFilter: [UUID!]
   contractTypeFilter: [CTATContractType!]
-  dateFilter: CTATDashboardRelativeDateFilter!
+  dateFilter: CTATDashboardRelativeDateFilter
 }
 
 """
@@ -20473,16 +20508,27 @@ Input for specific in-group filtering
 input CTATDashboardCMMIGroupFilter {
   group: CTATCMMIGroupOption!
   """
-  Use an empty list when group is OTHER, since those requests have no division.
+  For named groups, an empty list is ignored. Use an empty list when group is OTHER,
+  since those requests have no division.
   """
   divisions: [CTATCMMIDivisionOption!]!
+}
+
+type RequestsOverTime {
+  granularity: CTATRequestsOverTimeGranularity!
+  data: [RequestsOverTimeData!]!
+}
+
+type RequestsOverTimeData {
+  periodStartDate: Time!
+  count: Int!
 }
 
 # placeholders
 extend type Query {
   currentBacklogSize(input: CTATDashboardFilter): Boolean!
     @hasRole(role: MINT_ASSESSMENT)
-  requestsOverTime(input: CTATDashboardFilter): Boolean!
+  requestsOverTime(input: CTATDashboardFilter): RequestsOverTime!
     @hasRole(role: MINT_ASSESSMENT)
   requestStatusFunnelView(input: CTATDashboardFilter): Boolean!
     @hasRole(role: MINT_ASSESSMENT)
@@ -30285,6 +30331,26 @@ func (ec *executionContext) childFields_Questionnaires(ctx context.Context, fiel
 		return ec.fieldContext_Questionnaires_waiverAssessmentSurvey(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Questionnaires", field.Name)
+}
+
+func (ec *executionContext) childFields_RequestsOverTime(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "granularity":
+		return ec.fieldContext_RequestsOverTime_granularity(ctx, field)
+	case "data":
+		return ec.fieldContext_RequestsOverTime_data(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RequestsOverTime", field.Name)
+}
+
+func (ec *executionContext) childFields_RequestsOverTimeData(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "periodStartDate":
+		return ec.fieldContext_RequestsOverTimeData_periodStartDate(ctx, field)
+	case "count":
+		return ec.fieldContext_RequestsOverTimeData_count(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RequestsOverTimeData", field.Name)
 }
 
 func (ec *executionContext) childFields_SuggestedWaiver(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -89816,11 +89882,11 @@ func (ec *executionContext) _Query_requestsOverTime(ctx context.Context, field g
 			directive1 := func(ctx context.Context) (any, error) {
 				role, err := ec.unmarshalNRole2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRole(ctx, "MINT_ASSESSMENT")
 				if err != nil {
-					var zeroVal bool
+					var zeroVal *model.RequestsOverTime
 					return zeroVal, err
 				}
 				if ec.Directives.HasRole == nil {
-					var zeroVal bool
+					var zeroVal *model.RequestsOverTime
 					return zeroVal, errors.New("directive hasRole is not implemented")
 				}
 				return ec.Directives.HasRole(ctx, nil, directive0, role)
@@ -89829,8 +89895,8 @@ func (ec *executionContext) _Query_requestsOverTime(ctx context.Context, field g
 			next = directive1
 			return next
 		},
-		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
-			return ec.marshalNBoolean2bool(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *model.RequestsOverTime) graphql.Marshaler {
+			return ec.marshalNRequestsOverTime2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTime(ctx, selections, v)
 		},
 		true,
 		true,
@@ -89843,7 +89909,7 @@ func (ec *executionContext) fieldContext_Query_requestsOverTime(ctx context.Cont
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
+			return ec.childFields_RequestsOverTime(ctx, field)
 		},
 	}
 	defer func() {
@@ -92224,6 +92290,107 @@ func (ec *executionContext) fieldContext_Questionnaires_waiverAssessmentSurvey(_
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _RequestsOverTime_granularity(ctx context.Context, field graphql.CollectedField, obj *model.RequestsOverTime) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestsOverTime_granularity(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Granularity, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v models.CTATRequestsOverTimeGranularity) graphql.Marshaler {
+			return ec.marshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATRequestsOverTimeGranularity(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestsOverTime_granularity(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestsOverTime", field, false, false, "CTATRequestsOverTimeGranularity")
+}
+
+func (ec *executionContext) _RequestsOverTime_data(ctx context.Context, field graphql.CollectedField, obj *model.RequestsOverTime) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestsOverTime_data(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Data, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.RequestsOverTimeData) graphql.Marshaler {
+			return ec.marshalNRequestsOverTimeData2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTimeDataᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestsOverTime_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RequestsOverTime",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_RequestsOverTimeData(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RequestsOverTimeData_periodStartDate(ctx context.Context, field graphql.CollectedField, obj *model.RequestsOverTimeData) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestsOverTimeData_periodStartDate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PeriodStartDate, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestsOverTimeData_periodStartDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestsOverTimeData", field, false, false, "Time")
+}
+
+func (ec *executionContext) _RequestsOverTimeData_count(ctx context.Context, field graphql.CollectedField, obj *model.RequestsOverTimeData) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestsOverTimeData_count(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Count, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestsOverTimeData_count(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestsOverTimeData", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Subscription_onLockableSectionLocksChanged(ctx context.Context, field graphql.CollectedField) (ret func(ctx context.Context) graphql.Marshaler) {
@@ -104937,40 +105104,32 @@ func (ec *executionContext) unmarshalInputCTATDashboardFilter(ctx context.Contex
 		switch k {
 		case "divisionFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("divisionFilter"))
-			data, err := ec.unmarshalNCTATDashboardCMMIGroupFilter2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx, v)
+			data, err := ec.unmarshalOCTATDashboardCMMIGroupFilter2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			if err = ec.Resolvers.CTATDashboardFilter().DivisionFilter(ctx, &it, data); err != nil {
-				return it, err
-			}
+			it.DivisionFilter = data
 		case "modelFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modelFilter"))
 			data, err := ec.unmarshalOUUID2ᚕgithubᚗcomᚋgoogleᚋuuidᚐUUIDᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			if err = ec.Resolvers.CTATDashboardFilter().ModelFilter(ctx, &it, data); err != nil {
-				return it, err
-			}
+			it.ModelFilter = data
 		case "contractTypeFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("contractTypeFilter"))
 			data, err := ec.unmarshalOCTATContractType2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractTypeᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			if err = ec.Resolvers.CTATDashboardFilter().ContractTypeFilter(ctx, &it, data); err != nil {
-				return it, err
-			}
+			it.ContractTypeFilter = data
 		case "dateFilter":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("dateFilter"))
-			data, err := ec.unmarshalNCTATDashboardRelativeDateFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx, v)
+			data, err := ec.unmarshalOCTATDashboardRelativeDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			if err = ec.Resolvers.CTATDashboardFilter().DateFilter(ctx, &it, data); err != nil {
-				return it, err
-			}
+			it.DateFilter = data
 		}
 	}
 	return it, nil
@@ -125486,6 +125645,82 @@ func (ec *executionContext) _Questionnaires(ctx context.Context, sel ast.Selecti
 	return out
 }
 
+var requestsOverTimeImplementors = []string{"RequestsOverTime"}
+
+func (ec *executionContext) _RequestsOverTime(ctx context.Context, sel ast.SelectionSet, obj *model.RequestsOverTime) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, requestsOverTimeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RequestsOverTime")
+		case "granularity":
+			out.Values[i] = ec._RequestsOverTime_granularity(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "data":
+			out.Values[i] = ec._RequestsOverTime_data(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var requestsOverTimeDataImplementors = []string{"RequestsOverTimeData"}
+
+func (ec *executionContext) _RequestsOverTimeData(ctx context.Context, sel ast.SelectionSet, obj *model.RequestsOverTimeData) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, requestsOverTimeDataImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RequestsOverTimeData")
+		case "periodStartDate":
+			out.Values[i] = ec._RequestsOverTimeData_periodStartDate(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "count":
+			out.Values[i] = ec._RequestsOverTimeData_count(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var subscriptionImplementors = []string{"Subscription"}
 
 func (ec *executionContext) _Subscription(ctx context.Context, sel ast.SelectionSet) func(ctx context.Context) graphql.Marshaler {
@@ -129775,38 +130010,9 @@ func (ec *executionContext) marshalNCTATContractType2githubᚗcomᚋcmsᚑenterp
 	return res
 }
 
-func (ec *executionContext) unmarshalNCTATDashboardCMMIGroupFilter2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx context.Context, v any) ([]*models.CTATDashboardCMMIGroupFilter, error) {
-	vSlice := graphql.CoerceList(v)
-	var err error
-	res := make([]*models.CTATDashboardCMMIGroupFilter, len(vSlice))
-	for i := range vSlice {
-		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNCTATDashboardCMMIGroupFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx, vSlice[i])
-		if err != nil {
-			return nil, err
-		}
-	}
-	return res, nil
-}
-
-func (ec *executionContext) unmarshalNCTATDashboardCMMIGroupFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx context.Context, v any) (*models.CTATDashboardCMMIGroupFilter, error) {
+func (ec *executionContext) unmarshalNCTATDashboardCMMIGroupFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx context.Context, v any) (models.CTATDashboardCMMIGroupFilter, error) {
 	res, err := ec.unmarshalInputCTATDashboardCMMIGroupFilter(ctx, v)
-	return &res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) unmarshalNCTATDashboardRelativeDateFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx context.Context, v any) (models.CTATDashboardRelativeDateFilter, error) {
-	tmp, err := graphql.UnmarshalString(v)
-	res := models.CTATDashboardRelativeDateFilter(tmp)
 	return res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalNCTATDashboardRelativeDateFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx context.Context, sel ast.SelectionSet, v models.CTATDashboardRelativeDateFilter) graphql.Marshaler {
-	_ = sel
-	res := graphql.MarshalString(string(v))
-	if res == graphql.Null {
-		graphql.AddInvalidNullFromMarshaler(ctx, "CTATDashboardRelativeDateFilter!")
-	}
-	return res
 }
 
 func (ec *executionContext) marshalNCTATDiscussion2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDiscussionᚄ(ctx context.Context, sel ast.SelectionSet, v []*models.CTATDiscussion) graphql.Marshaler {
@@ -129967,6 +130173,21 @@ func (ec *executionContext) marshalNCTATRequestUrgency2githubᚗcomᚋcmsᚑente
 	res := graphql.MarshalString(string(v))
 	if res == graphql.Null {
 		graphql.AddInvalidNullFromMarshaler(ctx, "CTATRequestUrgency!")
+	}
+	return res
+}
+
+func (ec *executionContext) unmarshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATRequestsOverTimeGranularity(ctx context.Context, v any) (models.CTATRequestsOverTimeGranularity, error) {
+	tmp, err := graphql.UnmarshalString(v)
+	res := models.CTATRequestsOverTimeGranularity(tmp)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATRequestsOverTimeGranularity(ctx context.Context, sel ast.SelectionSet, v models.CTATRequestsOverTimeGranularity) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalString(string(v))
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "CTATRequestsOverTimeGranularity!")
 	}
 	return res
 }
@@ -133394,6 +133615,38 @@ func (ec *executionContext) unmarshalNReportAProblemInput2githubᚗcomᚋcmsᚑe
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) marshalNRequestsOverTime2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTime(ctx context.Context, sel ast.SelectionSet, v *model.RequestsOverTime) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "RequestsOverTime!")
+		return graphql.Null
+	}
+	return ec._RequestsOverTime(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNRequestsOverTimeData2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTimeDataᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.RequestsOverTimeData) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNRequestsOverTimeData2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTimeData(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNRequestsOverTimeData2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTimeData(ctx context.Context, sel ast.SelectionSet, v *model.RequestsOverTimeData) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "RequestsOverTimeData!")
+		return graphql.Null
+	}
+	return ec._RequestsOverTimeData(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNRole2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRole(ctx context.Context, v any) (model.Role, error) {
 	var res model.Role
 	err := res.UnmarshalGQL(v)
@@ -135009,12 +135262,48 @@ func (ec *executionContext) marshalOCTATContractType2ᚖgithubᚗcomᚋcmsᚑent
 	return res
 }
 
+func (ec *executionContext) unmarshalOCTATDashboardCMMIGroupFilter2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx context.Context, v any) ([]models.CTATDashboardCMMIGroupFilter, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.CTATDashboardCMMIGroupFilter, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNCTATDashboardCMMIGroupFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
 func (ec *executionContext) unmarshalOCTATDashboardFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardFilter(ctx context.Context, v any) (*models.CTATDashboardFilter, error) {
 	if v == nil {
 		return nil, nil
 	}
 	res, err := ec.unmarshalInputCTATDashboardFilter(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalOCTATDashboardRelativeDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx context.Context, v any) (*models.CTATDashboardRelativeDateFilter, error) {
+	if v == nil {
+		return nil, nil
+	}
+	tmp, err := graphql.UnmarshalString(v)
+	res := models.CTATDashboardRelativeDateFilter(tmp)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOCTATDashboardRelativeDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx context.Context, sel ast.SelectionSet, v *models.CTATDashboardRelativeDateFilter) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	_ = sel
+	_ = ctx
+	res := graphql.MarshalString(string(*v))
+	return res
 }
 
 func (ec *executionContext) unmarshalOCTATRequestDocumentInput2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐCTATRequestDocumentInputᚄ(ctx context.Context, v any) ([]*model.CTATRequestDocumentInput, error) {
