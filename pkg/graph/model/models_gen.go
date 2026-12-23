@@ -976,8 +976,8 @@ type ReportAProblemInput struct {
 }
 
 type RequestsOverTime struct {
-	Granularity CTATRequestsOverTimeGranularity `json:"granularity"`
-	Data        []*RequestsOverTimeData         `json:"data"`
+	Granularity models.CTATRequestsOverTimeGranularity `json:"granularity"`
+	Data        []*RequestsOverTimeData                `json:"data"`
 }
 
 type RequestsOverTimeData struct {
@@ -1539,65 +1539,6 @@ func (e *CMSCenter) UnmarshalJSON(b []byte) error {
 }
 
 func (e CMSCenter) MarshalJSON() ([]byte, error) {
-	var buf bytes.Buffer
-	e.MarshalGQL(&buf)
-	return buf.Bytes(), nil
-}
-
-type CTATRequestsOverTimeGranularity string
-
-const (
-	CTATRequestsOverTimeGranularityDay   CTATRequestsOverTimeGranularity = "DAY"
-	CTATRequestsOverTimeGranularityWeek  CTATRequestsOverTimeGranularity = "WEEK"
-	CTATRequestsOverTimeGranularityMonth CTATRequestsOverTimeGranularity = "MONTH"
-	CTATRequestsOverTimeGranularityYear  CTATRequestsOverTimeGranularity = "YEAR"
-)
-
-var AllCTATRequestsOverTimeGranularity = []CTATRequestsOverTimeGranularity{
-	CTATRequestsOverTimeGranularityDay,
-	CTATRequestsOverTimeGranularityWeek,
-	CTATRequestsOverTimeGranularityMonth,
-	CTATRequestsOverTimeGranularityYear,
-}
-
-func (e CTATRequestsOverTimeGranularity) IsValid() bool {
-	switch e {
-	case CTATRequestsOverTimeGranularityDay, CTATRequestsOverTimeGranularityWeek, CTATRequestsOverTimeGranularityMonth, CTATRequestsOverTimeGranularityYear:
-		return true
-	}
-	return false
-}
-
-func (e CTATRequestsOverTimeGranularity) String() string {
-	return string(e)
-}
-
-func (e *CTATRequestsOverTimeGranularity) UnmarshalGQL(v any) error {
-	str, ok := v.(string)
-	if !ok {
-		return fmt.Errorf("enums must be strings")
-	}
-
-	*e = CTATRequestsOverTimeGranularity(str)
-	if !e.IsValid() {
-		return fmt.Errorf("%s is not a valid CTATRequestsOverTimeGranularity", str)
-	}
-	return nil
-}
-
-func (e CTATRequestsOverTimeGranularity) MarshalGQL(w io.Writer) {
-	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
-}
-
-func (e *CTATRequestsOverTimeGranularity) UnmarshalJSON(b []byte) error {
-	s, err := strconv.Unquote(string(b))
-	if err != nil {
-		return err
-	}
-	return e.UnmarshalGQL(s)
-}
-
-func (e CTATRequestsOverTimeGranularity) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

@@ -16,17 +16,17 @@ func RequestsOverTime(ctx context.Context, store *storage.Store, input *models.C
 		input = &models.CTATDashboardFilter{}
 	}
 	var startAt *time.Time
-	var bucketGranularity model.CTATRequestsOverTimeGranularity
+	var bucketGranularity models.CTATRequestsOverTimeGranularity
 	if input.DateFilter == nil || *input.DateFilter == models.CTATDashboardRelativeDateFilterAllTime {
 		// determine granularity to use - this is especially important in the early CTAT days as there will not be enough year-over-year or month-over-month data
 		// to be useful in the UI
 		var err error
-		bucketGranularity, err = storage.CTATDashboardAllTimeGranularity(ctx, store, input)
+		bucketGranularity, err = ctatGranularity(store, input)
 		if err != nil {
 			return nil, fmt.Errorf("problem getting CTAT dashboard All Time granularity: %w", err)
 		}
 	} else {
-		bucketGranularity = convertFilterToGranularity(*input.DateFilter)
+		bucketGranularity = input.DateFilter.Granularity()
 		startAt = ctatDashboardPeriodStart(*input.DateFilter, time.Now().In(helpers.LoadEastern()))
 	}
 
@@ -35,6 +35,24 @@ func RequestsOverTime(ctx context.Context, store *storage.Store, input *models.C
 		return nil, fmt.Errorf("problem getting CTAT requests over time buckets: %w", err)
 	}
 	return &model.RequestsOverTime{Granularity: bucketGranularity, Data: data}, nil
+}
+
+func ctatGranularity(store *storage.Store, filter *models.CTATDashboardFilter) (models.CTATRequestsOverTimeGranularity, error) {
+	earliest, err := storage.CTATDashboardEarliestTicket(store, filter)
+	if err != nil {
+		return models.CTATRequestsOverTimeGranularityWeek, err
+	}
+
+	if earliest == nil {
+		return models.CTATRequestsOverTimeGranularityWeek, nil
+	}
+
+	// arbitrary choice, 2 months (8 weeks) is the cutoff for when we display weeks vs months
+	if earliest.Before(time.Now().AddDate(0, -2, 0)) {
+		return models.CTATRequestsOverTimeGranularityMonth, nil
+	}
+
+	return models.CTATRequestsOverTimeGranularityWeek, nil
 }
 
 func ctatDashboardPeriodStart(filter models.CTATDashboardRelativeDateFilter, easternNow time.Time) *time.Time {
@@ -57,19 +75,4 @@ func ctatDashboardPeriodStart(filter models.CTATDashboardRelativeDateFilter, eas
 	default:
 		return nil
 	}
-}
-
-func convertFilterToGranularity(inputGranularity models.CTATDashboardRelativeDateFilter) model.CTATRequestsOverTimeGranularity {
-	switch inputGranularity {
-	case models.CTATDashboardRelativeDateFilterCurrentCalendarYear:
-		return model.CTATRequestsOverTimeGranularityMonth
-	case models.CTATDashboardRelativeDateFilterCurrentQuarter, models.CTATDashboardRelativeDateFilterCurrentMonth:
-		return model.CTATRequestsOverTimeGranularityWeek
-	case models.CTATDashboardRelativeDateFilterCurrentWeek:
-		return model.CTATRequestsOverTimeGranularityDay
-	case models.CTATDashboardRelativeDateFilterAllTime:
-		return model.CTATRequestsOverTimeGranularityWeek
-	}
-
-	return model.CTATRequestsOverTimeGranularityWeek
 }

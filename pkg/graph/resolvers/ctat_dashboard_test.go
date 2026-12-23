@@ -125,7 +125,7 @@ func (suite *ResolverSuite) TestRequestsOverTimeAllTimeAndZeroFilledWeeks() {
 	for _, input := range []*models.CTATDashboardFilter{nil, {DateFilter: &allTime}} {
 		result, err := RequestsOverTime(suite.testConfigs.Context, suite.testConfigs.Store, input)
 		suite.Require().NoError(err)
-		suite.Equal(model.CTATRequestsOverTimeGranularityWeek, result.Granularity)
+		suite.Equal(models.CTATRequestsOverTimeGranularityWeek, result.Granularity)
 		suite.Require().Len(result.Data, 3)
 		suite.True(result.Data[0].PeriodStartDate.Equal(older.Add(-12*time.Hour)),
 			"first period: %v", result.Data[0].PeriodStartDate)
@@ -173,12 +173,56 @@ func (suite *ResolverSuite) TestRequestsOverTimeCombinedFilters() {
 		ContractTypeFilter: []models.CTATContractType{contractA, contractB},
 	})
 	suite.Require().NoError(err)
-	suite.Equal(model.CTATRequestsOverTimeGranularityDay, result.Granularity)
+	suite.Equal(models.CTATRequestsOverTimeGranularityDay, result.Granularity)
 	var total int
 	for _, bucket := range result.Data {
 		total += bucket.Count
 	}
 	suite.Equal(3, total, "requests linked to two selected models must be counted once")
+}
+
+func (suite *ResolverSuite) TestRequestsOverTimeSkipsNamedGroupsWithNoDivisions() {
+	suite.createDashboardRequest(models.CTATCMMIGroupOptionBSG, models.CTATCMMIDivisionOptionBSGDBOM,
+		models.CTATContractTypeFirmFixedPrice, nil, nil)
+	suite.createDashboardRequest(models.CTATCMMIGroupOptionLDG, models.CTATCMMIDivisionOptionLDGDMLS,
+		models.CTATContractTypeFirmFixedPrice, nil, nil)
+
+	allTime := models.CTATDashboardRelativeDateFilterAllTime
+	for _, test := range []struct {
+		name   string
+		groups []models.CTATDashboardCMMIGroupFilter
+		count  int
+	}{
+		{
+			name: "only an empty named group",
+			groups: []models.CTATDashboardCMMIGroupFilter{
+				{Group: models.CTATCMMIGroupOptionBSG, Divisions: []models.CTATCMMIDivisionOption{}},
+			},
+			count: 2,
+		},
+		{
+			name: "empty named group alongside a selected division",
+			groups: []models.CTATDashboardCMMIGroupFilter{
+				{Group: models.CTATCMMIGroupOptionBSG, Divisions: []models.CTATCMMIDivisionOption{}},
+				{Group: models.CTATCMMIGroupOptionLDG, Divisions: []models.CTATCMMIDivisionOption{models.CTATCMMIDivisionOptionLDGDMLS}},
+			},
+			count: 1,
+		},
+	} {
+		suite.Run(test.name, func() {
+			result, err := RequestsOverTime(suite.testConfigs.Context, suite.testConfigs.Store, &models.CTATDashboardFilter{
+				DateFilter:     &allTime,
+				DivisionFilter: test.groups,
+			})
+			suite.Require().NoError(err)
+			suite.Equal(models.CTATRequestsOverTimeGranularityWeek, result.Granularity)
+			var total int
+			for _, bucket := range result.Data {
+				total += bucket.Count
+			}
+			suite.Equal(test.count, total)
+		})
+	}
 }
 
 func (suite *ResolverSuite) TestRequestsOverTimeAllTimeNoMatches() {
@@ -190,7 +234,7 @@ func (suite *ResolverSuite) TestRequestsOverTimeAllTimeNoMatches() {
 		ModelFilter: []uuid.UUID{uuid.New()},
 	})
 	suite.Require().NoError(err)
-	suite.Equal(model.CTATRequestsOverTimeGranularityWeek, result.Granularity)
+	suite.Equal(models.CTATRequestsOverTimeGranularityWeek, result.Granularity)
 	suite.Empty(result.Data)
 }
 
@@ -200,6 +244,6 @@ func (suite *ResolverSuite) TestRequestsOverTimeAllTimeOlderDataUsesMonths() {
 		models.CTATContractTypeFirmFixedPrice, nil, &older)
 	result, err := RequestsOverTime(suite.testConfigs.Context, suite.testConfigs.Store, nil)
 	suite.Require().NoError(err)
-	suite.Equal(model.CTATRequestsOverTimeGranularityMonth, result.Granularity)
+	suite.Equal(models.CTATRequestsOverTimeGranularityMonth, result.Granularity)
 	suite.NotEmpty(result.Data)
 }

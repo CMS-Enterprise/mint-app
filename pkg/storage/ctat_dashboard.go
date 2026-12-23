@@ -1,7 +1,6 @@
 package storage
 
 import (
-	"context"
 	"fmt"
 	"time"
 
@@ -22,38 +21,28 @@ type ctatDashboardRequestsOverTimeBucket struct {
 	Count           int       `db:"count"`
 }
 
-// CTATDashboardAllTimeGranularity determines the bucket size for requests matching the dashboard filters.
-// this is only done for when "All Time" (or no date filter, which becomes "All Time") is selected
-func CTATDashboardAllTimeGranularity(
-	ctx context.Context,
+// CTATDashboardEarliestTicket finds the earliest request matching the dashboard filters.
+// this would normally only be done for when "All Time" (or no date filter, which becomes "All Time") is selected
+func CTATDashboardEarliestTicket(
 	np sqlutils.NamedPreparer,
 	filter *models.CTATDashboardFilter,
-) (model.CTATRequestsOverTimeGranularity, error) {
+) (*time.Time, error) {
 	args := ctatDashboardFilterArgs(filter)
 	earliest, err := sqlutils.GetProcedure[ctatDashboardEarliestSubmission](
 		np, sqlqueries.CTATDashboard.EarliestMatchingSubmission, args,
 	)
 	if err != nil {
-		return "", fmt.Errorf("get earliest matching CTAT submission: %w", err)
-	}
-	if earliest.EarliestSubmittedDts == nil {
-		return model.CTATRequestsOverTimeGranularityWeek, nil
+		return nil, fmt.Errorf("get earliest matching CTAT submission: %w", err)
 	}
 
-	// arbitrary choice, 2 months (8 weeks) is the cutoff for when we display weeks vs months
-	if earliest.EarliestSubmittedDts.Before(time.Now().AddDate(0, -2, 0)) {
-		return model.CTATRequestsOverTimeGranularityMonth, nil
-	}
-
-	// The granularity thresholds will use earliest.EarliestSubmittedDts in the next step.
-	return model.CTATRequestsOverTimeGranularityWeek, nil
+	return earliest.EarliestSubmittedDts, nil
 }
 
 // CTATDashboardRequestsOverTimeBuckets returns matching request counts for each Eastern-time period.
 func CTATDashboardRequestsOverTimeBuckets(
 	np sqlutils.NamedPreparer,
 	filter *models.CTATDashboardFilter,
-	granularity model.CTATRequestsOverTimeGranularity,
+	granularity models.CTATRequestsOverTimeGranularity,
 	startAt *time.Time,
 ) ([]*model.RequestsOverTimeData, error) {
 	args := ctatDashboardFilterArgs(filter)
@@ -105,7 +94,8 @@ func ctatDashboardFilterArgs(filter *models.CTATDashboardFilter) map[string]any 
 	}
 
 	return map[string]any{
-		"apply_division_filter":      len(filter.DivisionFilter) > 0,
+		// Empty named groups contribute no selected divisions and do not activate this filter.
+		"apply_division_filter":      len(namedDivisions) > 0 || len(otherDivisionGroups) > 0 || includeOtherGroup,
 		"named_divisions":            pq.Array(namedDivisions),
 		"other_division_groups":      pq.Array(otherDivisionGroups),
 		"include_other_group":        includeOtherGroup,

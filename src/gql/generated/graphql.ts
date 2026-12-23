@@ -347,7 +347,10 @@ export enum CtatContractType {
 
 /** Input for specific in-group filtering */
 export type CtatDashboardCmmiGroupFilter = {
-  /** Use an empty list when group is OTHER, since those requests have no division. */
+  /**
+   * For named groups, an empty list is ignored. Use an empty list when group is OTHER,
+   * since those requests have no division.
+   */
   divisions: Array<CtatcmmiDivisionOption>;
   group: CtatcmmiGroupOption;
 };

@@ -20508,7 +20508,8 @@ Input for specific in-group filtering
 input CTATDashboardCMMIGroupFilter {
   group: CTATCMMIGroupOption!
   """
-  Use an empty list when group is OTHER, since those requests have no division.
+  For named groups, an empty list is ignored. Use an empty list when group is OTHER,
+  since those requests have no division.
   """
   divisions: [CTATCMMIDivisionOption!]!
 }
@@ -92303,8 +92304,8 @@ func (ec *executionContext) _RequestsOverTime_granularity(ctx context.Context, f
 			return obj.Granularity, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v model.CTATRequestsOverTimeGranularity) graphql.Marshaler {
-			return ec.marshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐCTATRequestsOverTimeGranularity(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.CTATRequestsOverTimeGranularity) graphql.Marshaler {
+			return ec.marshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATRequestsOverTimeGranularity(ctx, selections, v)
 		},
 		true,
 		true,
@@ -130176,14 +130177,19 @@ func (ec *executionContext) marshalNCTATRequestUrgency2githubᚗcomᚋcmsᚑente
 	return res
 }
 
-func (ec *executionContext) unmarshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐCTATRequestsOverTimeGranularity(ctx context.Context, v any) (model.CTATRequestsOverTimeGranularity, error) {
-	var res model.CTATRequestsOverTimeGranularity
-	err := res.UnmarshalGQL(v)
+func (ec *executionContext) unmarshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATRequestsOverTimeGranularity(ctx context.Context, v any) (models.CTATRequestsOverTimeGranularity, error) {
+	tmp, err := graphql.UnmarshalString(v)
+	res := models.CTATRequestsOverTimeGranularity(tmp)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐCTATRequestsOverTimeGranularity(ctx context.Context, sel ast.SelectionSet, v model.CTATRequestsOverTimeGranularity) graphql.Marshaler {
-	return v
+func (ec *executionContext) marshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATRequestsOverTimeGranularity(ctx context.Context, sel ast.SelectionSet, v models.CTATRequestsOverTimeGranularity) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalString(string(v))
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "CTATRequestsOverTimeGranularity!")
+	}
+	return res
 }
 
 func (ec *executionContext) marshalNCTATRequestsTableData2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATRequestsTableData(ctx context.Context, sel ast.SelectionSet, v *models.CTATRequestsTableData) graphql.Marshaler {

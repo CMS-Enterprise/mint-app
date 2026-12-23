@@ -29,7 +29,8 @@ Input for specific in-group filtering
 input CTATDashboardCMMIGroupFilter {
   group: CTATCMMIGroupOption!
   """
-  Use an empty list when group is OTHER, since those requests have no division.
+  For named groups, an empty list is ignored. Use an empty list when group is OTHER,
+  since those requests have no division.
   """
   divisions: [CTATCMMIDivisionOption!]!
 }
