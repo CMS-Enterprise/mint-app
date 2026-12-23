@@ -23,6 +23,7 @@ import {
 } from 'gql/generated/graphql';
 
 import Alert from 'components/Alert';
+import AutoLinkedText from 'components/AutoLinkedText';
 import { Avatar } from 'components/Avatar';
 import {
   DescriptionDefinition,
@@ -205,7 +206,7 @@ const MilestonePanel = ({ closeModal }: EditMilestoneFormProps) => {
 
         {milestone.description && (
           <p className="margin-0 mint-body-normal text-base-dark text-pre-line">
-            {milestone.description}
+            <AutoLinkedText text={milestone.description} />
           </p>
         )}
 
