@@ -27,9 +27,12 @@ import RequestsOverTimeChart from './components/RequestsOverTimeChart';
 
 import './index.scss';
 
+// more will be added in future
+type ctatDashboardTabName = 'volumeAndThroughput';
+
 const CTATDashboard = () => {
   const { t } = useTranslation('ctatDashboard');
-  const [activeTab, setActiveTab] = useState<'volumeAndThroughput'>(
+  const [activeTab, setActiveTab] = useState<ctatDashboardTabName>(
     'volumeAndThroughput'
   );
   const [filters, setFilters] = useState<DashboardFilters>(
@@ -172,6 +175,7 @@ const CTATDashboard = () => {
             role="tabpanel"
             aria-labelledby="ctat-dashboard-volumeAndThroughput-tab"
             tabIndex={0}
+            className="margin-top-4"
           >
             <RequestsOverTimeChart filters={filters} />
           </section>
