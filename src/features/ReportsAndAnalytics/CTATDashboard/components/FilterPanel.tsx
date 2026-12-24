@@ -205,10 +205,13 @@ const FilterPanel = ({
                 name="modelFilter"
                 ariaLabel={t('filter.model.label')}
                 ariaLabelText={t('filter.model.label')}
-                options={models.map(model => ({
-                  value: model.id,
-                  label: model.modelName
-                }))}
+                options={models
+                  .map(model => ({
+                    value: model.id,
+                    label: model.modelName
+                  }))
+                  // alphabetize for ease
+                  .sort((a, b) => a.label.localeCompare(b.label))}
                 selectedLabel={t('filter.model.selected')}
                 initialValues={draft.modelFilter}
                 onChange={values =>
