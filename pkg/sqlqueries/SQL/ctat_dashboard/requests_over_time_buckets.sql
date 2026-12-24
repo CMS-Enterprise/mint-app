@@ -1,4 +1,4 @@
--- NOTE: Keep the division, model, and contract type filters in sync with earliest_matching_submission.sql.
+-- NOTE) Keep the division, model, and contract type filters in sync with earliest_matching_submission.sql.
 -- start_at is NULL for ALL_TIME.
 WITH params AS (
     SELECT
