@@ -48,12 +48,12 @@
     overflow: clip;
   }
 
-  &__filter-modal {
+  &__filter-modal.mint-modal__content {
     position: relative;
     top: auto;
     left: auto;
     transform: none;
-    max-width: 28rem;
+    max-width: 680px;
     width: calc(100vw - 2rem) !important;
     font-size: 1rem;
     line-height: 1.5;

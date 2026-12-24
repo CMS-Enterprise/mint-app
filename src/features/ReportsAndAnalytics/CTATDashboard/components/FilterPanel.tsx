@@ -10,6 +10,7 @@ import {
 } from 'gql/generated/graphql';
 
 import CheckboxField from 'components/CheckboxField';
+import MultiSelect from 'components/MultiSelect';
 import {
   cmmiDivisions,
   cmmiGroups,
@@ -195,30 +196,26 @@ const FilterPanel = ({
           <fieldset>
             <legend>{t('filter.model.heading')}</legend>
             <p>{t('filter.model.description')}</p>
-            <Select
-              id="ctat-dashboard-model"
-              name="modelFilter"
-              aria-label={t('filter.model.label')}
-              value={draft.modelFilter[0] ?? ''}
-              disabled={modelsLoading}
-              onChange={event =>
-                setDraft(current => ({
-                  ...current,
-                  modelFilter: event.target.value ? [event.target.value] : []
-                }))
-              }
-            >
-              <option value="">
-                {modelsLoading
-                  ? t('filter.model.loading')
-                  : t('filter.model.all')}
-              </option>
-              {models.map(model => (
-                <option key={model.id} value={model.id}>
-                  {model.modelName}
-                </option>
-              ))}
-            </Select>
+            {modelsLoading ? (
+              <p role="status">{t('filter.model.loading')}</p>
+            ) : (
+              <MultiSelect
+                id="ctat-dashboard-model"
+                inputId="ctat-dashboard-model"
+                name="modelFilter"
+                ariaLabel={t('filter.model.label')}
+                ariaLabelText={t('filter.model.label')}
+                options={models.map(model => ({
+                  value: model.id,
+                  label: model.modelName
+                }))}
+                selectedLabel={t('filter.model.selected')}
+                initialValues={draft.modelFilter}
+                onChange={values =>
+                  setDraft(current => ({ ...current, modelFilter: values }))
+                }
+              />
+            )}
           </fieldset>
 
           <fieldset>

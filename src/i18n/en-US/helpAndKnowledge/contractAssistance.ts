@@ -766,7 +766,7 @@ const ctatDashboard = {
       label: 'Model or demonstration',
       tag: 'Model',
       loading: 'Loading models…',
-      all: 'All models'
+      selected: 'Selected models or demonstrations'
     },
     contractType: {
       heading: 'By contract type',
