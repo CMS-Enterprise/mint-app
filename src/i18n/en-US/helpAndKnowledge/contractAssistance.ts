@@ -739,6 +739,11 @@ const ctatDashboard = {
     label: 'CTAT dashboard sections',
     volumeAndThroughput: 'Volume and throughput'
   },
+  chartDescription: {
+    heading: 'Chart description',
+    open: 'Show chart description',
+    close: 'Close'
+  },
   filter: {
     title: 'Filter',
     modalLabel: 'CTAT dashboard filters',
@@ -785,8 +790,7 @@ const ctatDashboard = {
   requestsOverTime: {
     title: 'Requests over time',
     description:
-      'Number of CTAT requests submitted in each period, based on the selected filters.',
-    about: 'About requests over time',
+      'This bar graph shows the number of contract assistance requests submitted over time. Depending on the time period depicted, the bars may represent a day, a week, or a month. If filters are applied, this chart corresponds to the selected timeframe.',
     loading: 'Loading requests over time…',
     error: 'Unable to load requests over time.',
     noData: 'No data',

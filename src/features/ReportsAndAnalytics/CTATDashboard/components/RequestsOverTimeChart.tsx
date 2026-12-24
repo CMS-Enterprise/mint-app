@@ -1,6 +1,5 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Icon } from '@trussworks/react-uswds';
 import {
   CtatRequestsOverTimeGranularity,
   useGetCtatRequestsOverTimeQuery
@@ -16,8 +15,7 @@ import {
   YAxis
 } from 'recharts';
 
-import InfoTooltip from 'components/Tooltip';
-
+import ChartDescriptionPopOver from './ChartDescriptionPopOver';
 import { DashboardFilters } from './filters';
 
 const formatPeriod = (
@@ -50,9 +48,7 @@ const RequestsOverTimeChart = ({ filters }: { filters: DashboardFilters }) => {
         <h4 id="ctat-requests-over-time-title" className="text-base">
           {t('requestsOverTime.title')}
         </h4>
-        <InfoTooltip label={t('requestsOverTime.description')}>
-          <Icon.InfoOutline aria-label={t('requestsOverTime.about')} />
-        </InfoTooltip>
+        <ChartDescriptionPopOver bodyText={t('requestsOverTime.description')} />
       </div>
       <div className="ctat-dashboard__chart-body">
         {loading && <p role="status">{t('requestsOverTime.loading')}</p>}

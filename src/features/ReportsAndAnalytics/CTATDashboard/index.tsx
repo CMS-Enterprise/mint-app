@@ -17,13 +17,13 @@ import UswdsReactLink from 'components/LinkWrapper';
 import MainContent from 'components/MainContent';
 import Tag from 'components/Tag';
 
-import FilterPanel from './FilterPanel';
+import FilterPanel from './components/FilterPanel';
 import {
   DashboardFilters,
   emptyDashboardFilters,
   getDashboardFilterTags
-} from './filters';
-import RequestsOverTimeChart from './RequestsOverTimeChart';
+} from './components/filters';
+import RequestsOverTimeChart from './components/RequestsOverTimeChart';
 
 import './index.scss';
 

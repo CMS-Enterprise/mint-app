@@ -155,6 +155,15 @@
     }
   }
 
+  &__chart-info-button {
+    border: 0;
+    background: transparent;
+    color: #005ea2;
+    cursor: pointer;
+    display: inline-flex;
+    padding: 0;
+  }
+
   &__chart-body {
     min-height: 18rem;
     padding: 1.5rem;
