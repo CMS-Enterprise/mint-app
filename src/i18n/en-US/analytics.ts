@@ -1,5 +1,7 @@
 import { ReportsType } from 'features/ReportsAndAnalytics/ReportsAndAnalyticsHome';
 
+import { ctatDashboard } from './helpAndKnowledge/contractAssistance';
+
 export const reports: Record<
   ReportsType,
   { heading: string; description: string; formatExcel: string }
@@ -145,9 +147,8 @@ const analytics = {
   errorGeneratingMultiChartPDF: 'Error generating multi-chart PDF',
   errorGeneratingPDF: 'Error generating PDF',
   appendTableToChart: 'Append table to chart export',
-  ctatDashBoard: 'CTAT dashboard',
-  ctatDashBoardDescription:
-    'Analysis of the Contract Technical Assistance Team (CTAT) experience in MINT, including metrics related to statistics such as volume and throughput.'
+  ctatDashBoard: ctatDashboard.title,
+  ctatDashBoardDescription: ctatDashboard.description
 };
 
 export default analytics;
