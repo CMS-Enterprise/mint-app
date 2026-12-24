@@ -1,6 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, GridContainer, Icon } from '@trussworks/react-uswds';
+import {
+  Button,
+  GridContainer,
+  Header,
+  Icon,
+  PrimaryNav
+} from '@trussworks/react-uswds';
+import classnames from 'classnames';
 import {
   ModelPlanFilter,
   useGetModelPlansBaseQuery
@@ -21,7 +28,10 @@ import RequestsOverTimeChart from './RequestsOverTimeChart';
 import './index.scss';
 
 const CTATDashboard = () => {
-  const { t } = useTranslation('analytics');
+  const { t } = useTranslation('ctatDashboard');
+  const [activeTab, setActiveTab] = useState<'volumeAndThroughput'>(
+    'volumeAndThroughput'
+  );
   const [filters, setFilters] = useState<DashboardFilters>(
     emptyDashboardFilters
   );
@@ -41,18 +51,24 @@ const CTATDashboard = () => {
     [modelsData?.modelPlanCollection]
   );
   const tags = getDashboardFilterTags(filters, modelNames);
+  const tabs = [
+    {
+      id: 'volumeAndThroughput' as const,
+      label: t('tabs.volumeAndThroughput')
+    }
+  ];
 
   return (
     <MainContent className="mint-body-normal">
       <GridContainer>
         <div className="margin-bottom-3">
-          <h1 className="margin-top-8 margin-bottom-2">{t('ctatDashBoard')}</h1>
+          <h1 className="margin-top-8 margin-bottom-2">{t('title')}</h1>
 
           <p
             className="mint-body-large margin-y-0"
             data-testid="ctat-dashboard-description"
           >
-            {t('ctatDashBoardDescription')}
+            {t('description')}
           </p>
         </div>
 
@@ -62,10 +78,45 @@ const CTATDashboard = () => {
             className="display-flex flex-align-center"
             data-testid="reports-and-analytics-link"
           >
-            <Icon.ArrowBack className="margin-right-1" aria-label="back" />
+            <Icon.ArrowBack className="margin-right-1" aria-hidden="true" />
             {t('backToReportsAndAnalytics')}
           </UswdsReactLink>
         </div>
+
+        <Header
+          basic
+          extended={false}
+          className="ctat-dashboard__nav-container margin-bottom-3 border-base-light border-bottom-1px"
+        >
+          <div className="usa-nav-container padding-0">
+            <PrimaryNav
+              role="tablist"
+              aria-label={t('tabs.label')}
+              items={tabs.map(tab => (
+                <button
+                  id={`ctat-dashboard-${tab.id}-tab`}
+                  type="button"
+                  role="tab"
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={classnames(
+                    'usa-nav__link margin-left-neg-2 margin-right-2',
+                    {
+                      'usa-current text-primary': activeTab === tab.id
+                    }
+                  )}
+                  aria-selected={activeTab === tab.id}
+                  aria-controls={`ctat-dashboard-${tab.id}-panel`}
+                  data-testid={`${tab.id}-tab`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+              mobileExpanded={false}
+              className="flex-justify-start margin-0 padding-0"
+            />
+          </div>
+        </Header>
 
         <div className="ctat-dashboard__filter-controls">
           <FilterPanel
@@ -76,13 +127,13 @@ const CTATDashboard = () => {
           />
           {tags.length > 0 && (
             <>
-              <strong>Filters ({tags.length})</strong>
+              <strong>{t('filter.count', { count: tags.length })}</strong>
               <Button
                 type="button"
                 unstyled
                 onClick={() => setFilters(emptyDashboardFilters())}
               >
-                Clear all
+                {t('filter.clearAll')}
               </Button>
             </>
           )}
@@ -91,7 +142,7 @@ const CTATDashboard = () => {
         {tags.length > 0 && (
           <ul
             className="ctat-dashboard__filter-tags add-list-reset"
-            aria-label="Applied filters"
+            aria-label={t('filter.applied')}
           >
             {tags.map(tag => (
               <li key={tag.key}>
@@ -101,7 +152,10 @@ const CTATDashboard = () => {
                   <button
                     type="button"
                     className="ctat-dashboard__remove-tag"
-                    aria-label={`Remove ${tag.label}: ${tag.value}`}
+                    aria-label={t('filter.remove', {
+                      label: tag.label,
+                      value: tag.value
+                    })}
                     onClick={() => setFilters(current => tag.remove(current))}
                   >
                     <Icon.Close aria-hidden="true" />
@@ -112,7 +166,16 @@ const CTATDashboard = () => {
           </ul>
         )}
 
-        <RequestsOverTimeChart filters={filters} />
+        {activeTab === 'volumeAndThroughput' && (
+          <section
+            id="ctat-dashboard-volumeAndThroughput-panel"
+            role="tabpanel"
+            aria-labelledby="ctat-dashboard-volumeAndThroughput-tab"
+            tabIndex={0}
+          >
+            <RequestsOverTimeChart filters={filters} />
+          </section>
+        )}
       </GridContainer>
     </MainContent>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Icon } from '@trussworks/react-uswds';
 import {
   CtatRequestsOverTimeGranularity,
@@ -32,22 +33,8 @@ const formatPeriod = (
   return period.toFormat('MM/dd/yyyy');
 };
 
-const periodDescription = (granularity: CtatRequestsOverTimeGranularity) => {
-  switch (granularity) {
-    case CtatRequestsOverTimeGranularity.DAY:
-      return 'Day of';
-    case CtatRequestsOverTimeGranularity.WEEK:
-      return 'Week of';
-    case CtatRequestsOverTimeGranularity.MONTH:
-      return 'Month of';
-    case CtatRequestsOverTimeGranularity.YEAR:
-      return 'Year';
-    default:
-      return 'Period of';
-  }
-};
-
 const RequestsOverTimeChart = ({ filters }: { filters: DashboardFilters }) => {
+  const { t } = useTranslation('ctatDashboard');
   const { data, loading, error } = useGetCtatRequestsOverTimeQuery({
     variables: { input: filters }
   });
@@ -60,15 +47,19 @@ const RequestsOverTimeChart = ({ filters }: { filters: DashboardFilters }) => {
       aria-labelledby="ctat-requests-over-time-title"
     >
       <div className="ctat-dashboard__chart-header">
-        <h2 id="ctat-requests-over-time-title">Requests over time</h2>
-        <InfoTooltip label="Number of CTAT requests submitted in each period, based on the selected filters.">
-          <Icon.InfoOutline aria-label="About requests over time" />
+        <h4 id="ctat-requests-over-time-title" className="text-base">
+          {t('requestsOverTime.title')}
+        </h4>
+        <InfoTooltip label={t('requestsOverTime.description')}>
+          <Icon.InfoOutline aria-label={t('requestsOverTime.about')} />
         </InfoTooltip>
       </div>
       <div className="ctat-dashboard__chart-body">
-        {loading && <p role="status">Loading requests over time…</p>}
-        {error && <p role="alert">Unable to load requests over time.</p>}
-        {!loading && !error && chartData.length === 0 && <p>No data</p>}
+        {loading && <p role="status">{t('requestsOverTime.loading')}</p>}
+        {error && <p role="alert">{t('requestsOverTime.error')}</p>}
+        {!loading && !error && chartData.length === 0 && (
+          <p>{t('requestsOverTime.noData')}</p>
+        )}
         {!loading && !error && result && chartData.length > 0 && (
           <>
             <ResponsiveContainer width="100%" height={360}>
@@ -88,26 +79,26 @@ const RequestsOverTimeChart = ({ filters }: { filters: DashboardFilters }) => {
                 <YAxis allowDecimals={false} />
                 <Tooltip
                   labelFormatter={label =>
-                    `${periodDescription(result.granularity)} ${formatPeriod(String(label), result.granularity)}`
+                    `${t(`requestsOverTime.periodLabels.${result.granularity}`)} ${formatPeriod(String(label), result.granularity)}`
                   }
-                  formatter={value => [value, 'Number of requests']}
+                  formatter={value => [value, t('requestsOverTime.count')]}
                 />
                 <Bar dataKey="count" fill="#008480" animationDuration={300} />
               </BarChart>
             </ResponsiveContainer>
             <table className="usa-sr-only">
-              <caption>Requests over time</caption>
+              <caption>{t('requestsOverTime.title')}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Period</th>
-                  <th scope="col">Number of requests</th>
+                  <th scope="col">{t('requestsOverTime.period')}</th>
+                  <th scope="col">{t('requestsOverTime.count')}</th>
                 </tr>
               </thead>
               <tbody>
                 {chartData.map(period => (
                   <tr key={period.periodStartDate}>
                     <td>
-                      {periodDescription(result.granularity)}{' '}
+                      {t(`requestsOverTime.periodLabels.${result.granularity}`)}{' '}
                       {formatPeriod(period.periodStartDate, result.granularity)}
                     </td>
                     <td>{period.count}</td>

@@ -1,3 +1,4 @@
+import i18n from 'config/i18n';
 import {
   CtatcmmiDivisionOption,
   CtatcmmiGroupOption,
@@ -42,16 +43,6 @@ export const divisionsForGroup = (group: (typeof namedGroups)[number]) => [
   CtatcmmiDivisionOption.OTHER
 ];
 
-export const dateFilterLabels: Record<CtatDashboardRelativeDateFilter, string> =
-  {
-    [CtatDashboardRelativeDateFilter.ALL_TIME]: 'All time',
-    [CtatDashboardRelativeDateFilter.CURRENT_WEEK]: 'Current week',
-    [CtatDashboardRelativeDateFilter.CURRENT_MONTH]: 'Current month',
-    [CtatDashboardRelativeDateFilter.CURRENT_QUARTER]: 'Current quarter',
-    [CtatDashboardRelativeDateFilter.CURRENT_CALENDAR_YEAR]:
-      'Current calendar year'
-  };
-
 export type DashboardFilterTag = {
   key: string;
   label: string;
@@ -69,7 +60,7 @@ export const getDashboardFilterTags = (
     if (group === CtatcmmiGroupOption.OTHER) {
       tags.push({
         key: 'group-OTHER',
-        label: 'CMMI group or division',
+        label: i18n.t('ctatDashboard:filter.cmmi.tag'),
         value: cmmiGroups[group],
         remove: current => ({
           ...current,
@@ -87,7 +78,7 @@ export const getDashboardFilterTags = (
     if (allDivisions.every(division => divisions.includes(division))) {
       tags.push({
         key: `group-${group}`,
-        label: 'CMMI group or division',
+        label: i18n.t('ctatDashboard:filter.cmmi.tag'),
         value: group,
         remove: current => ({
           ...current,
@@ -102,12 +93,12 @@ export const getDashboardFilterTags = (
     divisions.forEach(division => {
       const code =
         division === CtatcmmiDivisionOption.OTHER
-          ? `Other ${group} division`
+          ? i18n.t('ctatDashboard:filter.cmmi.otherDivision', { group })
           : (cmmiDivisions[division].match(/\(([^)]+)\)$/)?.[1] ??
             cmmiDivisions[division]);
       tags.push({
         key: `division-${group}-${division}`,
-        label: 'CMMI group or division',
+        label: i18n.t('ctatDashboard:filter.cmmi.tag'),
         value: code,
         remove: current => ({
           ...current,
@@ -135,7 +126,7 @@ export const getDashboardFilterTags = (
   filters.modelFilter.forEach(id =>
     tags.push({
       key: `model-${id}`,
-      label: 'Model',
+      label: i18n.t('ctatDashboard:filter.model.tag'),
       value: modelNames[id] ?? id,
       remove: current => ({
         ...current,
@@ -147,7 +138,7 @@ export const getDashboardFilterTags = (
   filters.contractTypeFilter.forEach(type =>
     tags.push({
       key: `contract-${type}`,
-      label: 'Contract type',
+      label: i18n.t('ctatDashboard:filter.contractType.tag'),
       value: contractTypes[type],
       remove: current => ({
         ...current,
@@ -161,8 +152,10 @@ export const getDashboardFilterTags = (
   if (filters.dateFilter !== CtatDashboardRelativeDateFilter.ALL_TIME) {
     tags.push({
       key: 'date',
-      label: 'Submission date',
-      value: dateFilterLabels[filters.dateFilter],
+      label: i18n.t('ctatDashboard:filter.submissionDate.label'),
+      value: i18n.t(
+        `ctatDashboard:filter.submissionDate.options.${filters.dateFilter}`
+      ),
       remove: current => ({
         ...current,
         dateFilter: CtatDashboardRelativeDateFilter.ALL_TIME

@@ -1,4 +1,10 @@
 .ctat-dashboard {
+  &__nav-container {
+    .usa-nav__link::after {
+      bottom: 0 !important;
+    }
+  }
+
   &__filter-controls {
     display: flex;
     align-items: center;
@@ -143,9 +149,8 @@
     display: flex;
     justify-content: space-between;
     padding: 1rem 1.5rem;
-    h2 {
-      color: #71767a;
-      font-size: 1.5rem;
+
+    h4 {
       margin: 0;
     }
   }

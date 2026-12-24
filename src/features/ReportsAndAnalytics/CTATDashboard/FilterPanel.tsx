@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import ReactModal from 'react-modal';
 import { Button, Icon, Select } from '@trussworks/react-uswds';
 import {
@@ -17,7 +18,6 @@ import {
 
 import {
   DashboardFilters,
-  dateFilterLabels,
   divisionsForGroup,
   emptyDashboardFilters,
   namedGroups
@@ -36,6 +36,7 @@ const FilterPanel = ({
   models,
   modelsLoading
 }: Props) => {
+  const { t } = useTranslation('ctatDashboard');
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<DashboardFilters>(appliedFilters);
 
@@ -117,7 +118,7 @@ const FilterPanel = ({
         onClick={open}
         className="ctat-dashboard__filter-button"
       >
-        <Icon.FilterList aria-hidden="true" /> Filter
+        <Icon.FilterList aria-hidden="true" /> {t('filter.title')}
       </Button>
       <ReactModal
         isOpen={isOpen}
@@ -126,13 +127,13 @@ const FilterPanel = ({
         appElement={document.getElementById('root')!}
         overlayClassName="mint-modal__overlay ctat-dashboard__filter-overlay"
         className="mint-modal__content ctat-dashboard__filter-modal"
-        contentLabel="CTAT dashboard filters"
+        contentLabel={t('filter.modalLabel')}
       >
         <div className="ctat-dashboard__filter-header">
-          <h2>Filter</h2>
+          <h2>{t('filter.title')}</h2>
           <button
             type="button"
-            aria-label="Close filters"
+            aria-label={t('filter.close')}
             onClick={() => setIsOpen(false)}
           >
             <Icon.Close aria-hidden="true" />
@@ -140,8 +141,8 @@ const FilterPanel = ({
         </div>
         <div className="ctat-dashboard__filter-body">
           <fieldset>
-            <legend>By CMMI group or division</legend>
-            <p>This filters by the “CMMI group” and “CMMI division” fields.</p>
+            <legend>{t('filter.cmmi.heading')}</legend>
+            <p>{t('filter.cmmi.description')}</p>
             {namedGroups.map(group => {
               const selected =
                 draft.divisionFilter.find(item => item.group === group)
@@ -166,7 +167,7 @@ const FilterPanel = ({
                         value={division}
                         label={
                           division === CtatcmmiDivisionOption.OTHER
-                            ? `Other ${group} division`
+                            ? t('filter.cmmi.otherDivision', { group })
                             : cmmiDivisions[division]
                         }
                         checked={selected.includes(division)}
@@ -192,12 +193,12 @@ const FilterPanel = ({
           </fieldset>
 
           <fieldset>
-            <legend>By model or demonstration</legend>
-            <p>This filters by the “model or demonstration” field.</p>
+            <legend>{t('filter.model.heading')}</legend>
+            <p>{t('filter.model.description')}</p>
             <Select
               id="ctat-dashboard-model"
               name="modelFilter"
-              aria-label="Model or demonstration"
+              aria-label={t('filter.model.label')}
               value={draft.modelFilter[0] ?? ''}
               disabled={modelsLoading}
               onChange={event =>
@@ -208,7 +209,9 @@ const FilterPanel = ({
               }
             >
               <option value="">
-                {modelsLoading ? 'Loading models…' : 'All models'}
+                {modelsLoading
+                  ? t('filter.model.loading')
+                  : t('filter.model.all')}
               </option>
               {models.map(model => (
                 <option key={model.id} value={model.id}>
@@ -219,8 +222,8 @@ const FilterPanel = ({
           </fieldset>
 
           <fieldset>
-            <legend>By contract type</legend>
-            <p>This filters by the “contract type” field.</p>
+            <legend>{t('filter.contractType.heading')}</legend>
+            <p>{t('filter.contractType.description')}</p>
             <div className="ctat-dashboard__contract-types">
               {Object.values(CtatContractType).map(type => (
                 <CheckboxField
@@ -238,15 +241,12 @@ const FilterPanel = ({
           </fieldset>
 
           <fieldset>
-            <legend>By submission date</legend>
-            <p>
-              This filters by the date contract assistance requests were
-              submitted.
-            </p>
+            <legend>{t('filter.submissionDate.heading')}</legend>
+            <p>{t('filter.submissionDate.description')}</p>
             <Select
               id="ctat-dashboard-date"
               name="dateFilter"
-              aria-label="Submission date"
+              aria-label={t('filter.submissionDate.label')}
               value={draft.dateFilter}
               onChange={event =>
                 setDraft(current => ({
@@ -258,7 +258,7 @@ const FilterPanel = ({
             >
               {Object.values(CtatDashboardRelativeDateFilter).map(value => (
                 <option key={value} value={value}>
-                  {dateFilterLabels[value]}
+                  {t(`filter.submissionDate.options.${value}`)}
                 </option>
               ))}
             </Select>
@@ -270,7 +270,7 @@ const FilterPanel = ({
             unstyled
             onClick={() => setDraft(emptyDashboardFilters())}
           >
-            Clear all
+            {t('filter.clearAll')}
           </Button>
           <Button
             type="button"
@@ -279,7 +279,7 @@ const FilterPanel = ({
               setIsOpen(false);
             }}
           >
-            Apply filter
+            {t('filter.apply')}
           </Button>
         </div>
       </ReactModal>
