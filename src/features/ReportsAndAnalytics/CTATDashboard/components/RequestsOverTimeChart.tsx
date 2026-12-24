@@ -18,6 +18,40 @@ import {
 import ChartDescriptionPopOver from './ChartDescriptionPopOver';
 import { DashboardFilters } from './filters';
 
+const VerticalLineCursor = ({
+  x,
+  y,
+  width,
+  height
+}: {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}) => {
+  if (
+    x === undefined ||
+    y === undefined ||
+    width === undefined ||
+    height === undefined
+  )
+    return null;
+
+  const centerX = x + width / 2;
+
+  return (
+    <line
+      x1={centerX}
+      x2={centerX}
+      y1={y}
+      y2={y + height}
+      stroke="#aeb0b5"
+      strokeWidth={1}
+      pointerEvents="none"
+    />
+  );
+};
+
 const formatPeriod = (
   value: string,
   granularity: CtatRequestsOverTimeGranularity
@@ -74,6 +108,7 @@ const RequestsOverTimeChart = ({ filters }: { filters: DashboardFilters }) => {
                 />
                 <YAxis allowDecimals={false} />
                 <Tooltip
+                  cursor={<VerticalLineCursor />}
                   labelFormatter={label =>
                     `${t(`requestsOverTime.periodLabels.${result.granularity}`)} ${formatPeriod(String(label), result.granularity)}`
                   }
