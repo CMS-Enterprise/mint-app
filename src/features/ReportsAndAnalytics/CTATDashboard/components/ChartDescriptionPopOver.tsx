@@ -24,6 +24,7 @@ const ChartDescriptionPopOver = ({ bodyText }: { bodyText: string }) => {
       <Modal
         isOpen={isOpen}
         closeModal={closeModal}
+        contentLabel={t('chartDescription.heading')}
         className="mint-body-normal"
       >
         <PageHeading

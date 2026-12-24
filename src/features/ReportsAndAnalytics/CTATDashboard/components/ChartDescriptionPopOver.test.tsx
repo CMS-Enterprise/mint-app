@@ -15,6 +15,9 @@ describe('ChartDescriptionPopOver', () => {
       screen.getByRole('button', { name: 'Show chart description' })
     );
 
+    expect(
+      screen.getByRole('dialog', { name: 'Chart description' })
+    ).toBeInTheDocument();
     expect(screen.getByText('Chart description')).toBeInTheDocument();
     expect(screen.getByText('Description for this chart.')).toBeInTheDocument();
 
