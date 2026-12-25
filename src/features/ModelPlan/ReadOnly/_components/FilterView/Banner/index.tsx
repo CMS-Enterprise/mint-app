@@ -13,12 +13,14 @@ type FilterViewBannerProps = {
   filteredView?: (typeof filterGroups)[number] | null;
   openFilterModal: () => void;
   openExportModal: () => void;
+  ref?: React.Ref<HTMLDivElement>;
 };
 
 const FilterViewBanner = ({
   filteredView,
   openFilterModal,
-  openExportModal
+  openExportModal,
+  ref
 }: FilterViewBannerProps) => {
   const { t } = useTranslation('filterView');
   const { t: generalReadOnlyT } = useTranslation('generalReadOnly');
@@ -28,6 +30,7 @@ const FilterViewBanner = ({
 
   return (
     <div
+      ref={ref}
       className="position-sticky z-100 bg-primary-darker text-white padding-105 group-filter-banner"
       data-testid="group-filter-banner"
     >
