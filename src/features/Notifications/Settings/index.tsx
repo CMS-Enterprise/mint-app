@@ -126,6 +126,7 @@ const NotificationSettings = () => {
 
   const {
     dailyDigestComplete,
+    weeklyDigestComplete,
     modelFollowerUpdate,
     addedAsCollaborator,
     taggedInDiscussion,
@@ -150,6 +151,7 @@ const NotificationSettings = () => {
   const methods = useForm<NotificationSettingsFormType>({
     defaultValues: {
       dailyDigestComplete: dailyDigestComplete ?? [],
+      weeklyDigestComplete: weeklyDigestComplete ?? [],
       modelFollowerUpdate: modelFollowerUpdate ?? [],
       addedAsCollaborator: addedAsCollaborator ?? [],
       taggedInDiscussion: taggedInDiscussion ?? [],

@@ -26,6 +26,11 @@ func (r *userNotificationPreferencesResolver) DailyDigestComplete(ctx context.Co
 	return obj.DailyDigestComplete, nil
 }
 
+// WeeklyDigestComplete is the resolver for the weeklyDigestComplete field.
+func (r *userNotificationPreferencesResolver) WeeklyDigestComplete(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error) {
+	return obj.WeeklyDigestComplete, nil
+}
+
 // ModelFollowerUpdate is the resolver for the modelFollowerUpdate field.
 func (r *userNotificationPreferencesResolver) ModelFollowerUpdate(ctx context.Context, obj *models.UserNotificationPreferences) ([]models.UserNotificationPreferenceFlag, error) {
 	return obj.ModelFollowerUpdate, nil

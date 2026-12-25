@@ -84,6 +84,7 @@ func main() {
 	// Daily Digest Email
 	sendTestDailyDigestEmail(emailService, addressBook)           // daily digest email to user
 	sendTestDailyDigestEmailAggregated(emailService, addressBook) // daily digest email to mint team
+	sendTestWeeklyDigestEmail(emailService, addressBook)          // weekly digest email to user
 
 	// MTO Milestone Assignment Email
 	sendMTOMilestoneAssignedTestEmail(emailService, addressBook)

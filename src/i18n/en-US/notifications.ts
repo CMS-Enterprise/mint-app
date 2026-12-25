@@ -213,6 +213,11 @@ const notifications = {
             disable: ['IN_APP']
           },
           {
+            name: 'weeklyDigestComplete',
+            copy: 'Weekly digest of changes to the models I’m following',
+            disable: ['IN_APP']
+          },
+          {
             name: 'modelFollowerUpdate',
             copy: 'When a model I follow sends an update message',
             disable: ['IN_APP']
