@@ -21,7 +21,7 @@ const prepareForClearance = {
   forModelPlan: 'for {{-modelName}}',
   markAsReady: 'Mark as ready for clearance',
   basicsChanges: 'Make changes to model basics',
-  errorHeading: 'Update Error',
+  errorHeading: 'Update error',
   mutationError: 'Failed to mark section as ’Ready for clearance’',
   modal: {
     heading: 'Are you sure you want to update this Model Plan section?',

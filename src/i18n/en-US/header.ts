@@ -16,8 +16,8 @@ const header = {
   notifications: 'Notifications',
   navigation: 'Navigation Bar',
   returnHome: 'MINT home',
-  signIn: 'Sign In',
-  signOut: 'Sign Out',
+  signIn: 'Sign in',
+  signOut: 'Sign out',
   systems: 'Systems',
   sandbox: 'Sandbox',
   subHeader: {

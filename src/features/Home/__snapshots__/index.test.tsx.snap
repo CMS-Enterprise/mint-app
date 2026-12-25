@@ -239,7 +239,7 @@ exports[`The home page > matches setting snapshot 1`] = `
                     data-testid="label"
                     for="model-plans-search"
                   >
-                    Search Table
+                    Search table
                   </label>
                   <input
                     class="usa-input"

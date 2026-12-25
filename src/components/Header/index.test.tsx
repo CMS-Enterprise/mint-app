@@ -102,7 +102,7 @@ describe('When logged in', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Sign In')).toBeInTheDocument();
+      expect(screen.getByText('Sign in')).toBeInTheDocument();
     });
   });
 });

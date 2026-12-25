@@ -307,7 +307,7 @@ exports[`Send feedback form > matches snapshot 1`] = `
                     for="send-feedback-mint-used-for-CONTRIBUTE_DISCUSSIONS"
                     style="width: fit-content;"
                   >
-                    To contribute to Model Discussions
+                    To contribute to model discussions
                   </label>
                   <p
                     class="margin-y-1 margin-left-4 line-height-body-3 font-body-2xs text-pre-line"
