@@ -23,8 +23,7 @@ import usingTableActions from './helpAndKnowledge/Articles/usingTableActions';
 import utilizingSolutions from './helpAndKnowledge/Articles/utilizingSolutions';
 import {
   contractAssistance,
-  contractAssistanceMisc,
-  ctatDashboard
+  contractAssistanceMisc
 } from './helpAndKnowledge/contractAssistance';
 import helpAndKnowledge from './helpAndKnowledge/helpAndKnowledge';
 import keyContact, { keyContactMisc } from './helpAndKnowledge/keyContact';
@@ -130,7 +129,6 @@ const enUS = {
   auth,
   collaborationArea,
   cookies,
-  ctatDashboard,
   changeHistory,
   adminActions,
   customHome,
