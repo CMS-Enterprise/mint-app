@@ -153,6 +153,8 @@ func (suite *ResolverSuite) TestPrepareForClearancePlanTaskCompletesWhenAllSecti
 			changes,
 			suite.testConfigs.Principal,
 			suite.testConfigs.Store,
+			nil,
+			email.AddressBook{},
 		)
 		return err
 	})

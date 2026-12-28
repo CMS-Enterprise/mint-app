@@ -5,9 +5,9 @@ import {
   CustomTimelineDateType,
   DataExchangeApproachStatus,
   DiscussionTopicType,
-  GetActiveModelWaiversDocument,
-  GetActiveModelWaiversQuery,
-  GetActiveModelWaiversQueryVariables,
+  GetActiveWaiversDocument,
+  GetActiveWaiversQuery,
+  GetActiveWaiversQueryVariables,
   GetAllCommonWaiversDocument,
   GetAllCommonWaiversQuery,
   GetAllCommonWaiversQueryVariables,
@@ -23,6 +23,9 @@ import {
   GetAnalyticsSummaryDocument,
   GetAnalyticsSummaryQuery,
   GetAnalyticsSummaryQueryVariables,
+  GetCategoriesOfActiveWaiversDocument,
+  GetCategoriesOfActiveWaiversQuery,
+  GetCategoriesOfActiveWaiversQueryVariables,
   GetCollaborationAreaDocument,
   GetCollaborationAreaQuery,
   GetCollaborationAreaQueryVariables,
@@ -320,7 +323,7 @@ export const modelPlanQuestionsMocks: MockedResponse<
   }
 ];
 
-const activeModelWaiversDataMocks: GetActiveModelWaiversQuery = {
+const categoriesOfActiveWaiversDataMocks: GetCategoriesOfActiveWaiversQuery = {
   __typename: 'Query',
   modelPlan: {
     __typename: 'ModelPlan',
@@ -331,36 +334,36 @@ const activeModelWaiversDataMocks: GetActiveModelWaiversQuery = {
         id: '123',
         __typename: 'WaiverAssessmentSurvey',
         modifiesMedicareSavingsPrograms: true,
-        modifiesMedicareSavingsProgramsExample: 'Example',
+        modifiesMedicareSavingsProgramsOther: 'Example',
         modifiesMedicareSavingsProgramsWhyNot: null,
         bundlesPayments: false,
-        bundlesPaymentsExample: '',
+        bundlesPaymentsOther: '',
         bundlesPaymentsWhyNot: NotSelectedReason.FEEDBACK_AGAINST_USE,
         offersRiskSharingArrangements: null,
-        offersRiskSharingArrangementsExample: '',
+        offersRiskSharingArrangementsOther: '',
         offersRiskSharingArrangementsWhyNot: null,
         impactsSiteOfCarePayments: true,
-        impactsSiteOfCarePaymentsExample: 'Example',
+        impactsSiteOfCarePaymentsOther: 'Example',
         impactsSiteOfCarePaymentsWhyNot: null,
         modifiesCareTeamScopeOfPractice: false,
-        modifiesCareTeamScopeOfPracticeExample: '',
+        modifiesCareTeamScopeOfPracticeOther: '',
         modifiesCareTeamScopeOfPracticeWhyNot:
           NotSelectedReason.FEEDBACK_AGAINST_USE,
         modifiesCareDeliveryWithClaimsBasedPayments: false,
-        modifiesCareDeliveryWithClaimsBasedPaymentsExample: '',
+        modifiesCareDeliveryWithClaimsBasedPaymentsOther: '',
         modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot: null,
         modifiesQualityMeasurementsOrPaymentsViaWaivers: false,
-        modifiesQualityMeasurementsOrPaymentsViaWaiversExample: '',
+        modifiesQualityMeasurementsOrPaymentsViaWaiversOther: '',
         modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot: null,
         impactsMedicaidOnlyBeneficiaries: true,
-        impactsMedicaidOnlyBeneficiariesExample: 'Example',
+        impactsMedicaidOnlyBeneficiariesOther: 'Example',
         impactsMedicaidOnlyBeneficiariesWhyNot: null,
         impactsHomeCommunityBasedServicePayments: false,
-        impactsHomeCommunityBasedServicePaymentsExample: '',
+        impactsHomeCommunityBasedServicePaymentsOther: '',
         impactsHomeCommunityBasedServicePaymentsWhyNot:
           NotSelectedReason.FEEDBACK_AGAINST_USE,
         impactsManagedCareWaivers: false,
-        impactsManagedCareWaiversExample: '',
+        impactsManagedCareWaiversOther: '',
         impactsManagedCareWaiversWhyNot: null
       }
     },
@@ -371,17 +374,50 @@ const activeModelWaiversDataMocks: GetActiveModelWaiversQuery = {
   }
 };
 
-export const ActiveModelWaiversMocks: MockedResponse<
-  GetActiveModelWaiversQuery,
-  GetActiveModelWaiversQueryVariables
+export const CategoriesOfActiveWaiversMocks: MockedResponse<
+  GetCategoriesOfActiveWaiversQuery,
+  GetCategoriesOfActiveWaiversQueryVariables
 >[] = [
   {
     request: {
-      query: GetActiveModelWaiversDocument,
+      query: GetCategoriesOfActiveWaiversDocument,
       variables: { id: modelID }
     },
     result: {
-      data: activeModelWaiversDataMocks
+      data: categoriesOfActiveWaiversDataMocks
+    }
+  }
+];
+
+export const activeWaiversDataMocks: GetActiveWaiversQuery = {
+  __typename: 'Query',
+  commonWaiversBySurveyQuestionField: [
+    {
+      __typename: 'CommonWaiver',
+      id: 'waiver_2',
+      name: 'Zip Waiver 1',
+      surveyQuestionField: 'modifiesMedicareSavingsPrograms'
+    },
+    {
+      __typename: 'CommonWaiver',
+      id: 'waiver_1',
+      name: 'Test Waiver 2',
+      surveyQuestionField: 'modifiesMedicareSavingsPrograms'
+    }
+  ]
+};
+
+export const ActiveWaiversMocks: MockedResponse<
+  GetActiveWaiversQuery,
+  GetActiveWaiversQueryVariables
+>[] = [
+  {
+    request: {
+      query: GetActiveWaiversDocument,
+      variables: { surveyQuestionField: 'modifiesMedicareSavingsPrograms' }
+    },
+    result: {
+      data: activeWaiversDataMocks
     }
   }
 ];

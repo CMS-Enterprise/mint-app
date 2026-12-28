@@ -149,9 +149,19 @@ func ApplyTemplateToMTO(
 		TemplateID:  templateID,
 	}
 
-	return sqlutils.WithTransaction(store, func(tx *sqlx.Tx) (*model.ApplyTemplateResult, error) {
+	// A template can add a 4i or ACO-OS solution or the 4i/ACO-OS support milestone, which can make
+	// the IDDOC questionnaire task available
+	previousIDDOCTaskState := getIDDOCQuestionnaireTaskState(store, logger, modelPlanID)
+
+	result, err := sqlutils.WithTransaction(store, func(tx *sqlx.Tx) (*model.ApplyTemplateResult, error) {
 		return applyTemplateTx(tx, deps, args)
 	})
+	if err != nil {
+		return nil, err
+	}
+	trySendIDDOCQuestionnaireTaskAvailableNotification(ctx, store, logger, modelPlanID, previousIDDOCTaskState, principalAccount.ID, emailService, addressBook)
+
+	return result, nil
 }
 
 // --- transactional core ---

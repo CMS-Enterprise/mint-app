@@ -1000,45 +1000,45 @@ type UpcomingTimelineDate struct {
 type WaiverAssessmentSurveyTranslation struct {
 	Status models.TranslationFieldWithOptions `json:"status" db:"status"`
 	// IsComplete is a convenience field calculated from completedBy fields. It isn't in the database.
-	IsComplete                                             models.TranslationFieldWithOptions            `json:"isComplete"`
-	ModifiesMedicareSavingsPrograms                        models.TranslationFieldWithOptionsAndChildren `json:"modifiesMedicareSavingsPrograms" db:"modifies_medicare_savings_programs"`
-	ModifiesMedicareSavingsProgramsExample                 models.TranslationFieldWithParent             `json:"modifiesMedicareSavingsProgramsExample" db:"modifies_medicare_savings_programs_example"`
-	ModifiesMedicareSavingsProgramsWhyNot                  models.TranslationFieldWithOptionsAndParent   `json:"modifiesMedicareSavingsProgramsWhyNot" db:"modifies_medicare_savings_programs_why_not"`
-	BundlesPayments                                        models.TranslationFieldWithOptionsAndChildren `json:"bundlesPayments" db:"bundles_payments"`
-	BundlesPaymentsExample                                 models.TranslationFieldWithParent             `json:"bundlesPaymentsExample" db:"bundles_payments_example"`
-	BundlesPaymentsWhyNot                                  models.TranslationFieldWithOptionsAndParent   `json:"bundlesPaymentsWhyNot" db:"bundles_payments_why_not"`
-	OffersRiskSharingArrangements                          models.TranslationFieldWithOptionsAndChildren `json:"offersRiskSharingArrangements" db:"offers_risk_sharing_arrangements"`
-	OffersRiskSharingArrangementsExample                   models.TranslationFieldWithParent             `json:"offersRiskSharingArrangementsExample" db:"offers_risk_sharing_arrangements_example"`
-	OffersRiskSharingArrangementsWhyNot                    models.TranslationFieldWithOptionsAndParent   `json:"offersRiskSharingArrangementsWhyNot" db:"offers_risk_sharing_arrangements_why_not"`
-	ImpactsSiteOfCarePayments                              models.TranslationFieldWithOptionsAndChildren `json:"impactsSiteOfCarePayments" db:"impacts_site_of_care_payments"`
-	ImpactsSiteOfCarePaymentsExample                       models.TranslationFieldWithParent             `json:"impactsSiteOfCarePaymentsExample" db:"impacts_site_of_care_payments_example"`
-	ImpactsSiteOfCarePaymentsWhyNot                        models.TranslationFieldWithOptionsAndParent   `json:"impactsSiteOfCarePaymentsWhyNot" db:"impacts_site_of_care_payments_why_not"`
-	ModifiesCareTeamScopeOfPractice                        models.TranslationFieldWithOptionsAndChildren `json:"modifiesCareTeamScopeOfPractice" db:"modifies_care_team_scope_of_practice"`
-	ModifiesCareTeamScopeOfPracticeExample                 models.TranslationFieldWithParent             `json:"modifiesCareTeamScopeOfPracticeExample" db:"modifies_care_team_scope_of_practice_example"`
-	ModifiesCareTeamScopeOfPracticeWhyNot                  models.TranslationFieldWithOptionsAndParent   `json:"modifiesCareTeamScopeOfPracticeWhyNot" db:"modifies_care_team_scope_of_practice_why_not"`
-	ModifiesCareDeliveryWithClaimsBasedPayments            models.TranslationFieldWithOptionsAndChildren `json:"modifiesCareDeliveryWithClaimsBasedPayments" db:"modifies_care_delivery_with_claims_based_payments"`
-	ModifiesCareDeliveryWithClaimsBasedPaymentsExample     models.TranslationFieldWithParent             `json:"modifiesCareDeliveryWithClaimsBasedPaymentsExample" db:"modifies_care_delivery_with_claims_based_payments_example"`
-	ModifiesCareDeliveryWithClaimsBasedPaymentsWhyNot      models.TranslationFieldWithOptionsAndParent   `json:"modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot" db:"modifies_care_delivery_with_claims_based_payments_why_not"`
-	ModifiesQualityMeasurementsOrPaymentsViaWaivers        models.TranslationFieldWithOptionsAndChildren `json:"modifiesQualityMeasurementsOrPaymentsViaWaivers" db:"modifies_quality_measurements_or_payments_via_waivers"`
-	ModifiesQualityMeasurementsOrPaymentsViaWaiversExample models.TranslationFieldWithParent             `json:"modifiesQualityMeasurementsOrPaymentsViaWaiversExample" db:"modifies_quality_measurements_or_payments_via_waivers_example"`
-	ModifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot  models.TranslationFieldWithOptionsAndParent   `json:"modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot" db:"modifies_quality_measurements_or_payments_via_waivers_why_not"`
-	ImpactsMedicaidOnlyBeneficiaries                       models.TranslationFieldWithOptionsAndChildren `json:"impactsMedicaidOnlyBeneficiaries" db:"impacts_medicaid_only_beneficiaries"`
-	ImpactsMedicaidOnlyBeneficiariesExample                models.TranslationFieldWithParent             `json:"impactsMedicaidOnlyBeneficiariesExample" db:"impacts_medicaid_only_beneficiaries_example"`
-	ImpactsMedicaidOnlyBeneficiariesWhyNot                 models.TranslationFieldWithOptionsAndParent   `json:"impactsMedicaidOnlyBeneficiariesWhyNot" db:"impacts_medicaid_only_beneficiaries_why_not"`
-	ImpactsHomeCommunityBasedServicePayments               models.TranslationFieldWithOptionsAndChildren `json:"impactsHomeCommunityBasedServicePayments" db:"impacts_home_community_based_service_payments"`
-	ImpactsHomeCommunityBasedServicePaymentsExample        models.TranslationFieldWithParent             `json:"impactsHomeCommunityBasedServicePaymentsExample" db:"impacts_home_community_based_service_payments_example"`
-	ImpactsHomeCommunityBasedServicePaymentsWhyNot         models.TranslationFieldWithOptionsAndParent   `json:"impactsHomeCommunityBasedServicePaymentsWhyNot" db:"impacts_home_community_based_service_payments_why_not"`
-	ImpactsManagedCareWaivers                              models.TranslationFieldWithOptionsAndChildren `json:"impactsManagedCareWaivers" db:"impacts_managed_care_waivers"`
-	ImpactsManagedCareWaiversExample                       models.TranslationFieldWithParent             `json:"impactsManagedCareWaiversExample" db:"impacts_managed_care_waivers_example"`
-	ImpactsManagedCareWaiversWhyNot                        models.TranslationFieldWithOptionsAndParent   `json:"impactsManagedCareWaiversWhyNot" db:"impacts_managed_care_waivers_why_not"`
-	OffersPatientIncentivesSafeHarborProtection            models.TranslationFieldWithOptionsAndChildren `json:"offersPatientIncentivesSafeHarborProtection" db:"offers_patient_incentives_safe_harbor_protection"`
-	OffersPatientIncentivesSafeHarborProtectionExample     models.TranslationFieldWithParent             `json:"offersPatientIncentivesSafeHarborProtectionExample" db:"offers_patient_incentives_safe_harbor_protection_example"`
-	OffersPatientIncentivesSafeHarborProtectionWhyNot      models.TranslationFieldWithOptionsAndParent   `json:"offersPatientIncentivesSafeHarborProtectionWhyNot" db:"offers_patient_incentives_safe_harbor_protection_why_not"`
-	OffersExpensesRemunerationSafeHarborProtection         models.TranslationFieldWithOptionsAndChildren `json:"offersExpensesRemunerationSafeHarborProtection" db:"offers_expenses_remuneration_safe_harbor_protection"`
-	OffersExpensesRemunerationSafeHarborProtectionExample  models.TranslationFieldWithParent             `json:"offersExpensesRemunerationSafeHarborProtectionExample" db:"offers_expenses_remuneration_safe_harbor_protection_example"`
-	OffersExpensesRemunerationSafeHarborProtectionWhyNot   models.TranslationFieldWithOptionsAndParent   `json:"offersExpensesRemunerationSafeHarborProtectionWhyNot" db:"offers_expenses_remuneration_safe_harbor_protection_why_not"`
-	AdditionalMedicaidSpecificWaivers                      models.TranslationField                       `json:"additionalMedicaidSpecificWaivers" db:"additional_medicaid_specific_waivers"`
-	IsEmptyWaiversConfirmed                                models.TranslationFieldWithOptions            `json:"isEmptyWaiversConfirmed" db:"is_empty_waivers_confirmed"`
+	IsComplete                                            models.TranslationFieldWithOptions            `json:"isComplete"`
+	ModifiesMedicareSavingsPrograms                       models.TranslationFieldWithOptionsAndChildren `json:"modifiesMedicareSavingsPrograms" db:"modifies_medicare_savings_programs"`
+	ModifiesMedicareSavingsProgramsOther                  models.TranslationField                       `json:"modifiesMedicareSavingsProgramsOther" db:"modifies_medicare_savings_programs_other"`
+	ModifiesMedicareSavingsProgramsWhyNot                 models.TranslationFieldWithOptionsAndParent   `json:"modifiesMedicareSavingsProgramsWhyNot" db:"modifies_medicare_savings_programs_why_not"`
+	BundlesPayments                                       models.TranslationFieldWithOptionsAndChildren `json:"bundlesPayments" db:"bundles_payments"`
+	BundlesPaymentsOther                                  models.TranslationField                       `json:"bundlesPaymentsOther" db:"bundles_payments_other"`
+	BundlesPaymentsWhyNot                                 models.TranslationFieldWithOptionsAndParent   `json:"bundlesPaymentsWhyNot" db:"bundles_payments_why_not"`
+	OffersRiskSharingArrangements                         models.TranslationFieldWithOptionsAndChildren `json:"offersRiskSharingArrangements" db:"offers_risk_sharing_arrangements"`
+	OffersRiskSharingArrangementsOther                    models.TranslationField                       `json:"offersRiskSharingArrangementsOther" db:"offers_risk_sharing_arrangements_other"`
+	OffersRiskSharingArrangementsWhyNot                   models.TranslationFieldWithOptionsAndParent   `json:"offersRiskSharingArrangementsWhyNot" db:"offers_risk_sharing_arrangements_why_not"`
+	ImpactsSiteOfCarePayments                             models.TranslationFieldWithOptionsAndChildren `json:"impactsSiteOfCarePayments" db:"impacts_site_of_care_payments"`
+	ImpactsSiteOfCarePaymentsOther                        models.TranslationField                       `json:"impactsSiteOfCarePaymentsOther" db:"impacts_site_of_care_payments_other"`
+	ImpactsSiteOfCarePaymentsWhyNot                       models.TranslationFieldWithOptionsAndParent   `json:"impactsSiteOfCarePaymentsWhyNot" db:"impacts_site_of_care_payments_why_not"`
+	ModifiesCareTeamScopeOfPractice                       models.TranslationFieldWithOptionsAndChildren `json:"modifiesCareTeamScopeOfPractice" db:"modifies_care_team_scope_of_practice"`
+	ModifiesCareTeamScopeOfPracticeOther                  models.TranslationField                       `json:"modifiesCareTeamScopeOfPracticeOther" db:"modifies_care_team_scope_of_practice_other"`
+	ModifiesCareTeamScopeOfPracticeWhyNot                 models.TranslationFieldWithOptionsAndParent   `json:"modifiesCareTeamScopeOfPracticeWhyNot" db:"modifies_care_team_scope_of_practice_why_not"`
+	ModifiesCareDeliveryWithClaimsBasedPayments           models.TranslationFieldWithOptionsAndChildren `json:"modifiesCareDeliveryWithClaimsBasedPayments" db:"modifies_care_delivery_with_claims_based_payments"`
+	ModifiesCareDeliveryWithClaimsBasedPaymentsOther      models.TranslationField                       `json:"modifiesCareDeliveryWithClaimsBasedPaymentsOther" db:"modifies_care_delivery_with_claims_based_payments_other"`
+	ModifiesCareDeliveryWithClaimsBasedPaymentsWhyNot     models.TranslationFieldWithOptionsAndParent   `json:"modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot" db:"modifies_care_delivery_with_claims_based_payments_why_not"`
+	ModifiesQualityMeasurementsOrPaymentsViaWaivers       models.TranslationFieldWithOptionsAndChildren `json:"modifiesQualityMeasurementsOrPaymentsViaWaivers" db:"modifies_quality_measurements_or_payments_via_waivers"`
+	ModifiesQualityMeasurementsOrPaymentsViaWaiversOther  models.TranslationField                       `json:"modifiesQualityMeasurementsOrPaymentsViaWaiversOther" db:"modifies_quality_measurements_or_payments_via_waivers_other"`
+	ModifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot models.TranslationFieldWithOptionsAndParent   `json:"modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot" db:"modifies_quality_measurements_or_payments_via_waivers_why_not"`
+	ImpactsMedicaidOnlyBeneficiaries                      models.TranslationFieldWithOptionsAndChildren `json:"impactsMedicaidOnlyBeneficiaries" db:"impacts_medicaid_only_beneficiaries"`
+	ImpactsMedicaidOnlyBeneficiariesOther                 models.TranslationField                       `json:"impactsMedicaidOnlyBeneficiariesOther" db:"impacts_medicaid_only_beneficiaries_other"`
+	ImpactsMedicaidOnlyBeneficiariesWhyNot                models.TranslationFieldWithOptionsAndParent   `json:"impactsMedicaidOnlyBeneficiariesWhyNot" db:"impacts_medicaid_only_beneficiaries_why_not"`
+	ImpactsHomeCommunityBasedServicePayments              models.TranslationFieldWithOptionsAndChildren `json:"impactsHomeCommunityBasedServicePayments" db:"impacts_home_community_based_service_payments"`
+	ImpactsHomeCommunityBasedServicePaymentsOther         models.TranslationField                       `json:"impactsHomeCommunityBasedServicePaymentsOther" db:"impacts_home_community_based_service_payments_other"`
+	ImpactsHomeCommunityBasedServicePaymentsWhyNot        models.TranslationFieldWithOptionsAndParent   `json:"impactsHomeCommunityBasedServicePaymentsWhyNot" db:"impacts_home_community_based_service_payments_why_not"`
+	ImpactsManagedCareWaivers                             models.TranslationFieldWithOptionsAndChildren `json:"impactsManagedCareWaivers" db:"impacts_managed_care_waivers"`
+	ImpactsManagedCareWaiversOther                        models.TranslationField                       `json:"impactsManagedCareWaiversOther" db:"impacts_managed_care_waivers_other"`
+	ImpactsManagedCareWaiversWhyNot                       models.TranslationFieldWithOptionsAndParent   `json:"impactsManagedCareWaiversWhyNot" db:"impacts_managed_care_waivers_why_not"`
+	OffersPatientIncentivesSafeHarborProtection           models.TranslationFieldWithOptionsAndChildren `json:"offersPatientIncentivesSafeHarborProtection" db:"offers_patient_incentives_safe_harbor_protection"`
+	OffersPatientIncentivesSafeHarborProtectionOther      models.TranslationField                       `json:"offersPatientIncentivesSafeHarborProtectionOther" db:"offers_patient_incentives_safe_harbor_protection_other"`
+	OffersPatientIncentivesSafeHarborProtectionWhyNot     models.TranslationFieldWithOptionsAndParent   `json:"offersPatientIncentivesSafeHarborProtectionWhyNot" db:"offers_patient_incentives_safe_harbor_protection_why_not"`
+	OffersExpensesRemunerationSafeHarborProtection        models.TranslationFieldWithOptionsAndChildren `json:"offersExpensesRemunerationSafeHarborProtection" db:"offers_expenses_remuneration_safe_harbor_protection"`
+	OffersExpensesRemunerationSafeHarborProtectionOther   models.TranslationField                       `json:"offersExpensesRemunerationSafeHarborProtectionOther" db:"offers_expenses_remuneration_safe_harbor_protection_other"`
+	OffersExpensesRemunerationSafeHarborProtectionWhyNot  models.TranslationFieldWithOptionsAndParent   `json:"offersExpensesRemunerationSafeHarborProtectionWhyNot" db:"offers_expenses_remuneration_safe_harbor_protection_why_not"`
+	AdditionalMedicaidSpecificWaivers                     models.TranslationField                       `json:"additionalMedicaidSpecificWaivers" db:"additional_medicaid_specific_waivers"`
+	IsEmptyWaiversConfirmed                               models.TranslationFieldWithOptions            `json:"isEmptyWaiversConfirmed" db:"is_empty_waivers_confirmed"`
 }
 
 // Represents the translation data for a model plan's waiver selections.

@@ -156,7 +156,7 @@ func genericAuditTranslation(ctx context.Context, store *storage.Store, audit *m
 		}
 		if audit.TableName == models.TNWaiverAssessmentSurvey {
 			transField.FieldNameTranslated = waiverSurveyReasonLabel(
-				translationMap[fieldName], audit.Fields, transField.FieldNameTranslated,
+				translationMap, translationMap[fieldName], audit.Fields, transField.FieldNameTranslated,
 			)
 		}
 		translatedAudit.TranslatedFields = append(translatedAudit.TranslatedFields, transField)
@@ -193,8 +193,26 @@ func waiverFieldLabel(fieldLabel string, waiverName string) string {
 
 // waiverSurveyReasonLabel adds the parent question when only a page 3 reason
 // changes. When the Yes/No answer changes too, its own history field supplies
-// that context and the reason keeps its usual label.
-func waiverSurveyReasonLabel(translation models.ITranslationField, changedFields models.AuditFields, reasonLabel string) string {
+// that context and the reason keeps its usual label. An "Other" explanation
+// belongs to its question's reason field, so it is labeled the same way unless
+// that reason changed too.
+func waiverSurveyReasonLabel(
+	translationMap map[string]models.ITranslationField,
+	translation models.ITranslationField,
+	changedFields models.AuditFields,
+	reasonLabel string,
+) string {
+	if other, ok := translation.(models.TranslationField); ok && other.IsOtherType && other.OtherParentField != nil {
+		if _, changed := changedFields[*other.OtherParentField]; changed {
+			return reasonLabel
+		}
+		reason, ok := translationMap[*other.OtherParentField]
+		if !ok {
+			return reasonLabel
+		}
+		translation = reason
+	}
+
 	parent, hasParent := translation.GetParent()
 	if !hasParent {
 		return reasonLabel

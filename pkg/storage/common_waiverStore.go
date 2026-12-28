@@ -42,3 +42,13 @@ func CommonWaiverGetByIDLoader(np sqlutils.NamedPreparer, _ *zap.Logger, ids []u
 	}
 	return res, nil
 }
+
+// CommonWaiverGetBySurveyQuestionFieldLoader returns the common waivers for a slice of
+// waiver_assessment_survey column names (common_waiver.survey_question_field)
+func CommonWaiverGetBySurveyQuestionFieldLoader(np sqlutils.NamedPreparer, _ *zap.Logger, surveyQuestionFields []string) ([]*models.CommonWaiver, error) {
+	args := map[string]any{
+		"survey_question_fields": pq.Array(surveyQuestionFields),
+	}
+
+	return sqlutils.SelectProcedure[models.CommonWaiver](np, sqlqueries.CommonWaiver.GetBySurveyQuestionFieldLoader, args)
+}

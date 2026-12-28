@@ -4,6 +4,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/samber/lo"
 
+	"github.com/cms-enterprise/mint-app/pkg/email"
 	"github.com/cms-enterprise/mint-app/pkg/graph/model"
 	"github.com/cms-enterprise/mint-app/pkg/models"
 )
@@ -71,7 +72,7 @@ func (suite *ResolverSuite) TestCompositeColumnSuggestionTrigger() {
 		"appealNote": "we are testing appeal statements",
 	}
 
-	oel, err := PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oelExisting.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store)
+	oel, err := PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oelExisting.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store, nil, email.AddressBook{})
 	suite.NotNil(oel)
 	suite.NoError(err)
 	commonMilestones, err := MTOCommonMilestoneGetByModelPlanIDLOADER(suite.testConfigs.Context, &plan.ID)
@@ -88,7 +89,7 @@ func (suite *ResolverSuite) TestCompositeColumnSuggestionTrigger() {
 		"appealPerformance": true,
 	}
 
-	oel, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oelExisting.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store)
+	oel, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oelExisting.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store, nil, email.AddressBook{})
 	suite.NotNil(oel)
 	suite.NoError(err)
 
@@ -105,7 +106,7 @@ func (suite *ResolverSuite) TestCompositeColumnSuggestionTrigger() {
 		"appealOther":    false,
 		// "appealPerformance": true,
 	}
-	oel, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oelExisting.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store)
+	oel, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oelExisting.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store, nil, email.AddressBook{})
 	suite.NotNil(oel)
 	suite.NoError(err)
 
@@ -122,7 +123,7 @@ func (suite *ResolverSuite) TestCompositeColumnSuggestionTrigger() {
 		// "appealOther":    false,
 		"appealPerformance": false,
 	}
-	oel, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oelExisting.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store)
+	oel, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oelExisting.ID, changes, suite.testConfigs.Principal, suite.testConfigs.Store, nil, email.AddressBook{})
 	suite.NotNil(oel)
 	suite.NoError(err)
 
@@ -271,7 +272,7 @@ func (suite *ResolverSuite) TestSuggestedMilestoneReasons() {
 
 	_, err = PlanOpsEvalAndLearningUpdate(suite.testConfigs.Logger, oel.ID,
 		map[string]interface{}{"appealFeedback": true, "appealPerformance": true},
-		suite.testConfigs.Principal, suite.testConfigs.Store)
+		suite.testConfigs.Principal, suite.testConfigs.Store, nil, email.AddressBook{})
 	suite.NoError(err)
 
 	commonMilestones3, err := MTOCommonMilestoneGetByModelPlanIDLOADER(suite.testConfigs.Context, &plan3.ID)
