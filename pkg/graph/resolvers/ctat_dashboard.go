@@ -27,6 +27,11 @@ func RequestsOverTime(ctx context.Context, store *storage.Store, input *models.C
 
 func RequestStatusFunnelView(ctx context.Context, store *storage.Store, input *models.CTATDashboardFilter) (*model.RequestStatusFunnel, error) {
 	startAt := ctatDashboardStartAt(input)
+	funnel, err := storage.CTATDashboardRequestStatusFunnel(store, input, startAt)
+	if err != nil {
+		return nil, fmt.Errorf("problem getting CTAT request status funnel: %w", err)
+	}
+	return funnel, nil
 }
 
 // ctatDashboardGranularity resolves the chart granularity for the selected submission-date period.
