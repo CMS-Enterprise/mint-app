@@ -386,7 +386,7 @@ const ModelPlanQuestionsForm = ({
         className="maxw-none"
         onSubmit={handleSubmit(() =>
           navigate(
-            `/models/${modelID}/collaboration-area/additional-questionnaires/waiver-assessment-survey/active-model-waivers`
+            `/models/${modelID}/collaboration-area/additional-questionnaires/waiver-assessment-survey/categories-of-active-waivers`
           )
         )}
       >

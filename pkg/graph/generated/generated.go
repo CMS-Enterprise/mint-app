@@ -358,6 +358,7 @@ type ComplexityRoot struct {
 		Name                               func(childComplexity int) int
 		NotUsingReason                     func(childComplexity int) int
 		ParticipationAgreementLanguageLink func(childComplexity int) int
+		SurveyQuestionField                func(childComplexity int) int
 		UsingReason                        func(childComplexity int) int
 		WaiverFocus                        func(childComplexity int) int
 		WaiverType                         func(childComplexity int) int
@@ -2479,52 +2480,53 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		Analytics                         func(childComplexity int) int
-		AnalyzedAudits                    func(childComplexity int, dateAnalyzed time.Time) int
-		AuditChanges                      func(childComplexity int, tableName models.TableName, primaryKey uuid.UUID) int
-		CommonCategories                  func(childComplexity int) int
-		CommonWaiver                      func(childComplexity int, id uuid.UUID) int
-		CommonWaivers                     func(childComplexity int, modelPlanID *uuid.UUID) int
-		CtatRequest                       func(childComplexity int, id uuid.UUID) int
-		CtatRequests                      func(childComplexity int) int
-		CtatRequestsRequester             func(childComplexity int) int
-		CurrentUser                       func(childComplexity int) int
-		CustomTimelineDate                func(childComplexity int, id uuid.UUID) int
-		Discussions                       func(childComplexity int, ticketID uuid.UUID) int
-		ExistingModelCollection           func(childComplexity int) int
-		ExistingModelLink                 func(childComplexity int, id uuid.UUID) int
-		KeyContact                        func(childComplexity int, id uuid.UUID) int
-		KeyContactCategoriesByIds         func(childComplexity int, ids []uuid.UUID) int
-		KeyContactCategory                func(childComplexity int) int
-		KeyContactCategoryByID            func(childComplexity int, id uuid.UUID) int
-		KeyContacts                       func(childComplexity int) int
-		LockableSectionLocks              func(childComplexity int, modelPlanID uuid.UUID) int
-		ModelPlan                         func(childComplexity int, id uuid.UUID) int
-		ModelPlanCollection               func(childComplexity int, filter model.ModelPlanFilter) int
-		ModelPlansByComponentGroup        func(childComplexity int, key models.ComponentGroup) int
-		ModelPlansByMTOSolutionKey        func(childComplexity int, solutionKey models.MTOCommonSolutionKey) int
-		ModelPlansByStatusGroup           func(childComplexity int, statusGroup models.ModelPlanStatusGroup) int
-		MostRecentDiscussionRoleSelection func(childComplexity int) int
-		MtoCommonMilestones               func(childComplexity int) int
-		MtoCommonSolutionContact          func(childComplexity int, id uuid.UUID) int
-		MtoCommonSolutionContractor       func(childComplexity int, id uuid.UUID) int
-		MtoCommonSolutionSystemOwner      func(childComplexity int, id uuid.UUID) int
-		MtoCommonSolutions                func(childComplexity int) int
-		MtoMilestone                      func(childComplexity int, id uuid.UUID) int
-		MtoSolution                       func(childComplexity int, id uuid.UUID) int
-		MtoTemplate                       func(childComplexity int, id *uuid.UUID, key *models.MTOTemplateKey) int
-		MtoTemplates                      func(childComplexity int, keys []models.MTOTemplateKey) int
-		NdaInfo                           func(childComplexity int) int
-		PlanCollaboratorByID              func(childComplexity int, id uuid.UUID) int
-		PlanCr                            func(childComplexity int, id uuid.UUID) int
-		PlanDocument                      func(childComplexity int, id uuid.UUID) int
-		PlanPayments                      func(childComplexity int, id uuid.UUID) int
-		PlanTdl                           func(childComplexity int, id uuid.UUID) int
-		SearchOktaUsers                   func(childComplexity int, searchTerm string) int
-		TranslatedAuditCollection         func(childComplexity int, modelPlanID uuid.UUID, limit *int, offset *int) int
-		UserAccount                       func(childComplexity int, username string) int
-		UserViewCustomization             func(childComplexity int) int
-		WaiverInfo                        func(childComplexity int, modelPlanID uuid.UUID) int
+		Analytics                          func(childComplexity int) int
+		AnalyzedAudits                     func(childComplexity int, dateAnalyzed time.Time) int
+		AuditChanges                       func(childComplexity int, tableName models.TableName, primaryKey uuid.UUID) int
+		CommonCategories                   func(childComplexity int) int
+		CommonWaiver                       func(childComplexity int, id uuid.UUID) int
+		CommonWaivers                      func(childComplexity int, modelPlanID *uuid.UUID) int
+		CommonWaiversBySurveyQuestionField func(childComplexity int, surveyQuestionField string) int
+		CtatRequest                        func(childComplexity int, id uuid.UUID) int
+		CtatRequests                       func(childComplexity int) int
+		CtatRequestsRequester              func(childComplexity int) int
+		CurrentUser                        func(childComplexity int) int
+		CustomTimelineDate                 func(childComplexity int, id uuid.UUID) int
+		Discussions                        func(childComplexity int, ticketID uuid.UUID) int
+		ExistingModelCollection            func(childComplexity int) int
+		ExistingModelLink                  func(childComplexity int, id uuid.UUID) int
+		KeyContact                         func(childComplexity int, id uuid.UUID) int
+		KeyContactCategoriesByIds          func(childComplexity int, ids []uuid.UUID) int
+		KeyContactCategory                 func(childComplexity int) int
+		KeyContactCategoryByID             func(childComplexity int, id uuid.UUID) int
+		KeyContacts                        func(childComplexity int) int
+		LockableSectionLocks               func(childComplexity int, modelPlanID uuid.UUID) int
+		ModelPlan                          func(childComplexity int, id uuid.UUID) int
+		ModelPlanCollection                func(childComplexity int, filter model.ModelPlanFilter) int
+		ModelPlansByComponentGroup         func(childComplexity int, key models.ComponentGroup) int
+		ModelPlansByMTOSolutionKey         func(childComplexity int, solutionKey models.MTOCommonSolutionKey) int
+		ModelPlansByStatusGroup            func(childComplexity int, statusGroup models.ModelPlanStatusGroup) int
+		MostRecentDiscussionRoleSelection  func(childComplexity int) int
+		MtoCommonMilestones                func(childComplexity int) int
+		MtoCommonSolutionContact           func(childComplexity int, id uuid.UUID) int
+		MtoCommonSolutionContractor        func(childComplexity int, id uuid.UUID) int
+		MtoCommonSolutionSystemOwner       func(childComplexity int, id uuid.UUID) int
+		MtoCommonSolutions                 func(childComplexity int) int
+		MtoMilestone                       func(childComplexity int, id uuid.UUID) int
+		MtoSolution                        func(childComplexity int, id uuid.UUID) int
+		MtoTemplate                        func(childComplexity int, id *uuid.UUID, key *models.MTOTemplateKey) int
+		MtoTemplates                       func(childComplexity int, keys []models.MTOTemplateKey) int
+		NdaInfo                            func(childComplexity int) int
+		PlanCollaboratorByID               func(childComplexity int, id uuid.UUID) int
+		PlanCr                             func(childComplexity int, id uuid.UUID) int
+		PlanDocument                       func(childComplexity int, id uuid.UUID) int
+		PlanPayments                       func(childComplexity int, id uuid.UUID) int
+		PlanTdl                            func(childComplexity int, id uuid.UUID) int
+		SearchOktaUsers                    func(childComplexity int, searchTerm string) int
+		TranslatedAuditCollection          func(childComplexity int, modelPlanID uuid.UUID, limit *int, offset *int) int
+		UserAccount                        func(childComplexity int, username string) int
+		UserViewCustomization              func(childComplexity int) int
+		WaiverInfo                         func(childComplexity int, modelPlanID uuid.UUID) int
 	}
 
 	Questionnaires struct {
@@ -2982,59 +2984,59 @@ type ComplexityRoot struct {
 	}
 
 	WaiverAssessmentSurvey struct {
-		AdditionalMedicaidSpecificWaivers                      func(childComplexity int) int
-		BundlesPayments                                        func(childComplexity int) int
-		BundlesPaymentsExample                                 func(childComplexity int) int
-		BundlesPaymentsWhyNot                                  func(childComplexity int) int
-		CompletedBy                                            func(childComplexity int) int
-		CompletedByUserAccount                                 func(childComplexity int) int
-		CompletedDts                                           func(childComplexity int) int
-		CreatedBy                                              func(childComplexity int) int
-		CreatedByUserAccount                                   func(childComplexity int) int
-		CreatedDts                                             func(childComplexity int) int
-		ID                                                     func(childComplexity int) int
-		ImpactsHomeCommunityBasedServicePayments               func(childComplexity int) int
-		ImpactsHomeCommunityBasedServicePaymentsExample        func(childComplexity int) int
-		ImpactsHomeCommunityBasedServicePaymentsWhyNot         func(childComplexity int) int
-		ImpactsManagedCareWaivers                              func(childComplexity int) int
-		ImpactsManagedCareWaiversExample                       func(childComplexity int) int
-		ImpactsManagedCareWaiversWhyNot                        func(childComplexity int) int
-		ImpactsMedicaidOnlyBeneficiaries                       func(childComplexity int) int
-		ImpactsMedicaidOnlyBeneficiariesExample                func(childComplexity int) int
-		ImpactsMedicaidOnlyBeneficiariesWhyNot                 func(childComplexity int) int
-		ImpactsSiteOfCarePayments                              func(childComplexity int) int
-		ImpactsSiteOfCarePaymentsExample                       func(childComplexity int) int
-		ImpactsSiteOfCarePaymentsWhyNot                        func(childComplexity int) int
-		IsComplete                                             func(childComplexity int) int
-		IsEmptyWaiversConfirmed                                func(childComplexity int) int
-		ModelPlanID                                            func(childComplexity int) int
-		ModifiedBy                                             func(childComplexity int) int
-		ModifiedByUserAccount                                  func(childComplexity int) int
-		ModifiedDts                                            func(childComplexity int) int
-		ModifiesCareDeliveryWithClaimsBasedPayments            func(childComplexity int) int
-		ModifiesCareDeliveryWithClaimsBasedPaymentsExample     func(childComplexity int) int
-		ModifiesCareDeliveryWithClaimsBasedPaymentsWhyNot      func(childComplexity int) int
-		ModifiesCareTeamScopeOfPractice                        func(childComplexity int) int
-		ModifiesCareTeamScopeOfPracticeExample                 func(childComplexity int) int
-		ModifiesCareTeamScopeOfPracticeWhyNot                  func(childComplexity int) int
-		ModifiesMedicareSavingsPrograms                        func(childComplexity int) int
-		ModifiesMedicareSavingsProgramsExample                 func(childComplexity int) int
-		ModifiesMedicareSavingsProgramsWhyNot                  func(childComplexity int) int
-		ModifiesQualityMeasurementsOrPaymentsViaWaivers        func(childComplexity int) int
-		ModifiesQualityMeasurementsOrPaymentsViaWaiversExample func(childComplexity int) int
-		ModifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot  func(childComplexity int) int
-		OffersExpensesRemunerationSafeHarborProtection         func(childComplexity int) int
-		OffersExpensesRemunerationSafeHarborProtectionExample  func(childComplexity int) int
-		OffersExpensesRemunerationSafeHarborProtectionWhyNot   func(childComplexity int) int
-		OffersPatientIncentivesSafeHarborProtection            func(childComplexity int) int
-		OffersPatientIncentivesSafeHarborProtectionExample     func(childComplexity int) int
-		OffersPatientIncentivesSafeHarborProtectionWhyNot      func(childComplexity int) int
-		OffersRiskSharingArrangements                          func(childComplexity int) int
-		OffersRiskSharingArrangementsExample                   func(childComplexity int) int
-		OffersRiskSharingArrangementsWhyNot                    func(childComplexity int) int
-		Status                                                 func(childComplexity int) int
-		SuggestedWaivers                                       func(childComplexity int) int
-		Waivers                                                func(childComplexity int) int
+		AdditionalMedicaidSpecificWaivers                     func(childComplexity int) int
+		BundlesPayments                                       func(childComplexity int) int
+		BundlesPaymentsOther                                  func(childComplexity int) int
+		BundlesPaymentsWhyNot                                 func(childComplexity int) int
+		CompletedBy                                           func(childComplexity int) int
+		CompletedByUserAccount                                func(childComplexity int) int
+		CompletedDts                                          func(childComplexity int) int
+		CreatedBy                                             func(childComplexity int) int
+		CreatedByUserAccount                                  func(childComplexity int) int
+		CreatedDts                                            func(childComplexity int) int
+		ID                                                    func(childComplexity int) int
+		ImpactsHomeCommunityBasedServicePayments              func(childComplexity int) int
+		ImpactsHomeCommunityBasedServicePaymentsOther         func(childComplexity int) int
+		ImpactsHomeCommunityBasedServicePaymentsWhyNot        func(childComplexity int) int
+		ImpactsManagedCareWaivers                             func(childComplexity int) int
+		ImpactsManagedCareWaiversOther                        func(childComplexity int) int
+		ImpactsManagedCareWaiversWhyNot                       func(childComplexity int) int
+		ImpactsMedicaidOnlyBeneficiaries                      func(childComplexity int) int
+		ImpactsMedicaidOnlyBeneficiariesOther                 func(childComplexity int) int
+		ImpactsMedicaidOnlyBeneficiariesWhyNot                func(childComplexity int) int
+		ImpactsSiteOfCarePayments                             func(childComplexity int) int
+		ImpactsSiteOfCarePaymentsOther                        func(childComplexity int) int
+		ImpactsSiteOfCarePaymentsWhyNot                       func(childComplexity int) int
+		IsComplete                                            func(childComplexity int) int
+		IsEmptyWaiversConfirmed                               func(childComplexity int) int
+		ModelPlanID                                           func(childComplexity int) int
+		ModifiedBy                                            func(childComplexity int) int
+		ModifiedByUserAccount                                 func(childComplexity int) int
+		ModifiedDts                                           func(childComplexity int) int
+		ModifiesCareDeliveryWithClaimsBasedPayments           func(childComplexity int) int
+		ModifiesCareDeliveryWithClaimsBasedPaymentsOther      func(childComplexity int) int
+		ModifiesCareDeliveryWithClaimsBasedPaymentsWhyNot     func(childComplexity int) int
+		ModifiesCareTeamScopeOfPractice                       func(childComplexity int) int
+		ModifiesCareTeamScopeOfPracticeOther                  func(childComplexity int) int
+		ModifiesCareTeamScopeOfPracticeWhyNot                 func(childComplexity int) int
+		ModifiesMedicareSavingsPrograms                       func(childComplexity int) int
+		ModifiesMedicareSavingsProgramsOther                  func(childComplexity int) int
+		ModifiesMedicareSavingsProgramsWhyNot                 func(childComplexity int) int
+		ModifiesQualityMeasurementsOrPaymentsViaWaivers       func(childComplexity int) int
+		ModifiesQualityMeasurementsOrPaymentsViaWaiversOther  func(childComplexity int) int
+		ModifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot func(childComplexity int) int
+		OffersExpensesRemunerationSafeHarborProtection        func(childComplexity int) int
+		OffersExpensesRemunerationSafeHarborProtectionOther   func(childComplexity int) int
+		OffersExpensesRemunerationSafeHarborProtectionWhyNot  func(childComplexity int) int
+		OffersPatientIncentivesSafeHarborProtection           func(childComplexity int) int
+		OffersPatientIncentivesSafeHarborProtectionOther      func(childComplexity int) int
+		OffersPatientIncentivesSafeHarborProtectionWhyNot     func(childComplexity int) int
+		OffersRiskSharingArrangements                         func(childComplexity int) int
+		OffersRiskSharingArrangementsOther                    func(childComplexity int) int
+		OffersRiskSharingArrangementsWhyNot                   func(childComplexity int) int
+		Status                                                func(childComplexity int) int
+		SuggestedWaivers                                      func(childComplexity int) int
+		Waivers                                               func(childComplexity int) int
 	}
 
 	WaiverAssessmentSurveyMarkedCompleteActivityMeta struct {
@@ -3048,46 +3050,46 @@ type ComplexityRoot struct {
 	}
 
 	WaiverAssessmentSurveyTranslation struct {
-		AdditionalMedicaidSpecificWaivers                      func(childComplexity int) int
-		BundlesPayments                                        func(childComplexity int) int
-		BundlesPaymentsExample                                 func(childComplexity int) int
-		BundlesPaymentsWhyNot                                  func(childComplexity int) int
-		ImpactsHomeCommunityBasedServicePayments               func(childComplexity int) int
-		ImpactsHomeCommunityBasedServicePaymentsExample        func(childComplexity int) int
-		ImpactsHomeCommunityBasedServicePaymentsWhyNot         func(childComplexity int) int
-		ImpactsManagedCareWaivers                              func(childComplexity int) int
-		ImpactsManagedCareWaiversExample                       func(childComplexity int) int
-		ImpactsManagedCareWaiversWhyNot                        func(childComplexity int) int
-		ImpactsMedicaidOnlyBeneficiaries                       func(childComplexity int) int
-		ImpactsMedicaidOnlyBeneficiariesExample                func(childComplexity int) int
-		ImpactsMedicaidOnlyBeneficiariesWhyNot                 func(childComplexity int) int
-		ImpactsSiteOfCarePayments                              func(childComplexity int) int
-		ImpactsSiteOfCarePaymentsExample                       func(childComplexity int) int
-		ImpactsSiteOfCarePaymentsWhyNot                        func(childComplexity int) int
-		IsComplete                                             func(childComplexity int) int
-		IsEmptyWaiversConfirmed                                func(childComplexity int) int
-		ModifiesCareDeliveryWithClaimsBasedPayments            func(childComplexity int) int
-		ModifiesCareDeliveryWithClaimsBasedPaymentsExample     func(childComplexity int) int
-		ModifiesCareDeliveryWithClaimsBasedPaymentsWhyNot      func(childComplexity int) int
-		ModifiesCareTeamScopeOfPractice                        func(childComplexity int) int
-		ModifiesCareTeamScopeOfPracticeExample                 func(childComplexity int) int
-		ModifiesCareTeamScopeOfPracticeWhyNot                  func(childComplexity int) int
-		ModifiesMedicareSavingsPrograms                        func(childComplexity int) int
-		ModifiesMedicareSavingsProgramsExample                 func(childComplexity int) int
-		ModifiesMedicareSavingsProgramsWhyNot                  func(childComplexity int) int
-		ModifiesQualityMeasurementsOrPaymentsViaWaivers        func(childComplexity int) int
-		ModifiesQualityMeasurementsOrPaymentsViaWaiversExample func(childComplexity int) int
-		ModifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot  func(childComplexity int) int
-		OffersExpensesRemunerationSafeHarborProtection         func(childComplexity int) int
-		OffersExpensesRemunerationSafeHarborProtectionExample  func(childComplexity int) int
-		OffersExpensesRemunerationSafeHarborProtectionWhyNot   func(childComplexity int) int
-		OffersPatientIncentivesSafeHarborProtection            func(childComplexity int) int
-		OffersPatientIncentivesSafeHarborProtectionExample     func(childComplexity int) int
-		OffersPatientIncentivesSafeHarborProtectionWhyNot      func(childComplexity int) int
-		OffersRiskSharingArrangements                          func(childComplexity int) int
-		OffersRiskSharingArrangementsExample                   func(childComplexity int) int
-		OffersRiskSharingArrangementsWhyNot                    func(childComplexity int) int
-		Status                                                 func(childComplexity int) int
+		AdditionalMedicaidSpecificWaivers                     func(childComplexity int) int
+		BundlesPayments                                       func(childComplexity int) int
+		BundlesPaymentsOther                                  func(childComplexity int) int
+		BundlesPaymentsWhyNot                                 func(childComplexity int) int
+		ImpactsHomeCommunityBasedServicePayments              func(childComplexity int) int
+		ImpactsHomeCommunityBasedServicePaymentsOther         func(childComplexity int) int
+		ImpactsHomeCommunityBasedServicePaymentsWhyNot        func(childComplexity int) int
+		ImpactsManagedCareWaivers                             func(childComplexity int) int
+		ImpactsManagedCareWaiversOther                        func(childComplexity int) int
+		ImpactsManagedCareWaiversWhyNot                       func(childComplexity int) int
+		ImpactsMedicaidOnlyBeneficiaries                      func(childComplexity int) int
+		ImpactsMedicaidOnlyBeneficiariesOther                 func(childComplexity int) int
+		ImpactsMedicaidOnlyBeneficiariesWhyNot                func(childComplexity int) int
+		ImpactsSiteOfCarePayments                             func(childComplexity int) int
+		ImpactsSiteOfCarePaymentsOther                        func(childComplexity int) int
+		ImpactsSiteOfCarePaymentsWhyNot                       func(childComplexity int) int
+		IsComplete                                            func(childComplexity int) int
+		IsEmptyWaiversConfirmed                               func(childComplexity int) int
+		ModifiesCareDeliveryWithClaimsBasedPayments           func(childComplexity int) int
+		ModifiesCareDeliveryWithClaimsBasedPaymentsOther      func(childComplexity int) int
+		ModifiesCareDeliveryWithClaimsBasedPaymentsWhyNot     func(childComplexity int) int
+		ModifiesCareTeamScopeOfPractice                       func(childComplexity int) int
+		ModifiesCareTeamScopeOfPracticeOther                  func(childComplexity int) int
+		ModifiesCareTeamScopeOfPracticeWhyNot                 func(childComplexity int) int
+		ModifiesMedicareSavingsPrograms                       func(childComplexity int) int
+		ModifiesMedicareSavingsProgramsOther                  func(childComplexity int) int
+		ModifiesMedicareSavingsProgramsWhyNot                 func(childComplexity int) int
+		ModifiesQualityMeasurementsOrPaymentsViaWaivers       func(childComplexity int) int
+		ModifiesQualityMeasurementsOrPaymentsViaWaiversOther  func(childComplexity int) int
+		ModifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot func(childComplexity int) int
+		OffersExpensesRemunerationSafeHarborProtection        func(childComplexity int) int
+		OffersExpensesRemunerationSafeHarborProtectionOther   func(childComplexity int) int
+		OffersExpensesRemunerationSafeHarborProtectionWhyNot  func(childComplexity int) int
+		OffersPatientIncentivesSafeHarborProtection           func(childComplexity int) int
+		OffersPatientIncentivesSafeHarborProtectionOther      func(childComplexity int) int
+		OffersPatientIncentivesSafeHarborProtectionWhyNot     func(childComplexity int) int
+		OffersRiskSharingArrangements                         func(childComplexity int) int
+		OffersRiskSharingArrangementsOther                    func(childComplexity int) int
+		OffersRiskSharingArrangementsWhyNot                   func(childComplexity int) int
+		Status                                                func(childComplexity int) int
 	}
 
 	WaiverInfo struct {
@@ -3600,6 +3602,7 @@ type QueryResolver interface {
 	UserViewCustomization(ctx context.Context) (*models.UserViewCustomization, error)
 	CommonWaivers(ctx context.Context, modelPlanID *uuid.UUID) ([]*models.CommonWaiver, error)
 	CommonWaiver(ctx context.Context, id uuid.UUID) (*models.CommonWaiver, error)
+	CommonWaiversBySurveyQuestionField(ctx context.Context, surveyQuestionField string) ([]*models.CommonWaiver, error)
 	WaiverInfo(ctx context.Context, modelPlanID uuid.UUID) (*models.WaiverInfo, error)
 }
 type QuestionnairesResolver interface {
@@ -4826,6 +4829,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.CommonWaiver.ParticipationAgreementLanguageLink(childComplexity), true
+	case "CommonWaiver.surveyQuestionField":
+		if e.ComplexityRoot.CommonWaiver.SurveyQuestionField == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CommonWaiver.SurveyQuestionField(childComplexity), true
 	case "CommonWaiver.usingReason":
 		if e.ComplexityRoot.CommonWaiver.UsingReason == nil {
 			break
@@ -16074,6 +16083,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.CommonWaivers(childComplexity, args["modelPlanID"].(*uuid.UUID)), true
+	case "Query.commonWaiversBySurveyQuestionField":
+		if e.ComplexityRoot.Query.CommonWaiversBySurveyQuestionField == nil {
+			break
+		}
+
+		args, err := ec.field_Query_commonWaiversBySurveyQuestionField_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.CommonWaiversBySurveyQuestionField(childComplexity, args["surveyQuestionField"].(string)), true
 	case "Query.ctatRequest":
 		if e.ComplexityRoot.Query.CtatRequest == nil {
 			break
@@ -18663,12 +18683,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.BundlesPayments(childComplexity), true
-	case "WaiverAssessmentSurvey.bundlesPaymentsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.BundlesPaymentsExample == nil {
+	case "WaiverAssessmentSurvey.bundlesPaymentsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.BundlesPaymentsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.BundlesPaymentsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.BundlesPaymentsOther(childComplexity), true
 	case "WaiverAssessmentSurvey.bundlesPaymentsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.BundlesPaymentsWhyNot == nil {
 			break
@@ -18723,12 +18743,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsHomeCommunityBasedServicePayments(childComplexity), true
-	case "WaiverAssessmentSurvey.impactsHomeCommunityBasedServicePaymentsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsHomeCommunityBasedServicePaymentsExample == nil {
+	case "WaiverAssessmentSurvey.impactsHomeCommunityBasedServicePaymentsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsHomeCommunityBasedServicePaymentsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsHomeCommunityBasedServicePaymentsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsHomeCommunityBasedServicePaymentsOther(childComplexity), true
 	case "WaiverAssessmentSurvey.impactsHomeCommunityBasedServicePaymentsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsHomeCommunityBasedServicePaymentsWhyNot == nil {
 			break
@@ -18741,12 +18761,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsManagedCareWaivers(childComplexity), true
-	case "WaiverAssessmentSurvey.impactsManagedCareWaiversExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsManagedCareWaiversExample == nil {
+	case "WaiverAssessmentSurvey.impactsManagedCareWaiversOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsManagedCareWaiversOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsManagedCareWaiversExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsManagedCareWaiversOther(childComplexity), true
 	case "WaiverAssessmentSurvey.impactsManagedCareWaiversWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsManagedCareWaiversWhyNot == nil {
 			break
@@ -18759,12 +18779,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsMedicaidOnlyBeneficiaries(childComplexity), true
-	case "WaiverAssessmentSurvey.impactsMedicaidOnlyBeneficiariesExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsMedicaidOnlyBeneficiariesExample == nil {
+	case "WaiverAssessmentSurvey.impactsMedicaidOnlyBeneficiariesOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsMedicaidOnlyBeneficiariesOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsMedicaidOnlyBeneficiariesExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsMedicaidOnlyBeneficiariesOther(childComplexity), true
 	case "WaiverAssessmentSurvey.impactsMedicaidOnlyBeneficiariesWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsMedicaidOnlyBeneficiariesWhyNot == nil {
 			break
@@ -18777,12 +18797,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsSiteOfCarePayments(childComplexity), true
-	case "WaiverAssessmentSurvey.impactsSiteOfCarePaymentsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsSiteOfCarePaymentsExample == nil {
+	case "WaiverAssessmentSurvey.impactsSiteOfCarePaymentsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsSiteOfCarePaymentsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsSiteOfCarePaymentsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsSiteOfCarePaymentsOther(childComplexity), true
 	case "WaiverAssessmentSurvey.impactsSiteOfCarePaymentsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.ImpactsSiteOfCarePaymentsWhyNot == nil {
 			break
@@ -18831,12 +18851,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareDeliveryWithClaimsBasedPayments(childComplexity), true
-	case "WaiverAssessmentSurvey.modifiesCareDeliveryWithClaimsBasedPaymentsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareDeliveryWithClaimsBasedPaymentsExample == nil {
+	case "WaiverAssessmentSurvey.modifiesCareDeliveryWithClaimsBasedPaymentsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareDeliveryWithClaimsBasedPaymentsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareDeliveryWithClaimsBasedPaymentsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareDeliveryWithClaimsBasedPaymentsOther(childComplexity), true
 	case "WaiverAssessmentSurvey.modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareDeliveryWithClaimsBasedPaymentsWhyNot == nil {
 			break
@@ -18849,12 +18869,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareTeamScopeOfPractice(childComplexity), true
-	case "WaiverAssessmentSurvey.modifiesCareTeamScopeOfPracticeExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareTeamScopeOfPracticeExample == nil {
+	case "WaiverAssessmentSurvey.modifiesCareTeamScopeOfPracticeOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareTeamScopeOfPracticeOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareTeamScopeOfPracticeExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareTeamScopeOfPracticeOther(childComplexity), true
 	case "WaiverAssessmentSurvey.modifiesCareTeamScopeOfPracticeWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesCareTeamScopeOfPracticeWhyNot == nil {
 			break
@@ -18867,12 +18887,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesMedicareSavingsPrograms(childComplexity), true
-	case "WaiverAssessmentSurvey.modifiesMedicareSavingsProgramsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesMedicareSavingsProgramsExample == nil {
+	case "WaiverAssessmentSurvey.modifiesMedicareSavingsProgramsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesMedicareSavingsProgramsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesMedicareSavingsProgramsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesMedicareSavingsProgramsOther(childComplexity), true
 	case "WaiverAssessmentSurvey.modifiesMedicareSavingsProgramsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesMedicareSavingsProgramsWhyNot == nil {
 			break
@@ -18885,12 +18905,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesQualityMeasurementsOrPaymentsViaWaivers(childComplexity), true
-	case "WaiverAssessmentSurvey.modifiesQualityMeasurementsOrPaymentsViaWaiversExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesQualityMeasurementsOrPaymentsViaWaiversExample == nil {
+	case "WaiverAssessmentSurvey.modifiesQualityMeasurementsOrPaymentsViaWaiversOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesQualityMeasurementsOrPaymentsViaWaiversOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesQualityMeasurementsOrPaymentsViaWaiversExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesQualityMeasurementsOrPaymentsViaWaiversOther(childComplexity), true
 	case "WaiverAssessmentSurvey.modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.ModifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot == nil {
 			break
@@ -18903,12 +18923,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.OffersExpensesRemunerationSafeHarborProtection(childComplexity), true
-	case "WaiverAssessmentSurvey.offersExpensesRemunerationSafeHarborProtectionExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.OffersExpensesRemunerationSafeHarborProtectionExample == nil {
+	case "WaiverAssessmentSurvey.offersExpensesRemunerationSafeHarborProtectionOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.OffersExpensesRemunerationSafeHarborProtectionOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.OffersExpensesRemunerationSafeHarborProtectionExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.OffersExpensesRemunerationSafeHarborProtectionOther(childComplexity), true
 	case "WaiverAssessmentSurvey.offersExpensesRemunerationSafeHarborProtectionWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.OffersExpensesRemunerationSafeHarborProtectionWhyNot == nil {
 			break
@@ -18921,12 +18941,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.OffersPatientIncentivesSafeHarborProtection(childComplexity), true
-	case "WaiverAssessmentSurvey.offersPatientIncentivesSafeHarborProtectionExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.OffersPatientIncentivesSafeHarborProtectionExample == nil {
+	case "WaiverAssessmentSurvey.offersPatientIncentivesSafeHarborProtectionOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.OffersPatientIncentivesSafeHarborProtectionOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.OffersPatientIncentivesSafeHarborProtectionExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.OffersPatientIncentivesSafeHarborProtectionOther(childComplexity), true
 	case "WaiverAssessmentSurvey.offersPatientIncentivesSafeHarborProtectionWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.OffersPatientIncentivesSafeHarborProtectionWhyNot == nil {
 			break
@@ -18939,12 +18959,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurvey.OffersRiskSharingArrangements(childComplexity), true
-	case "WaiverAssessmentSurvey.offersRiskSharingArrangementsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurvey.OffersRiskSharingArrangementsExample == nil {
+	case "WaiverAssessmentSurvey.offersRiskSharingArrangementsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurvey.OffersRiskSharingArrangementsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurvey.OffersRiskSharingArrangementsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurvey.OffersRiskSharingArrangementsOther(childComplexity), true
 	case "WaiverAssessmentSurvey.offersRiskSharingArrangementsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurvey.OffersRiskSharingArrangementsWhyNot == nil {
 			break
@@ -19025,12 +19045,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.BundlesPayments(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.bundlesPaymentsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.BundlesPaymentsExample == nil {
+	case "WaiverAssessmentSurveyTranslation.bundlesPaymentsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.BundlesPaymentsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.BundlesPaymentsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.BundlesPaymentsOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.bundlesPaymentsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.BundlesPaymentsWhyNot == nil {
 			break
@@ -19043,12 +19063,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsHomeCommunityBasedServicePayments(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.impactsHomeCommunityBasedServicePaymentsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsHomeCommunityBasedServicePaymentsExample == nil {
+	case "WaiverAssessmentSurveyTranslation.impactsHomeCommunityBasedServicePaymentsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsHomeCommunityBasedServicePaymentsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsHomeCommunityBasedServicePaymentsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsHomeCommunityBasedServicePaymentsOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.impactsHomeCommunityBasedServicePaymentsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsHomeCommunityBasedServicePaymentsWhyNot == nil {
 			break
@@ -19061,12 +19081,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsManagedCareWaivers(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.impactsManagedCareWaiversExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsManagedCareWaiversExample == nil {
+	case "WaiverAssessmentSurveyTranslation.impactsManagedCareWaiversOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsManagedCareWaiversOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsManagedCareWaiversExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsManagedCareWaiversOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.impactsManagedCareWaiversWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsManagedCareWaiversWhyNot == nil {
 			break
@@ -19079,12 +19099,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsMedicaidOnlyBeneficiaries(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.impactsMedicaidOnlyBeneficiariesExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsMedicaidOnlyBeneficiariesExample == nil {
+	case "WaiverAssessmentSurveyTranslation.impactsMedicaidOnlyBeneficiariesOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsMedicaidOnlyBeneficiariesOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsMedicaidOnlyBeneficiariesExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsMedicaidOnlyBeneficiariesOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.impactsMedicaidOnlyBeneficiariesWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsMedicaidOnlyBeneficiariesWhyNot == nil {
 			break
@@ -19097,12 +19117,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsSiteOfCarePayments(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.impactsSiteOfCarePaymentsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsSiteOfCarePaymentsExample == nil {
+	case "WaiverAssessmentSurveyTranslation.impactsSiteOfCarePaymentsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsSiteOfCarePaymentsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsSiteOfCarePaymentsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsSiteOfCarePaymentsOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.impactsSiteOfCarePaymentsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ImpactsSiteOfCarePaymentsWhyNot == nil {
 			break
@@ -19127,12 +19147,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareDeliveryWithClaimsBasedPayments(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.modifiesCareDeliveryWithClaimsBasedPaymentsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareDeliveryWithClaimsBasedPaymentsExample == nil {
+	case "WaiverAssessmentSurveyTranslation.modifiesCareDeliveryWithClaimsBasedPaymentsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareDeliveryWithClaimsBasedPaymentsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareDeliveryWithClaimsBasedPaymentsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareDeliveryWithClaimsBasedPaymentsOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareDeliveryWithClaimsBasedPaymentsWhyNot == nil {
 			break
@@ -19145,12 +19165,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareTeamScopeOfPractice(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.modifiesCareTeamScopeOfPracticeExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareTeamScopeOfPracticeExample == nil {
+	case "WaiverAssessmentSurveyTranslation.modifiesCareTeamScopeOfPracticeOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareTeamScopeOfPracticeOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareTeamScopeOfPracticeExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareTeamScopeOfPracticeOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.modifiesCareTeamScopeOfPracticeWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesCareTeamScopeOfPracticeWhyNot == nil {
 			break
@@ -19163,12 +19183,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesMedicareSavingsPrograms(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.modifiesMedicareSavingsProgramsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesMedicareSavingsProgramsExample == nil {
+	case "WaiverAssessmentSurveyTranslation.modifiesMedicareSavingsProgramsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesMedicareSavingsProgramsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesMedicareSavingsProgramsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesMedicareSavingsProgramsOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.modifiesMedicareSavingsProgramsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesMedicareSavingsProgramsWhyNot == nil {
 			break
@@ -19181,12 +19201,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesQualityMeasurementsOrPaymentsViaWaivers(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.modifiesQualityMeasurementsOrPaymentsViaWaiversExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesQualityMeasurementsOrPaymentsViaWaiversExample == nil {
+	case "WaiverAssessmentSurveyTranslation.modifiesQualityMeasurementsOrPaymentsViaWaiversOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesQualityMeasurementsOrPaymentsViaWaiversOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesQualityMeasurementsOrPaymentsViaWaiversExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesQualityMeasurementsOrPaymentsViaWaiversOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.ModifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot == nil {
 			break
@@ -19199,12 +19219,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersExpensesRemunerationSafeHarborProtection(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.offersExpensesRemunerationSafeHarborProtectionExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersExpensesRemunerationSafeHarborProtectionExample == nil {
+	case "WaiverAssessmentSurveyTranslation.offersExpensesRemunerationSafeHarborProtectionOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersExpensesRemunerationSafeHarborProtectionOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersExpensesRemunerationSafeHarborProtectionExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersExpensesRemunerationSafeHarborProtectionOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.offersExpensesRemunerationSafeHarborProtectionWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersExpensesRemunerationSafeHarborProtectionWhyNot == nil {
 			break
@@ -19217,12 +19237,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersPatientIncentivesSafeHarborProtection(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.offersPatientIncentivesSafeHarborProtectionExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersPatientIncentivesSafeHarborProtectionExample == nil {
+	case "WaiverAssessmentSurveyTranslation.offersPatientIncentivesSafeHarborProtectionOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersPatientIncentivesSafeHarborProtectionOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersPatientIncentivesSafeHarborProtectionExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersPatientIncentivesSafeHarborProtectionOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.offersPatientIncentivesSafeHarborProtectionWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersPatientIncentivesSafeHarborProtectionWhyNot == nil {
 			break
@@ -19235,12 +19255,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersRiskSharingArrangements(childComplexity), true
-	case "WaiverAssessmentSurveyTranslation.offersRiskSharingArrangementsExample":
-		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersRiskSharingArrangementsExample == nil {
+	case "WaiverAssessmentSurveyTranslation.offersRiskSharingArrangementsOther":
+		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersRiskSharingArrangementsOther == nil {
 			break
 		}
 
-		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersRiskSharingArrangementsExample(childComplexity), true
+		return e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersRiskSharingArrangementsOther(childComplexity), true
 	case "WaiverAssessmentSurveyTranslation.offersRiskSharingArrangementsWhyNot":
 		if e.ComplexityRoot.WaiverAssessmentSurveyTranslation.OffersRiskSharingArrangementsWhyNot == nil {
 			break
@@ -26852,6 +26872,10 @@ type CommonWaiver {
   hasStandardizationEffort: Boolean!
   hasClaimsDataOrRREGAnalysis: String!
   isUsedInActiveModels: Boolean!
+  """
+  The waiver assessment survey question (db column name, e.g. bundles_payments) that suggests this waiver
+  """
+  surveyQuestionField: String!
 
   # Custom Resolvers
   """
@@ -26923,6 +26947,13 @@ extend type Query {
   """
   commonWaiver(id: UUID!): CommonWaiver!
     @hasAnyRole(roles: [MINT_USER, MINT_MAC])
+
+  """
+  Fetch the Common Waivers linked to a waiver assessment survey question (db column name, e.g. bundles_payments)
+  """
+  commonWaiversBySurveyQuestionField(
+    surveyQuestionField: String!
+  ): [CommonWaiver!]! @hasAnyRole(roles: [MINT_USER, MINT_MAC])
 }
 `, BuiltIn: false},
 	{Name: "../schema/types/waiver/suggested_waiver.graphql", Input: `"""
@@ -27037,40 +27068,40 @@ type WaiverAssessmentSurvey {
 
   # Page 3 - Medicare payment waivers
   modifiesMedicareSavingsPrograms: Boolean
-  modifiesMedicareSavingsProgramsExample: String
+  modifiesMedicareSavingsProgramsOther: String
   modifiesMedicareSavingsProgramsWhyNot: NotSelectedReason
   bundlesPayments: Boolean
-  bundlesPaymentsExample: String
+  bundlesPaymentsOther: String
   bundlesPaymentsWhyNot: NotSelectedReason
   offersRiskSharingArrangements: Boolean
-  offersRiskSharingArrangementsExample: String
+  offersRiskSharingArrangementsOther: String
   offersRiskSharingArrangementsWhyNot: NotSelectedReason
   impactsSiteOfCarePayments: Boolean
-  impactsSiteOfCarePaymentsExample: String
+  impactsSiteOfCarePaymentsOther: String
   impactsSiteOfCarePaymentsWhyNot: NotSelectedReason
   modifiesCareTeamScopeOfPractice: Boolean
-  modifiesCareTeamScopeOfPracticeExample: String
+  modifiesCareTeamScopeOfPracticeOther: String
   modifiesCareTeamScopeOfPracticeWhyNot: NotSelectedReason
   modifiesCareDeliveryWithClaimsBasedPayments: Boolean
-  modifiesCareDeliveryWithClaimsBasedPaymentsExample: String
+  modifiesCareDeliveryWithClaimsBasedPaymentsOther: String
   modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot: NotSelectedReason
   modifiesQualityMeasurementsOrPaymentsViaWaivers: Boolean
-  modifiesQualityMeasurementsOrPaymentsViaWaiversExample: String
+  modifiesQualityMeasurementsOrPaymentsViaWaiversOther: String
   modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot: NotSelectedReason
   impactsMedicaidOnlyBeneficiaries: Boolean
-  impactsMedicaidOnlyBeneficiariesExample: String
+  impactsMedicaidOnlyBeneficiariesOther: String
   impactsMedicaidOnlyBeneficiariesWhyNot: NotSelectedReason
   impactsHomeCommunityBasedServicePayments: Boolean
-  impactsHomeCommunityBasedServicePaymentsExample: String
+  impactsHomeCommunityBasedServicePaymentsOther: String
   impactsHomeCommunityBasedServicePaymentsWhyNot: NotSelectedReason
   impactsManagedCareWaivers: Boolean
-  impactsManagedCareWaiversExample: String
+  impactsManagedCareWaiversOther: String
   impactsManagedCareWaiversWhyNot: NotSelectedReason
   offersPatientIncentivesSafeHarborProtection: Boolean
-  offersPatientIncentivesSafeHarborProtectionExample: String
+  offersPatientIncentivesSafeHarborProtectionOther: String
   offersPatientIncentivesSafeHarborProtectionWhyNot: NotSelectedReason
   offersExpensesRemunerationSafeHarborProtection: Boolean
-  offersExpensesRemunerationSafeHarborProtectionExample: String
+  offersExpensesRemunerationSafeHarborProtectionOther: String
   offersExpensesRemunerationSafeHarborProtectionWhyNot: NotSelectedReason
   additionalMedicaidSpecificWaivers: String
 
@@ -27121,40 +27152,40 @@ type WaiverAssessmentSurvey {
 input WaiverAssessmentSurveyChanges @goModel(model: "map[string]any") {
   # Page 3 - Medicare payment waivers
   modifiesMedicareSavingsPrograms: Boolean
-  modifiesMedicareSavingsProgramsExample: String
+  modifiesMedicareSavingsProgramsOther: String
   modifiesMedicareSavingsProgramsWhyNot: NotSelectedReason
   bundlesPayments: Boolean
-  bundlesPaymentsExample: String
+  bundlesPaymentsOther: String
   bundlesPaymentsWhyNot: NotSelectedReason
   offersRiskSharingArrangements: Boolean
-  offersRiskSharingArrangementsExample: String
+  offersRiskSharingArrangementsOther: String
   offersRiskSharingArrangementsWhyNot: NotSelectedReason
   impactsSiteOfCarePayments: Boolean
-  impactsSiteOfCarePaymentsExample: String
+  impactsSiteOfCarePaymentsOther: String
   impactsSiteOfCarePaymentsWhyNot: NotSelectedReason
   modifiesCareTeamScopeOfPractice: Boolean
-  modifiesCareTeamScopeOfPracticeExample: String
+  modifiesCareTeamScopeOfPracticeOther: String
   modifiesCareTeamScopeOfPracticeWhyNot: NotSelectedReason
   modifiesCareDeliveryWithClaimsBasedPayments: Boolean
-  modifiesCareDeliveryWithClaimsBasedPaymentsExample: String
+  modifiesCareDeliveryWithClaimsBasedPaymentsOther: String
   modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot: NotSelectedReason
   modifiesQualityMeasurementsOrPaymentsViaWaivers: Boolean
-  modifiesQualityMeasurementsOrPaymentsViaWaiversExample: String
+  modifiesQualityMeasurementsOrPaymentsViaWaiversOther: String
   modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot: NotSelectedReason
   impactsMedicaidOnlyBeneficiaries: Boolean
-  impactsMedicaidOnlyBeneficiariesExample: String
+  impactsMedicaidOnlyBeneficiariesOther: String
   impactsMedicaidOnlyBeneficiariesWhyNot: NotSelectedReason
   impactsHomeCommunityBasedServicePayments: Boolean
-  impactsHomeCommunityBasedServicePaymentsExample: String
+  impactsHomeCommunityBasedServicePaymentsOther: String
   impactsHomeCommunityBasedServicePaymentsWhyNot: NotSelectedReason
   impactsManagedCareWaivers: Boolean
-  impactsManagedCareWaiversExample: String
+  impactsManagedCareWaiversOther: String
   impactsManagedCareWaiversWhyNot: NotSelectedReason
   offersPatientIncentivesSafeHarborProtection: Boolean
-  offersPatientIncentivesSafeHarborProtectionExample: String
+  offersPatientIncentivesSafeHarborProtectionOther: String
   offersPatientIncentivesSafeHarborProtectionWhyNot: NotSelectedReason
   offersExpensesRemunerationSafeHarborProtection: Boolean
-  offersExpensesRemunerationSafeHarborProtectionExample: String
+  offersExpensesRemunerationSafeHarborProtectionOther: String
   offersExpensesRemunerationSafeHarborProtectionWhyNot: NotSelectedReason
 
   additionalMedicaidSpecificWaivers: String
@@ -27186,32 +27217,32 @@ type WaiverAssessmentSurveyTranslation {
   # Page 3 - Medicare payment waivers
   modifiesMedicareSavingsPrograms: TranslationFieldWithOptionsAndChildren!
     @goTag(key: "db", value: "modifies_medicare_savings_programs")
-  modifiesMedicareSavingsProgramsExample: TranslationFieldWithParent!
-    @goTag(key: "db", value: "modifies_medicare_savings_programs_example")
+  modifiesMedicareSavingsProgramsOther: TranslationField!
+    @goTag(key: "db", value: "modifies_medicare_savings_programs_other")
   modifiesMedicareSavingsProgramsWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(key: "db", value: "modifies_medicare_savings_programs_why_not")
   bundlesPayments: TranslationFieldWithOptionsAndChildren!
     @goTag(key: "db", value: "bundles_payments")
-  bundlesPaymentsExample: TranslationFieldWithParent!
-    @goTag(key: "db", value: "bundles_payments_example")
+  bundlesPaymentsOther: TranslationField!
+    @goTag(key: "db", value: "bundles_payments_other")
   bundlesPaymentsWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(key: "db", value: "bundles_payments_why_not")
   offersRiskSharingArrangements: TranslationFieldWithOptionsAndChildren!
     @goTag(key: "db", value: "offers_risk_sharing_arrangements")
-  offersRiskSharingArrangementsExample: TranslationFieldWithParent!
-    @goTag(key: "db", value: "offers_risk_sharing_arrangements_example")
+  offersRiskSharingArrangementsOther: TranslationField!
+    @goTag(key: "db", value: "offers_risk_sharing_arrangements_other")
   offersRiskSharingArrangementsWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(key: "db", value: "offers_risk_sharing_arrangements_why_not")
   impactsSiteOfCarePayments: TranslationFieldWithOptionsAndChildren!
     @goTag(key: "db", value: "impacts_site_of_care_payments")
-  impactsSiteOfCarePaymentsExample: TranslationFieldWithParent!
-    @goTag(key: "db", value: "impacts_site_of_care_payments_example")
+  impactsSiteOfCarePaymentsOther: TranslationField!
+    @goTag(key: "db", value: "impacts_site_of_care_payments_other")
   impactsSiteOfCarePaymentsWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(key: "db", value: "impacts_site_of_care_payments_why_not")
   modifiesCareTeamScopeOfPractice: TranslationFieldWithOptionsAndChildren!
     @goTag(key: "db", value: "modifies_care_team_scope_of_practice")
-  modifiesCareTeamScopeOfPracticeExample: TranslationFieldWithParent!
-    @goTag(key: "db", value: "modifies_care_team_scope_of_practice_example")
+  modifiesCareTeamScopeOfPracticeOther: TranslationField!
+    @goTag(key: "db", value: "modifies_care_team_scope_of_practice_other")
   modifiesCareTeamScopeOfPracticeWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(key: "db", value: "modifies_care_team_scope_of_practice_why_not")
   modifiesCareDeliveryWithClaimsBasedPayments: TranslationFieldWithOptionsAndChildren!
@@ -27219,10 +27250,10 @@ type WaiverAssessmentSurveyTranslation {
       key: "db"
       value: "modifies_care_delivery_with_claims_based_payments"
     )
-  modifiesCareDeliveryWithClaimsBasedPaymentsExample: TranslationFieldWithParent!
+  modifiesCareDeliveryWithClaimsBasedPaymentsOther: TranslationField!
     @goTag(
       key: "db"
-      value: "modifies_care_delivery_with_claims_based_payments_example"
+      value: "modifies_care_delivery_with_claims_based_payments_other"
     )
   modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(
@@ -27234,10 +27265,10 @@ type WaiverAssessmentSurveyTranslation {
       key: "db"
       value: "modifies_quality_measurements_or_payments_via_waivers"
     )
-  modifiesQualityMeasurementsOrPaymentsViaWaiversExample: TranslationFieldWithParent!
+  modifiesQualityMeasurementsOrPaymentsViaWaiversOther: TranslationField!
     @goTag(
       key: "db"
-      value: "modifies_quality_measurements_or_payments_via_waivers_example"
+      value: "modifies_quality_measurements_or_payments_via_waivers_other"
     )
   modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(
@@ -27246,16 +27277,16 @@ type WaiverAssessmentSurveyTranslation {
     )
   impactsMedicaidOnlyBeneficiaries: TranslationFieldWithOptionsAndChildren!
     @goTag(key: "db", value: "impacts_medicaid_only_beneficiaries")
-  impactsMedicaidOnlyBeneficiariesExample: TranslationFieldWithParent!
-    @goTag(key: "db", value: "impacts_medicaid_only_beneficiaries_example")
+  impactsMedicaidOnlyBeneficiariesOther: TranslationField!
+    @goTag(key: "db", value: "impacts_medicaid_only_beneficiaries_other")
   impactsMedicaidOnlyBeneficiariesWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(key: "db", value: "impacts_medicaid_only_beneficiaries_why_not")
   impactsHomeCommunityBasedServicePayments: TranslationFieldWithOptionsAndChildren!
     @goTag(key: "db", value: "impacts_home_community_based_service_payments")
-  impactsHomeCommunityBasedServicePaymentsExample: TranslationFieldWithParent!
+  impactsHomeCommunityBasedServicePaymentsOther: TranslationField!
     @goTag(
       key: "db"
-      value: "impacts_home_community_based_service_payments_example"
+      value: "impacts_home_community_based_service_payments_other"
     )
   impactsHomeCommunityBasedServicePaymentsWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(
@@ -27264,16 +27295,16 @@ type WaiverAssessmentSurveyTranslation {
     )
   impactsManagedCareWaivers: TranslationFieldWithOptionsAndChildren!
     @goTag(key: "db", value: "impacts_managed_care_waivers")
-  impactsManagedCareWaiversExample: TranslationFieldWithParent!
-    @goTag(key: "db", value: "impacts_managed_care_waivers_example")
+  impactsManagedCareWaiversOther: TranslationField!
+    @goTag(key: "db", value: "impacts_managed_care_waivers_other")
   impactsManagedCareWaiversWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(key: "db", value: "impacts_managed_care_waivers_why_not")
   offersPatientIncentivesSafeHarborProtection: TranslationFieldWithOptionsAndChildren!
     @goTag(key: "db", value: "offers_patient_incentives_safe_harbor_protection")
-  offersPatientIncentivesSafeHarborProtectionExample: TranslationFieldWithParent!
+  offersPatientIncentivesSafeHarborProtectionOther: TranslationField!
     @goTag(
       key: "db"
-      value: "offers_patient_incentives_safe_harbor_protection_example"
+      value: "offers_patient_incentives_safe_harbor_protection_other"
     )
   offersPatientIncentivesSafeHarborProtectionWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(
@@ -27285,10 +27316,10 @@ type WaiverAssessmentSurveyTranslation {
       key: "db"
       value: "offers_expenses_remuneration_safe_harbor_protection"
     )
-  offersExpensesRemunerationSafeHarborProtectionExample: TranslationFieldWithParent!
+  offersExpensesRemunerationSafeHarborProtectionOther: TranslationField!
     @goTag(
       key: "db"
-      value: "offers_expenses_remuneration_safe_harbor_protection_example"
+      value: "offers_expenses_remuneration_safe_harbor_protection_other"
     )
   offersExpensesRemunerationSafeHarborProtectionWhyNot: TranslationFieldWithOptionsAndParent!
     @goTag(
@@ -27745,6 +27776,8 @@ func (ec *executionContext) childFields_CommonWaiver(ctx context.Context, field 
 		return ec.fieldContext_CommonWaiver_hasClaimsDataOrRREGAnalysis(ctx, field)
 	case "isUsedInActiveModels":
 		return ec.fieldContext_CommonWaiver_isUsedInActiveModels(ctx, field)
+	case "surveyQuestionField":
+		return ec.fieldContext_CommonWaiver_surveyQuestionField(ctx, field)
 	case "willUseWaiver":
 		return ec.fieldContext_CommonWaiver_willUseWaiver(ctx, field)
 	case "usingReason":
@@ -30875,74 +30908,74 @@ func (ec *executionContext) childFields_WaiverAssessmentSurvey(ctx context.Conte
 		return ec.fieldContext_WaiverAssessmentSurvey_modelPlanID(ctx, field)
 	case "modifiesMedicareSavingsPrograms":
 		return ec.fieldContext_WaiverAssessmentSurvey_modifiesMedicareSavingsPrograms(ctx, field)
-	case "modifiesMedicareSavingsProgramsExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_modifiesMedicareSavingsProgramsExample(ctx, field)
+	case "modifiesMedicareSavingsProgramsOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_modifiesMedicareSavingsProgramsOther(ctx, field)
 	case "modifiesMedicareSavingsProgramsWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_modifiesMedicareSavingsProgramsWhyNot(ctx, field)
 	case "bundlesPayments":
 		return ec.fieldContext_WaiverAssessmentSurvey_bundlesPayments(ctx, field)
-	case "bundlesPaymentsExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_bundlesPaymentsExample(ctx, field)
+	case "bundlesPaymentsOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_bundlesPaymentsOther(ctx, field)
 	case "bundlesPaymentsWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_bundlesPaymentsWhyNot(ctx, field)
 	case "offersRiskSharingArrangements":
 		return ec.fieldContext_WaiverAssessmentSurvey_offersRiskSharingArrangements(ctx, field)
-	case "offersRiskSharingArrangementsExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_offersRiskSharingArrangementsExample(ctx, field)
+	case "offersRiskSharingArrangementsOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_offersRiskSharingArrangementsOther(ctx, field)
 	case "offersRiskSharingArrangementsWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_offersRiskSharingArrangementsWhyNot(ctx, field)
 	case "impactsSiteOfCarePayments":
 		return ec.fieldContext_WaiverAssessmentSurvey_impactsSiteOfCarePayments(ctx, field)
-	case "impactsSiteOfCarePaymentsExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_impactsSiteOfCarePaymentsExample(ctx, field)
+	case "impactsSiteOfCarePaymentsOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_impactsSiteOfCarePaymentsOther(ctx, field)
 	case "impactsSiteOfCarePaymentsWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_impactsSiteOfCarePaymentsWhyNot(ctx, field)
 	case "modifiesCareTeamScopeOfPractice":
 		return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareTeamScopeOfPractice(ctx, field)
-	case "modifiesCareTeamScopeOfPracticeExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareTeamScopeOfPracticeExample(ctx, field)
+	case "modifiesCareTeamScopeOfPracticeOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareTeamScopeOfPracticeOther(ctx, field)
 	case "modifiesCareTeamScopeOfPracticeWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareTeamScopeOfPracticeWhyNot(ctx, field)
 	case "modifiesCareDeliveryWithClaimsBasedPayments":
 		return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPayments(ctx, field)
-	case "modifiesCareDeliveryWithClaimsBasedPaymentsExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPaymentsExample(ctx, field)
+	case "modifiesCareDeliveryWithClaimsBasedPaymentsOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPaymentsOther(ctx, field)
 	case "modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot(ctx, field)
 	case "modifiesQualityMeasurementsOrPaymentsViaWaivers":
 		return ec.fieldContext_WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaivers(ctx, field)
-	case "modifiesQualityMeasurementsOrPaymentsViaWaiversExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaiversExample(ctx, field)
+	case "modifiesQualityMeasurementsOrPaymentsViaWaiversOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaiversOther(ctx, field)
 	case "modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot(ctx, field)
 	case "impactsMedicaidOnlyBeneficiaries":
 		return ec.fieldContext_WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiaries(ctx, field)
-	case "impactsMedicaidOnlyBeneficiariesExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiariesExample(ctx, field)
+	case "impactsMedicaidOnlyBeneficiariesOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiariesOther(ctx, field)
 	case "impactsMedicaidOnlyBeneficiariesWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiariesWhyNot(ctx, field)
 	case "impactsHomeCommunityBasedServicePayments":
 		return ec.fieldContext_WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePayments(ctx, field)
-	case "impactsHomeCommunityBasedServicePaymentsExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePaymentsExample(ctx, field)
+	case "impactsHomeCommunityBasedServicePaymentsOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePaymentsOther(ctx, field)
 	case "impactsHomeCommunityBasedServicePaymentsWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePaymentsWhyNot(ctx, field)
 	case "impactsManagedCareWaivers":
 		return ec.fieldContext_WaiverAssessmentSurvey_impactsManagedCareWaivers(ctx, field)
-	case "impactsManagedCareWaiversExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_impactsManagedCareWaiversExample(ctx, field)
+	case "impactsManagedCareWaiversOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_impactsManagedCareWaiversOther(ctx, field)
 	case "impactsManagedCareWaiversWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_impactsManagedCareWaiversWhyNot(ctx, field)
 	case "offersPatientIncentivesSafeHarborProtection":
 		return ec.fieldContext_WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtection(ctx, field)
-	case "offersPatientIncentivesSafeHarborProtectionExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtectionExample(ctx, field)
+	case "offersPatientIncentivesSafeHarborProtectionOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtectionOther(ctx, field)
 	case "offersPatientIncentivesSafeHarborProtectionWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtectionWhyNot(ctx, field)
 	case "offersExpensesRemunerationSafeHarborProtection":
 		return ec.fieldContext_WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtection(ctx, field)
-	case "offersExpensesRemunerationSafeHarborProtectionExample":
-		return ec.fieldContext_WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtectionExample(ctx, field)
+	case "offersExpensesRemunerationSafeHarborProtectionOther":
+		return ec.fieldContext_WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtectionOther(ctx, field)
 	case "offersExpensesRemunerationSafeHarborProtectionWhyNot":
 		return ec.fieldContext_WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtectionWhyNot(ctx, field)
 	case "additionalMedicaidSpecificWaivers":
@@ -33162,6 +33195,20 @@ func (ec *executionContext) field_Query_commonWaiver_args(ctx context.Context, r
 		return nil, err
 	}
 	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_commonWaiversBySurveyQuestionField_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "surveyQuestionField",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["surveyQuestionField"] = arg0
 	return args, nil
 }
 
@@ -38283,6 +38330,29 @@ func (ec *executionContext) _CommonWaiver_isUsedInActiveModels(ctx context.Conte
 }
 func (ec *executionContext) fieldContext_CommonWaiver_isUsedInActiveModels(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("CommonWaiver", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _CommonWaiver_surveyQuestionField(ctx context.Context, field graphql.CollectedField, obj *models.CommonWaiver) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CommonWaiver_surveyQuestionField(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SurveyQuestionField, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CommonWaiver_surveyQuestionField(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CommonWaiver", field, false, false, "String")
 }
 
 func (ec *executionContext) _CommonWaiver_willUseWaiver(ctx context.Context, field graphql.CollectedField, obj *models.CommonWaiver) (ret graphql.Marshaler) {
@@ -91688,6 +91758,68 @@ func (ec *executionContext) fieldContext_Query_commonWaiver(ctx context.Context,
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_commonWaiversBySurveyQuestionField(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_commonWaiversBySurveyQuestionField(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().CommonWaiversBySurveyQuestionField(ctx, fc.Args["surveyQuestionField"].(string))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				roles, err := ec.unmarshalNRole2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRoleᚄ(ctx, []any{"MINT_USER", "MINT_MAC"})
+				if err != nil {
+					var zeroVal []*models.CommonWaiver
+					return zeroVal, err
+				}
+				if ec.Directives.HasAnyRole == nil {
+					var zeroVal []*models.CommonWaiver
+					return zeroVal, errors.New("directive hasAnyRole is not implemented")
+				}
+				return ec.Directives.HasAnyRole(ctx, nil, directive0, roles)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v []*models.CommonWaiver) graphql.Marshaler {
+			return ec.marshalNCommonWaiver2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCommonWaiverᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_commonWaiversBySurveyQuestionField(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_CommonWaiver(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_commonWaiversBySurveyQuestionField_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_waiverInfo(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -100549,16 +100681,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesMedicare
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_modifiesMedicareSavingsProgramsExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_modifiesMedicareSavingsProgramsOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_modifiesMedicareSavingsProgramsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_modifiesMedicareSavingsProgramsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ModifiesMedicareSavingsProgramsExample, nil
+			return obj.ModifiesMedicareSavingsProgramsOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -100568,7 +100700,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_modifiesMedicareSavingsProgr
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesMedicareSavingsProgramsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesMedicareSavingsProgramsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -100618,16 +100750,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_bundlesPayments(
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_bundlesPaymentsExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_bundlesPaymentsOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_bundlesPaymentsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_bundlesPaymentsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.BundlesPaymentsExample, nil
+			return obj.BundlesPaymentsOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -100637,7 +100769,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_bundlesPaymentsExample(ctx c
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_bundlesPaymentsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_bundlesPaymentsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -100687,16 +100819,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_offersRiskSharin
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_offersRiskSharingArrangementsExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_offersRiskSharingArrangementsOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_offersRiskSharingArrangementsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_offersRiskSharingArrangementsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.OffersRiskSharingArrangementsExample, nil
+			return obj.OffersRiskSharingArrangementsOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -100706,7 +100838,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_offersRiskSharingArrangement
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_offersRiskSharingArrangementsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_offersRiskSharingArrangementsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -100756,16 +100888,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsSiteOfCar
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_impactsSiteOfCarePaymentsExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_impactsSiteOfCarePaymentsOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_impactsSiteOfCarePaymentsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_impactsSiteOfCarePaymentsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ImpactsSiteOfCarePaymentsExample, nil
+			return obj.ImpactsSiteOfCarePaymentsOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -100775,7 +100907,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_impactsSiteOfCarePaymentsExa
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsSiteOfCarePaymentsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsSiteOfCarePaymentsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -100825,16 +100957,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesCareTeam
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_modifiesCareTeamScopeOfPracticeExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_modifiesCareTeamScopeOfPracticeOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareTeamScopeOfPracticeExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareTeamScopeOfPracticeOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ModifiesCareTeamScopeOfPracticeExample, nil
+			return obj.ModifiesCareTeamScopeOfPracticeOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -100844,7 +100976,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_modifiesCareTeamScopeOfPract
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesCareTeamScopeOfPracticeExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesCareTeamScopeOfPracticeOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -100894,16 +101026,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesCareDeli
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPaymentsExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPaymentsOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPaymentsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPaymentsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ModifiesCareDeliveryWithClaimsBasedPaymentsExample, nil
+			return obj.ModifiesCareDeliveryWithClaimsBasedPaymentsOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -100913,7 +101045,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_modifiesCareDeliveryWithClai
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPaymentsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPaymentsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -100963,16 +101095,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesQualityM
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaiversExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaiversOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaiversExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaiversOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ModifiesQualityMeasurementsOrPaymentsViaWaiversExample, nil
+			return obj.ModifiesQualityMeasurementsOrPaymentsViaWaiversOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -100982,7 +101114,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_modifiesQualityMeasurementsO
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaiversExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaiversOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -101032,16 +101164,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsMedicaidO
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiariesExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiariesOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiariesExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiariesOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ImpactsMedicaidOnlyBeneficiariesExample, nil
+			return obj.ImpactsMedicaidOnlyBeneficiariesOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -101051,7 +101183,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficia
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiariesExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiariesOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -101101,16 +101233,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsHomeCommu
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePaymentsExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePaymentsOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePaymentsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePaymentsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ImpactsHomeCommunityBasedServicePaymentsExample, nil
+			return obj.ImpactsHomeCommunityBasedServicePaymentsOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -101120,7 +101252,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_impactsHomeCommunityBasedSer
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePaymentsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePaymentsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -101170,16 +101302,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsManagedCa
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_impactsManagedCareWaiversExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_impactsManagedCareWaiversOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_impactsManagedCareWaiversExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_impactsManagedCareWaiversOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ImpactsManagedCareWaiversExample, nil
+			return obj.ImpactsManagedCareWaiversOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -101189,7 +101321,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_impactsManagedCareWaiversExa
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsManagedCareWaiversExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_impactsManagedCareWaiversOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -101239,16 +101371,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_offersPatientInc
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtectionExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtectionOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtectionExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtectionOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.OffersPatientIncentivesSafeHarborProtectionExample, nil
+			return obj.OffersPatientIncentivesSafeHarborProtectionOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -101258,7 +101390,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_offersPatientIncentivesSafeH
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtectionExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtectionOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -101308,16 +101440,16 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_offersExpensesRe
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtectionExample(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtectionOther(ctx context.Context, field graphql.CollectedField, obj *models.WaiverAssessmentSurvey) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtectionExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtectionOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.OffersExpensesRemunerationSafeHarborProtectionExample, nil
+			return obj.OffersExpensesRemunerationSafeHarborProtectionOther, nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
@@ -101327,7 +101459,7 @@ func (ec *executionContext) _WaiverAssessmentSurvey_offersExpensesRemunerationSa
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtectionExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtectionOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WaiverAssessmentSurvey", field, false, false, "String")
 }
 
@@ -102019,33 +102151,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modif
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_modifiesMedicareSavingsProgramsExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_modifiesMedicareSavingsProgramsOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_modifiesMedicareSavingsProgramsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_modifiesMedicareSavingsProgramsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ModifiesMedicareSavingsProgramsExample, nil
+			return obj.ModifiesMedicareSavingsProgramsOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modifiesMedicareSavingsProgramsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modifiesMedicareSavingsProgramsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -102115,33 +102247,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_bundl
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_bundlesPaymentsExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_bundlesPaymentsOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_bundlesPaymentsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_bundlesPaymentsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.BundlesPaymentsExample, nil
+			return obj.BundlesPaymentsOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_bundlesPaymentsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_bundlesPaymentsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -102211,33 +102343,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_offer
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_offersRiskSharingArrangementsExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_offersRiskSharingArrangementsOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_offersRiskSharingArrangementsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_offersRiskSharingArrangementsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.OffersRiskSharingArrangementsExample, nil
+			return obj.OffersRiskSharingArrangementsOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_offersRiskSharingArrangementsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_offersRiskSharingArrangementsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -102307,33 +102439,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impac
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_impactsSiteOfCarePaymentsExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_impactsSiteOfCarePaymentsOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_impactsSiteOfCarePaymentsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_impactsSiteOfCarePaymentsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ImpactsSiteOfCarePaymentsExample, nil
+			return obj.ImpactsSiteOfCarePaymentsOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impactsSiteOfCarePaymentsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impactsSiteOfCarePaymentsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -102403,33 +102535,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modif
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_modifiesCareTeamScopeOfPracticeExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_modifiesCareTeamScopeOfPracticeOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_modifiesCareTeamScopeOfPracticeExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_modifiesCareTeamScopeOfPracticeOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ModifiesCareTeamScopeOfPracticeExample, nil
+			return obj.ModifiesCareTeamScopeOfPracticeOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modifiesCareTeamScopeOfPracticeExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modifiesCareTeamScopeOfPracticeOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -102499,33 +102631,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modif
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_modifiesCareDeliveryWithClaimsBasedPaymentsExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_modifiesCareDeliveryWithClaimsBasedPaymentsOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_modifiesCareDeliveryWithClaimsBasedPaymentsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_modifiesCareDeliveryWithClaimsBasedPaymentsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ModifiesCareDeliveryWithClaimsBasedPaymentsExample, nil
+			return obj.ModifiesCareDeliveryWithClaimsBasedPaymentsOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modifiesCareDeliveryWithClaimsBasedPaymentsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modifiesCareDeliveryWithClaimsBasedPaymentsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -102595,33 +102727,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modif
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_modifiesQualityMeasurementsOrPaymentsViaWaiversExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_modifiesQualityMeasurementsOrPaymentsViaWaiversOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_modifiesQualityMeasurementsOrPaymentsViaWaiversExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_modifiesQualityMeasurementsOrPaymentsViaWaiversOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ModifiesQualityMeasurementsOrPaymentsViaWaiversExample, nil
+			return obj.ModifiesQualityMeasurementsOrPaymentsViaWaiversOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modifiesQualityMeasurementsOrPaymentsViaWaiversExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_modifiesQualityMeasurementsOrPaymentsViaWaiversOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -102691,33 +102823,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impac
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_impactsMedicaidOnlyBeneficiariesExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_impactsMedicaidOnlyBeneficiariesOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_impactsMedicaidOnlyBeneficiariesExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_impactsMedicaidOnlyBeneficiariesOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ImpactsMedicaidOnlyBeneficiariesExample, nil
+			return obj.ImpactsMedicaidOnlyBeneficiariesOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impactsMedicaidOnlyBeneficiariesExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impactsMedicaidOnlyBeneficiariesOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -102787,33 +102919,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impac
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_impactsHomeCommunityBasedServicePaymentsExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_impactsHomeCommunityBasedServicePaymentsOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_impactsHomeCommunityBasedServicePaymentsExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_impactsHomeCommunityBasedServicePaymentsOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ImpactsHomeCommunityBasedServicePaymentsExample, nil
+			return obj.ImpactsHomeCommunityBasedServicePaymentsOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impactsHomeCommunityBasedServicePaymentsExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impactsHomeCommunityBasedServicePaymentsOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -102883,33 +103015,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impac
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_impactsManagedCareWaiversExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_impactsManagedCareWaiversOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_impactsManagedCareWaiversExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_impactsManagedCareWaiversOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.ImpactsManagedCareWaiversExample, nil
+			return obj.ImpactsManagedCareWaiversOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impactsManagedCareWaiversExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_impactsManagedCareWaiversOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -102979,33 +103111,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_offer
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_offersPatientIncentivesSafeHarborProtectionExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_offersPatientIncentivesSafeHarborProtectionOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_offersPatientIncentivesSafeHarborProtectionExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_offersPatientIncentivesSafeHarborProtectionOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.OffersPatientIncentivesSafeHarborProtectionExample, nil
+			return obj.OffersPatientIncentivesSafeHarborProtectionOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_offersPatientIncentivesSafeHarborProtectionExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_offersPatientIncentivesSafeHarborProtectionOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -103075,33 +103207,33 @@ func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_offer
 	return fc, nil
 }
 
-func (ec *executionContext) _WaiverAssessmentSurveyTranslation_offersExpensesRemunerationSafeHarborProtectionExample(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
+func (ec *executionContext) _WaiverAssessmentSurveyTranslation_offersExpensesRemunerationSafeHarborProtectionOther(ctx context.Context, field graphql.CollectedField, obj *model.WaiverAssessmentSurveyTranslation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_WaiverAssessmentSurveyTranslation_offersExpensesRemunerationSafeHarborProtectionExample(ctx, field)
+			return ec.fieldContext_WaiverAssessmentSurveyTranslation_offersExpensesRemunerationSafeHarborProtectionOther(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.OffersExpensesRemunerationSafeHarborProtectionExample, nil
+			return obj.OffersExpensesRemunerationSafeHarborProtectionOther, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationFieldWithParent) graphql.Marshaler {
-			return ec.marshalNTranslationFieldWithParent2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationFieldWithParent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v models.TranslationField) graphql.Marshaler {
+			return ec.marshalNTranslationField2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐTranslationField(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_offersExpensesRemunerationSafeHarborProtectionExample(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_WaiverAssessmentSurveyTranslation_offersExpensesRemunerationSafeHarborProtectionOther(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "WaiverAssessmentSurveyTranslation",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_TranslationFieldWithParent(ctx, field)
+			return ec.childFields_TranslationField(ctx, field)
 		},
 	}
 	return fc, nil
@@ -109968,7 +110100,7 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"modifiesMedicareSavingsPrograms", "modifiesMedicareSavingsProgramsExample", "modifiesMedicareSavingsProgramsWhyNot", "bundlesPayments", "bundlesPaymentsExample", "bundlesPaymentsWhyNot", "offersRiskSharingArrangements", "offersRiskSharingArrangementsExample", "offersRiskSharingArrangementsWhyNot", "impactsSiteOfCarePayments", "impactsSiteOfCarePaymentsExample", "impactsSiteOfCarePaymentsWhyNot", "modifiesCareTeamScopeOfPractice", "modifiesCareTeamScopeOfPracticeExample", "modifiesCareTeamScopeOfPracticeWhyNot", "modifiesCareDeliveryWithClaimsBasedPayments", "modifiesCareDeliveryWithClaimsBasedPaymentsExample", "modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot", "modifiesQualityMeasurementsOrPaymentsViaWaivers", "modifiesQualityMeasurementsOrPaymentsViaWaiversExample", "modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot", "impactsMedicaidOnlyBeneficiaries", "impactsMedicaidOnlyBeneficiariesExample", "impactsMedicaidOnlyBeneficiariesWhyNot", "impactsHomeCommunityBasedServicePayments", "impactsHomeCommunityBasedServicePaymentsExample", "impactsHomeCommunityBasedServicePaymentsWhyNot", "impactsManagedCareWaivers", "impactsManagedCareWaiversExample", "impactsManagedCareWaiversWhyNot", "offersPatientIncentivesSafeHarborProtection", "offersPatientIncentivesSafeHarborProtectionExample", "offersPatientIncentivesSafeHarborProtectionWhyNot", "offersExpensesRemunerationSafeHarborProtection", "offersExpensesRemunerationSafeHarborProtectionExample", "offersExpensesRemunerationSafeHarborProtectionWhyNot", "additionalMedicaidSpecificWaivers", "isEmptyWaiversConfirmed", "isComplete"}
+	fieldsInOrder := [...]string{"modifiesMedicareSavingsPrograms", "modifiesMedicareSavingsProgramsOther", "modifiesMedicareSavingsProgramsWhyNot", "bundlesPayments", "bundlesPaymentsOther", "bundlesPaymentsWhyNot", "offersRiskSharingArrangements", "offersRiskSharingArrangementsOther", "offersRiskSharingArrangementsWhyNot", "impactsSiteOfCarePayments", "impactsSiteOfCarePaymentsOther", "impactsSiteOfCarePaymentsWhyNot", "modifiesCareTeamScopeOfPractice", "modifiesCareTeamScopeOfPracticeOther", "modifiesCareTeamScopeOfPracticeWhyNot", "modifiesCareDeliveryWithClaimsBasedPayments", "modifiesCareDeliveryWithClaimsBasedPaymentsOther", "modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot", "modifiesQualityMeasurementsOrPaymentsViaWaivers", "modifiesQualityMeasurementsOrPaymentsViaWaiversOther", "modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot", "impactsMedicaidOnlyBeneficiaries", "impactsMedicaidOnlyBeneficiariesOther", "impactsMedicaidOnlyBeneficiariesWhyNot", "impactsHomeCommunityBasedServicePayments", "impactsHomeCommunityBasedServicePaymentsOther", "impactsHomeCommunityBasedServicePaymentsWhyNot", "impactsManagedCareWaivers", "impactsManagedCareWaiversOther", "impactsManagedCareWaiversWhyNot", "offersPatientIncentivesSafeHarborProtection", "offersPatientIncentivesSafeHarborProtectionOther", "offersPatientIncentivesSafeHarborProtectionWhyNot", "offersExpensesRemunerationSafeHarborProtection", "offersExpensesRemunerationSafeHarborProtectionOther", "offersExpensesRemunerationSafeHarborProtectionWhyNot", "additionalMedicaidSpecificWaivers", "isEmptyWaiversConfirmed", "isComplete"}
 	it = make(map[string]any, len(asMap))
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
@@ -109983,13 +110115,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["modifiesMedicareSavingsPrograms"] = data
-		case "modifiesMedicareSavingsProgramsExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesMedicareSavingsProgramsExample"))
+		case "modifiesMedicareSavingsProgramsOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesMedicareSavingsProgramsOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["modifiesMedicareSavingsProgramsExample"] = data
+			it["modifiesMedicareSavingsProgramsOther"] = data
 		case "modifiesMedicareSavingsProgramsWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesMedicareSavingsProgramsWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -110004,13 +110136,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["bundlesPayments"] = data
-		case "bundlesPaymentsExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("bundlesPaymentsExample"))
+		case "bundlesPaymentsOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("bundlesPaymentsOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["bundlesPaymentsExample"] = data
+			it["bundlesPaymentsOther"] = data
 		case "bundlesPaymentsWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("bundlesPaymentsWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -110025,13 +110157,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["offersRiskSharingArrangements"] = data
-		case "offersRiskSharingArrangementsExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offersRiskSharingArrangementsExample"))
+		case "offersRiskSharingArrangementsOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offersRiskSharingArrangementsOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["offersRiskSharingArrangementsExample"] = data
+			it["offersRiskSharingArrangementsOther"] = data
 		case "offersRiskSharingArrangementsWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offersRiskSharingArrangementsWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -110046,13 +110178,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["impactsSiteOfCarePayments"] = data
-		case "impactsSiteOfCarePaymentsExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsSiteOfCarePaymentsExample"))
+		case "impactsSiteOfCarePaymentsOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsSiteOfCarePaymentsOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["impactsSiteOfCarePaymentsExample"] = data
+			it["impactsSiteOfCarePaymentsOther"] = data
 		case "impactsSiteOfCarePaymentsWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsSiteOfCarePaymentsWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -110067,13 +110199,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["modifiesCareTeamScopeOfPractice"] = data
-		case "modifiesCareTeamScopeOfPracticeExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesCareTeamScopeOfPracticeExample"))
+		case "modifiesCareTeamScopeOfPracticeOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesCareTeamScopeOfPracticeOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["modifiesCareTeamScopeOfPracticeExample"] = data
+			it["modifiesCareTeamScopeOfPracticeOther"] = data
 		case "modifiesCareTeamScopeOfPracticeWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesCareTeamScopeOfPracticeWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -110088,13 +110220,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["modifiesCareDeliveryWithClaimsBasedPayments"] = data
-		case "modifiesCareDeliveryWithClaimsBasedPaymentsExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesCareDeliveryWithClaimsBasedPaymentsExample"))
+		case "modifiesCareDeliveryWithClaimsBasedPaymentsOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesCareDeliveryWithClaimsBasedPaymentsOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["modifiesCareDeliveryWithClaimsBasedPaymentsExample"] = data
+			it["modifiesCareDeliveryWithClaimsBasedPaymentsOther"] = data
 		case "modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -110109,13 +110241,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["modifiesQualityMeasurementsOrPaymentsViaWaivers"] = data
-		case "modifiesQualityMeasurementsOrPaymentsViaWaiversExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesQualityMeasurementsOrPaymentsViaWaiversExample"))
+		case "modifiesQualityMeasurementsOrPaymentsViaWaiversOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesQualityMeasurementsOrPaymentsViaWaiversOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["modifiesQualityMeasurementsOrPaymentsViaWaiversExample"] = data
+			it["modifiesQualityMeasurementsOrPaymentsViaWaiversOther"] = data
 		case "modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -110130,13 +110262,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["impactsMedicaidOnlyBeneficiaries"] = data
-		case "impactsMedicaidOnlyBeneficiariesExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsMedicaidOnlyBeneficiariesExample"))
+		case "impactsMedicaidOnlyBeneficiariesOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsMedicaidOnlyBeneficiariesOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["impactsMedicaidOnlyBeneficiariesExample"] = data
+			it["impactsMedicaidOnlyBeneficiariesOther"] = data
 		case "impactsMedicaidOnlyBeneficiariesWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsMedicaidOnlyBeneficiariesWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -110151,13 +110283,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["impactsHomeCommunityBasedServicePayments"] = data
-		case "impactsHomeCommunityBasedServicePaymentsExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsHomeCommunityBasedServicePaymentsExample"))
+		case "impactsHomeCommunityBasedServicePaymentsOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsHomeCommunityBasedServicePaymentsOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["impactsHomeCommunityBasedServicePaymentsExample"] = data
+			it["impactsHomeCommunityBasedServicePaymentsOther"] = data
 		case "impactsHomeCommunityBasedServicePaymentsWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsHomeCommunityBasedServicePaymentsWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -110172,13 +110304,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["impactsManagedCareWaivers"] = data
-		case "impactsManagedCareWaiversExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsManagedCareWaiversExample"))
+		case "impactsManagedCareWaiversOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsManagedCareWaiversOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["impactsManagedCareWaiversExample"] = data
+			it["impactsManagedCareWaiversOther"] = data
 		case "impactsManagedCareWaiversWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("impactsManagedCareWaiversWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -110193,13 +110325,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["offersPatientIncentivesSafeHarborProtection"] = data
-		case "offersPatientIncentivesSafeHarborProtectionExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offersPatientIncentivesSafeHarborProtectionExample"))
+		case "offersPatientIncentivesSafeHarborProtectionOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offersPatientIncentivesSafeHarborProtectionOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["offersPatientIncentivesSafeHarborProtectionExample"] = data
+			it["offersPatientIncentivesSafeHarborProtectionOther"] = data
 		case "offersPatientIncentivesSafeHarborProtectionWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offersPatientIncentivesSafeHarborProtectionWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -110214,13 +110346,13 @@ func (ec *executionContext) unmarshalInputWaiverAssessmentSurveyChanges(ctx cont
 				return it, err
 			}
 			it["offersExpensesRemunerationSafeHarborProtection"] = data
-		case "offersExpensesRemunerationSafeHarborProtectionExample":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offersExpensesRemunerationSafeHarborProtectionExample"))
+		case "offersExpensesRemunerationSafeHarborProtectionOther":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offersExpensesRemunerationSafeHarborProtectionOther"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it["offersExpensesRemunerationSafeHarborProtectionExample"] = data
+			it["offersExpensesRemunerationSafeHarborProtectionOther"] = data
 		case "offersExpensesRemunerationSafeHarborProtectionWhyNot":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("offersExpensesRemunerationSafeHarborProtectionWhyNot"))
 			data, err := ec.unmarshalONotSelectedReason2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐNotSelectedReason(ctx, v)
@@ -112117,6 +112249,11 @@ func (ec *executionContext) _CommonWaiver(ctx context.Context, sel ast.Selection
 			}
 		case "isUsedInActiveModels":
 			out.Values[i] = ec._CommonWaiver_isUsedInActiveModels(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "surveyQuestionField":
+			out.Values[i] = ec._CommonWaiver_surveyQuestionField(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -124991,6 +125128,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_commonWaiver(ctx, field)
 				})
+		case "commonWaiversBySurveyQuestionField":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_commonWaiversBySurveyQuestionField(ctx, field)
+				})
 		case "waiverInfo":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
 				true, true,
@@ -127782,8 +127925,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "modifiesMedicareSavingsProgramsExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_modifiesMedicareSavingsProgramsExample(ctx, field, obj)
+		case "modifiesMedicareSavingsProgramsOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_modifiesMedicareSavingsProgramsOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -127797,8 +127940,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "bundlesPaymentsExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_bundlesPaymentsExample(ctx, field, obj)
+		case "bundlesPaymentsOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_bundlesPaymentsOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -127812,8 +127955,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "offersRiskSharingArrangementsExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_offersRiskSharingArrangementsExample(ctx, field, obj)
+		case "offersRiskSharingArrangementsOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_offersRiskSharingArrangementsOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -127827,8 +127970,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "impactsSiteOfCarePaymentsExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_impactsSiteOfCarePaymentsExample(ctx, field, obj)
+		case "impactsSiteOfCarePaymentsOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_impactsSiteOfCarePaymentsOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -127842,8 +127985,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "modifiesCareTeamScopeOfPracticeExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_modifiesCareTeamScopeOfPracticeExample(ctx, field, obj)
+		case "modifiesCareTeamScopeOfPracticeOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_modifiesCareTeamScopeOfPracticeOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -127857,8 +128000,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "modifiesCareDeliveryWithClaimsBasedPaymentsExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPaymentsExample(ctx, field, obj)
+		case "modifiesCareDeliveryWithClaimsBasedPaymentsOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_modifiesCareDeliveryWithClaimsBasedPaymentsOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -127872,8 +128015,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "modifiesQualityMeasurementsOrPaymentsViaWaiversExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaiversExample(ctx, field, obj)
+		case "modifiesQualityMeasurementsOrPaymentsViaWaiversOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_modifiesQualityMeasurementsOrPaymentsViaWaiversOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -127887,8 +128030,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "impactsMedicaidOnlyBeneficiariesExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiariesExample(ctx, field, obj)
+		case "impactsMedicaidOnlyBeneficiariesOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_impactsMedicaidOnlyBeneficiariesOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -127902,8 +128045,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "impactsHomeCommunityBasedServicePaymentsExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePaymentsExample(ctx, field, obj)
+		case "impactsHomeCommunityBasedServicePaymentsOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_impactsHomeCommunityBasedServicePaymentsOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -127917,8 +128060,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "impactsManagedCareWaiversExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_impactsManagedCareWaiversExample(ctx, field, obj)
+		case "impactsManagedCareWaiversOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_impactsManagedCareWaiversOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -127932,8 +128075,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "offersPatientIncentivesSafeHarborProtectionExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtectionExample(ctx, field, obj)
+		case "offersPatientIncentivesSafeHarborProtectionOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_offersPatientIncentivesSafeHarborProtectionOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -127947,8 +128090,8 @@ func (ec *executionContext) _WaiverAssessmentSurvey(ctx context.Context, sel ast
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "offersExpensesRemunerationSafeHarborProtectionExample":
-			out.Values[i] = ec._WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtectionExample(ctx, field, obj)
+		case "offersExpensesRemunerationSafeHarborProtectionOther":
+			out.Values[i] = ec._WaiverAssessmentSurvey_offersExpensesRemunerationSafeHarborProtectionOther(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -128145,8 +128288,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "modifiesMedicareSavingsProgramsExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_modifiesMedicareSavingsProgramsExample(ctx, field, obj)
+		case "modifiesMedicareSavingsProgramsOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_modifiesMedicareSavingsProgramsOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -128160,8 +128303,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "bundlesPaymentsExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_bundlesPaymentsExample(ctx, field, obj)
+		case "bundlesPaymentsOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_bundlesPaymentsOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -128175,8 +128318,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "offersRiskSharingArrangementsExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_offersRiskSharingArrangementsExample(ctx, field, obj)
+		case "offersRiskSharingArrangementsOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_offersRiskSharingArrangementsOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -128190,8 +128333,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "impactsSiteOfCarePaymentsExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_impactsSiteOfCarePaymentsExample(ctx, field, obj)
+		case "impactsSiteOfCarePaymentsOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_impactsSiteOfCarePaymentsOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -128205,8 +128348,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "modifiesCareTeamScopeOfPracticeExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_modifiesCareTeamScopeOfPracticeExample(ctx, field, obj)
+		case "modifiesCareTeamScopeOfPracticeOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_modifiesCareTeamScopeOfPracticeOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -128220,8 +128363,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "modifiesCareDeliveryWithClaimsBasedPaymentsExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_modifiesCareDeliveryWithClaimsBasedPaymentsExample(ctx, field, obj)
+		case "modifiesCareDeliveryWithClaimsBasedPaymentsOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_modifiesCareDeliveryWithClaimsBasedPaymentsOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -128235,8 +128378,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "modifiesQualityMeasurementsOrPaymentsViaWaiversExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_modifiesQualityMeasurementsOrPaymentsViaWaiversExample(ctx, field, obj)
+		case "modifiesQualityMeasurementsOrPaymentsViaWaiversOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_modifiesQualityMeasurementsOrPaymentsViaWaiversOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -128250,8 +128393,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "impactsMedicaidOnlyBeneficiariesExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_impactsMedicaidOnlyBeneficiariesExample(ctx, field, obj)
+		case "impactsMedicaidOnlyBeneficiariesOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_impactsMedicaidOnlyBeneficiariesOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -128265,8 +128408,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "impactsHomeCommunityBasedServicePaymentsExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_impactsHomeCommunityBasedServicePaymentsExample(ctx, field, obj)
+		case "impactsHomeCommunityBasedServicePaymentsOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_impactsHomeCommunityBasedServicePaymentsOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -128280,8 +128423,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "impactsManagedCareWaiversExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_impactsManagedCareWaiversExample(ctx, field, obj)
+		case "impactsManagedCareWaiversOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_impactsManagedCareWaiversOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -128295,8 +128438,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "offersPatientIncentivesSafeHarborProtectionExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_offersPatientIncentivesSafeHarborProtectionExample(ctx, field, obj)
+		case "offersPatientIncentivesSafeHarborProtectionOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_offersPatientIncentivesSafeHarborProtectionOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -128310,8 +128453,8 @@ func (ec *executionContext) _WaiverAssessmentSurveyTranslation(ctx context.Conte
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "offersExpensesRemunerationSafeHarborProtectionExample":
-			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_offersExpensesRemunerationSafeHarborProtectionExample(ctx, field, obj)
+		case "offersExpensesRemunerationSafeHarborProtectionOther":
+			out.Values[i] = ec._WaiverAssessmentSurveyTranslation_offersExpensesRemunerationSafeHarborProtectionOther(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
