@@ -73,7 +73,10 @@ func MTOMilestoneCreateCommon(
 		return nil, fmt.Errorf("principal doesn't have an account, username %s", principal.String())
 	}
 
-	return sqlutils.WithTransaction(store, func(tx *sqlx.Tx) (*models.MTOMilestone, error) {
+	// Adding the 4i/ACO-OS support milestone or a 4i or ACO-OS solution can make the IDDOC questionnaire task available
+	previousIDDOCTaskState := getIDDOCQuestionnaireTaskState(store, logger, modelPlanID)
+
+	retMilestone, err := sqlutils.WithTransaction(store, func(tx *sqlx.Tx) (*models.MTOMilestone, error) {
 		// First, fetch the Common Milestone object from the DB
 		commonMilestone, err := MTOCommonMilestoneGetByIDLOADER(ctx, commonMilestoneID)
 		if err != nil {
@@ -151,6 +154,12 @@ func MTOMilestoneCreateCommon(
 
 		return createdMilestone, err
 	})
+	if err != nil {
+		return nil, err
+	}
+	trySendIDDOCQuestionnaireTaskAvailableNotification(ctx, store, logger, modelPlanID, previousIDDOCTaskState, principalAccount.ID, emailService, addressBook)
+
+	return retMilestone, nil
 }
 
 // MTOMilestoneCreateCommonWithTX uses the provided information to create a new Common MTO Milestone with an existing transaction
@@ -283,6 +292,9 @@ func MTOMilestoneUpdate(
 		return nil, err
 	}
 
+	// Linking a 4i or ACO-OS solution can make the IDDOC questionnaire task available
+	previousIDDOCTaskState := getIDDOCQuestionnaireTaskState(store, logger, existing.ModelPlanID)
+
 	updatedMilestone, err := sqlutils.WithTransaction(store, func(tx *sqlx.Tx) (*models.MTOMilestone, error) {
 		if solutionLinks != nil {
 			_, updateLinksErr := MTOMilestoneUpdateLinkedSolutionsWithTX(
@@ -322,6 +334,7 @@ func MTOMilestoneUpdate(
 			zap.Error(err))
 		return nil, fmt.Errorf("unable to update MTO Milestone. Err %w", err)
 	}
+	trySendIDDOCQuestionnaireTaskAvailableNotification(ctx, store, logger, existing.ModelPlanID, previousIDDOCTaskState, principalAccount.ID, emailService, addressBook)
 
 	// Check if assignedTo is being changed
 	// Detect change using the PRE-update value vs POST-update value
@@ -493,6 +506,9 @@ func MTOMilestoneUpdateLinkedSolutions(
 		return nil, err
 	}
 
+	// Linking a 4i or ACO-OS solution can make the IDDOC questionnaire task available
+	previousIDDOCTaskState := getIDDOCQuestionnaireTaskState(store, logger, milestone.ModelPlanID)
+
 	// initiate transaction
 	var retSolutions []*models.MTOSolution
 	// Future Enhancement see about replacing this with a helper function that expects to return a slice instead of a single type
@@ -528,6 +544,8 @@ func MTOMilestoneUpdateLinkedSolutions(
 	if err != nil {
 		return nil, err
 	}
+	trySendIDDOCQuestionnaireTaskAvailableNotification(ctx, store, logger, milestone.ModelPlanID, previousIDDOCTaskState, principal.Account().ID, emailService, addressBook)
+
 	return retSolutions, nil
 }
 

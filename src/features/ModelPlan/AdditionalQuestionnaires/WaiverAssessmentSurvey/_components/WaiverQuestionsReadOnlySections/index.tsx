@@ -46,7 +46,7 @@ const WaiverQuestionsReadOnlySections = ({
         'modelPlanQuestions.heading'
       ),
       waiverSurveyQuestions: waiverAssessmentSurveyMiscT(
-        'activeModelWaivers.heading'
+        'categoriesOfActiveWaivers.heading'
       )
     }
   );

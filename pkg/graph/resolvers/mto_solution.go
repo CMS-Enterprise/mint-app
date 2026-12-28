@@ -164,6 +164,9 @@ func MTOSolutionCreateCommon(
 		return nil, err
 	}
 
+	// Adding a 4i or ACO-OS solution can make the IDDOC questionnaire task available
+	previousIDDOCTaskState := getIDDOCQuestionnaireTaskState(store, logger, modelPlanID)
+
 	// Use a transaction for atomic operations
 	retSol, err := sqlutils.WithTransaction(store, func(tx *sqlx.Tx) (*models.MTOSolution, error) {
 		// Step 1: Create the solution
@@ -191,6 +194,7 @@ func MTOSolutionCreateCommon(
 	if err != nil {
 		return nil, fmt.Errorf("failed to create and link solutions: %w", err)
 	}
+	trySendIDDOCQuestionnaireTaskAvailableNotification(ctx, store, logger, modelPlanID, previousIDDOCTaskState, principalAccount.ID, emailService, addressBook)
 	go func() {
 		sendEmailErr := sendMTOSolutionSelectedEmails(ctx, store, logger, emailService, addressBook, retSol)
 		if sendEmailErr != nil {

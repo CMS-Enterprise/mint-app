@@ -76,6 +76,7 @@ const PLAN_TASK_KEYS_ORDER = [
   PlanTaskKey.DRAFT_ICIP,
   PlanTaskKey.MTO,
   PlanTaskKey.CR_AND_TDLS,
+  PlanTaskKey.IDDOC_QUESTIONNAIRE,
   PlanTaskKey.PREPARE_FOR_CLEARANCE,
   PlanTaskKey.APPROVED_ICIP,
   PlanTaskKey.OA_PRESENTATION
@@ -85,6 +86,7 @@ const DEFAULT_COMPLETED_DTS_BY_KEY: Record<PlanTaskKey, string> = {
   [PlanTaskKey.MODEL_PLAN]: '2022-01-01T00:00:00Z',
   [PlanTaskKey.MTO]: '2022-01-02T00:00:00Z',
   [PlanTaskKey.CR_AND_TDLS]: '2022-01-02T00:01:00Z',
+  [PlanTaskKey.IDDOC_QUESTIONNAIRE]: '2022-01-02T00:02:00Z',
   [PlanTaskKey.DATA_EXCHANGE]: '2022-01-03T00:00:00Z',
   [PlanTaskKey.WAIVER_ASSESSMENT_SURVEY]: '2022-01-04T00:00:00Z',
   [PlanTaskKey.TWO_PAGER]: '2022-01-05T00:00:00Z',
@@ -119,8 +121,11 @@ export function makePlanTasks(
     let defaultState = KEYS_DEFAULTING_TO_UPCOMING.has(key)
       ? PlanTaskState.UPCOMING
       : PlanTaskState.TO_DO;
-    // Not needed until the model selects Medicare FFS
-    if (key === PlanTaskKey.CR_AND_TDLS) {
+    // Not needed until the model selects Medicare FFS or 4i/ACO-OS
+    if (
+      key === PlanTaskKey.CR_AND_TDLS ||
+      key === PlanTaskKey.IDDOC_QUESTIONNAIRE
+    ) {
       defaultState = PlanTaskState.NOT_NEEDED;
     }
     const defaultStatus = PlanTaskStatus.TO_DO;

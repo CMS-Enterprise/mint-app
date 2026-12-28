@@ -19,11 +19,15 @@ type commonWaiverLoaders struct {
 	// GetAllByModelPlanID gets all CommonWaiver records by the optional model_plan_ID.
 	// if model plan id is not provided, it will return the records without the contextual information.
 	GetAllByModelPlanID LoaderWrapper[uuid.UUID, []*models.CommonWaiver]
+
+	// GetBySurveyQuestionField gets all CommonWaiver records linked to a waiver_assessment_survey column name
+	GetBySurveyQuestionField LoaderWrapper[string, []*models.CommonWaiver]
 }
 
 var CommonWaiver = &commonWaiverLoaders{
-	ByID:                NewLoaderWrapper(batchCommonWaiverByID),
-	GetAllByModelPlanID: NewLoaderWrapper(batchCommonWaiverGetByModelPlanIDAll),
+	ByID:                     NewLoaderWrapper(batchCommonWaiverByID),
+	GetAllByModelPlanID:      NewLoaderWrapper(batchCommonWaiverGetByModelPlanIDAll),
+	GetBySurveyQuestionField: NewLoaderWrapper(batchCommonWaiverGetBySurveyQuestionField),
 }
 
 func batchCommonWaiverByID(ctx context.Context, ids []uuid.UUID) []*dataloader.Result[*models.CommonWaiver] {
@@ -67,4 +71,23 @@ func batchCommonWaiverGetByModelPlanIDAll(ctx context.Context, modelPlanIDs []uu
 	// implement one to many
 	return oneToManyDataLoader(modelPlanIDs, data, getKeyFunc)
 
+}
+
+func batchCommonWaiverGetBySurveyQuestionField(ctx context.Context, surveyQuestionFields []string) []*dataloader.Result[[]*models.CommonWaiver] {
+	loaders, err := Loaders(ctx)
+	if err != nil {
+		return errorPerEachKey[string, []*models.CommonWaiver](surveyQuestionFields, err)
+	}
+
+	logger := appcontext.ZLogger(ctx)
+
+	data, err := storage.CommonWaiverGetBySurveyQuestionFieldLoader(loaders.DataReader.Store, logger, surveyQuestionFields)
+	if err != nil {
+		return errorPerEachKey[string, []*models.CommonWaiver](surveyQuestionFields, err)
+	}
+
+	getKeyFunc := func(data *models.CommonWaiver) string {
+		return data.SurveyQuestionField
+	}
+	return oneToManyDataLoader(surveyQuestionFields, data, getKeyFunc)
 }

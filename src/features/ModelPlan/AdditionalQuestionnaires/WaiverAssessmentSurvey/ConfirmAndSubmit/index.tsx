@@ -117,10 +117,16 @@ const ConfirmAndSubmit = () => {
 
   const requiresWaiverValidation = hasSelectedWaivers || hasSuggestedWaivers;
 
-  const isSurveyComplete = requiresWaiverValidation
-    ? isWaiverSurveyQuestionsComplete(waiverAssessmentSurveyData) &&
-      isWaiverSelectionComplete(waiverSelectionData)
+  const hasCompletedSurveyQuestions = isWaiverSurveyQuestionsComplete(
+    waiverAssessmentSurveyData
+  );
+
+  const isWaiverRequirementMet = requiresWaiverValidation
+    ? isWaiverSelectionComplete(waiverSelectionData)
     : Boolean(waiverAssessmentSurveyData?.isEmptyWaiversConfirmed);
+
+  const isSurveyComplete =
+    hasCompletedSurveyQuestions && isWaiverRequirementMet;
 
   const allSuggestedWaiversDeclined =
     hasSuggestedWaivers && declinedWaivers.length === suggestedWaivers.length;

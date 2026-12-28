@@ -168,6 +168,41 @@ describe('Tasks page', () => {
     );
   });
 
+  it('lists the 4i/ACO-OS task after CRs and TDLs once needed', async () => {
+    const { container } = renderWithMock(
+      makePlanTasks({
+        [PlanTaskKey.CR_AND_TDLS]: { state: PlanTaskState.TO_DO },
+        [PlanTaskKey.IDDOC_QUESTIONNAIRE]: { state: PlanTaskState.TO_DO }
+      })
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Current tasks (7)')).toBeInTheDocument();
+    });
+
+    expect(getCardHeadings(container).slice(-2)).toEqual([
+      'Add your Original Medicare CRs and TDLs',
+      'Start your questionnaire for 4i or ACO-OS'
+    ]);
+  });
+
+  it('lists a completed 4i/ACO-OS task on the Completed tab', async () => {
+    renderWithMock(
+      makePlanTasks({
+        [PlanTaskKey.IDDOC_QUESTIONNAIRE]: {
+          state: PlanTaskState.COMPLETE,
+          status: PlanTaskStatus.COMPLETE
+        }
+      }),
+      'completed'
+    );
+
+    expect(
+      await screen.findByText('Finalize your questionnaire for 4i or ACO-OS')
+    ).toBeInTheDocument();
+    expect(screen.getByText('Completed tasks (1)')).toBeInTheDocument();
+  });
+
   it('lists approved ICIP under Upcoming until clearance starts, then under Current', async () => {
     const { unmount } = renderWithMock(planTasksAllToDo);
 
