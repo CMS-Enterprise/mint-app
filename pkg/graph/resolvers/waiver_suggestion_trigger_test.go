@@ -120,9 +120,9 @@ func (suite *ResolverSuite) TestWaiverSuggestionTrigger() {
 	// Non-mapped fields, completion status, and completion metadata leave suggestions untouched.
 	allSuggestionIDs := suggestedWaiverIDs(suite.getSuggestedWaiversForSuggestionTest(plan.ID))
 	suite.updateWaiverAssessmentForSuggestionTest(survey.ID, map[string]any{
-		"modifiesMedicareSavingsProgramsExample": new("example"),
-		"modifiesMedicareSavingsProgramsWhyNot":  new(models.NotSelectedReasonOther),
-		"isComplete":                             new(true),
+		"modifiesMedicareSavingsProgramsOther":  new("example"),
+		"modifiesMedicareSavingsProgramsWhyNot": new(models.NotSelectedReasonOther),
+		"isComplete":                            new(true),
 	})
 	suite.Equal(allSuggestionIDs, suggestedWaiverIDs(suite.getSuggestedWaiversForSuggestionTest(plan.ID)))
 }

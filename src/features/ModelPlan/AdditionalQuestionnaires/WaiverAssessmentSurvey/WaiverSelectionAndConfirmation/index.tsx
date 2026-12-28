@@ -230,7 +230,7 @@ const WaiverSelectionAndConfirmation = () => {
                   'saveAndReturnToQuestionnaires'
                 )}
                 homeRoute={`/models/${modelID}/collaboration-area/additional-questionnaires`}
-                backPage={`/models/${modelID}/collaboration-area/additional-questionnaires/waiver-assessment-survey/active-model-waivers`}
+                backPage={`/models/${modelID}/collaboration-area/additional-questionnaires/waiver-assessment-survey/categories-of-active-waivers`}
                 nextPage
                 disabled={isSubmitting || isSubmittingSurvey}
               />

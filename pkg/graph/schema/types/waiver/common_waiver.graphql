@@ -20,6 +20,10 @@ type CommonWaiver {
   hasStandardizationEffort: Boolean!
   hasClaimsDataOrRREGAnalysis: String!
   isUsedInActiveModels: Boolean!
+  """
+  The waiver assessment survey question (db column name, e.g. bundles_payments) that suggests this waiver
+  """
+  surveyQuestionField: String!
 
   # Custom Resolvers
   """
@@ -91,4 +95,11 @@ extend type Query {
   """
   commonWaiver(id: UUID!): CommonWaiver!
     @hasAnyRole(roles: [MINT_USER, MINT_MAC])
+
+  """
+  Fetch the Common Waivers linked to a waiver assessment survey question (db column name, e.g. bundles_payments)
+  """
+  commonWaiversBySurveyQuestionField(
+    surveyQuestionField: String!
+  ): [CommonWaiver!]! @hasAnyRole(roles: [MINT_USER, MINT_MAC])
 }
