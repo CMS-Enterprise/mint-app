@@ -975,6 +975,13 @@ type ReportAProblemInput struct {
 	SeverityOther         *string                 `json:"severityOther,omitempty"`
 }
 
+type RequestStatusFunnel struct {
+	NewCount        int `json:"newCount"`
+	AssignedCount   int `json:"assignedCount"`
+	InProgressCount int `json:"inProgressCount"`
+	ClosedCount     int `json:"closedCount"`
+}
+
 type RequestsOverTime struct {
 	Granularity models.CTATRequestsOverTimeGranularity `json:"granularity"`
 	Data        []*RequestsOverTimeData                `json:"data"`

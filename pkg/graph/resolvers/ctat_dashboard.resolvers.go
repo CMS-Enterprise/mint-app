@@ -24,6 +24,6 @@ func (r *queryResolver) RequestsOverTime(ctx context.Context, input *models.CTAT
 }
 
 // RequestStatusFunnelView is the resolver for the requestStatusFunnelView field.
-func (r *queryResolver) RequestStatusFunnelView(ctx context.Context, input *models.CTATDashboardFilter) (bool, error) {
+func (r *queryResolver) RequestStatusFunnelView(ctx context.Context, input *models.CTATDashboardFilter) (*model.RequestStatusFunnel, error) {
 	panic(fmt.Errorf("not implemented: RequestStatusFunnelView - requestStatusFunnelView"))
 }

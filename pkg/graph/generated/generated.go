@@ -2538,6 +2538,13 @@ type ComplexityRoot struct {
 		WaiverAssessmentSurvey func(childComplexity int) int
 	}
 
+	RequestStatusFunnel struct {
+		AssignedCount   func(childComplexity int) int
+		ClosedCount     func(childComplexity int) int
+		InProgressCount func(childComplexity int) int
+		NewCount        func(childComplexity int) int
+	}
+
 	RequestsOverTime struct {
 		Data        func(childComplexity int) int
 		Granularity func(childComplexity int) int
@@ -3580,7 +3587,7 @@ type QueryResolver interface {
 	NdaInfo(ctx context.Context) (*model.NDAInfo, error)
 	CurrentBacklogSize(ctx context.Context, input *models.CTATDashboardFilter) (bool, error)
 	RequestsOverTime(ctx context.Context, input *models.CTATDashboardFilter) (*model.RequestsOverTime, error)
-	RequestStatusFunnelView(ctx context.Context, input *models.CTATDashboardFilter) (bool, error)
+	RequestStatusFunnelView(ctx context.Context, input *models.CTATDashboardFilter) (*model.RequestStatusFunnel, error)
 	Discussions(ctx context.Context, ticketID uuid.UUID) ([]*models.CTATDiscussion, error)
 	CtatRequest(ctx context.Context, id uuid.UUID) (*models.CTATRequest, error)
 	CtatRequestsRequester(ctx context.Context) (*models.CTATRequestsTableDataRequester, error)
@@ -16547,6 +16554,31 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Questionnaires.WaiverAssessmentSurvey(childComplexity), true
 
+	case "RequestStatusFunnel.assignedCount":
+		if e.ComplexityRoot.RequestStatusFunnel.AssignedCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestStatusFunnel.AssignedCount(childComplexity), true
+	case "RequestStatusFunnel.closedCount":
+		if e.ComplexityRoot.RequestStatusFunnel.ClosedCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestStatusFunnel.ClosedCount(childComplexity), true
+	case "RequestStatusFunnel.inProgressCount":
+		if e.ComplexityRoot.RequestStatusFunnel.InProgressCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestStatusFunnel.InProgressCount(childComplexity), true
+	case "RequestStatusFunnel.newCount":
+		if e.ComplexityRoot.RequestStatusFunnel.NewCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestStatusFunnel.NewCount(childComplexity), true
+
 	case "RequestsOverTime.data":
 		if e.ComplexityRoot.RequestsOverTime.Data == nil {
 			break
@@ -20544,13 +20576,20 @@ type RequestsOverTimeData {
   count: Int!
 }
 
+type RequestStatusFunnel {
+  newCount: Int!
+  assignedCount: Int!
+  inProgressCount: Int!
+  closedCount: Int!
+}
+
 # placeholders
 extend type Query {
   currentBacklogSize(input: CTATDashboardFilter): Boolean!
     @hasRole(role: MINT_ASSESSMENT)
   requestsOverTime(input: CTATDashboardFilter): RequestsOverTime!
     @hasRole(role: MINT_ASSESSMENT)
-  requestStatusFunnelView(input: CTATDashboardFilter): Boolean!
+  requestStatusFunnelView(input: CTATDashboardFilter): RequestStatusFunnel!
     @hasRole(role: MINT_ASSESSMENT)
 }
 `, BuiltIn: false},
@@ -30364,6 +30403,20 @@ func (ec *executionContext) childFields_Questionnaires(ctx context.Context, fiel
 		return ec.fieldContext_Questionnaires_waiverAssessmentSurvey(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Questionnaires", field.Name)
+}
+
+func (ec *executionContext) childFields_RequestStatusFunnel(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "newCount":
+		return ec.fieldContext_RequestStatusFunnel_newCount(ctx, field)
+	case "assignedCount":
+		return ec.fieldContext_RequestStatusFunnel_assignedCount(ctx, field)
+	case "inProgressCount":
+		return ec.fieldContext_RequestStatusFunnel_inProgressCount(ctx, field)
+	case "closedCount":
+		return ec.fieldContext_RequestStatusFunnel_closedCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RequestStatusFunnel", field.Name)
 }
 
 func (ec *executionContext) childFields_RequestsOverTime(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -90014,11 +90067,11 @@ func (ec *executionContext) _Query_requestStatusFunnelView(ctx context.Context, 
 			directive1 := func(ctx context.Context) (any, error) {
 				role, err := ec.unmarshalNRole2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRole(ctx, "MINT_ASSESSMENT")
 				if err != nil {
-					var zeroVal bool
+					var zeroVal *model.RequestStatusFunnel
 					return zeroVal, err
 				}
 				if ec.Directives.HasRole == nil {
-					var zeroVal bool
+					var zeroVal *model.RequestStatusFunnel
 					return zeroVal, errors.New("directive hasRole is not implemented")
 				}
 				return ec.Directives.HasRole(ctx, nil, directive0, role)
@@ -90027,8 +90080,8 @@ func (ec *executionContext) _Query_requestStatusFunnelView(ctx context.Context, 
 			next = directive1
 			return next
 		},
-		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
-			return ec.marshalNBoolean2bool(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *model.RequestStatusFunnel) graphql.Marshaler {
+			return ec.marshalNRequestStatusFunnel2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestStatusFunnel(ctx, selections, v)
 		},
 		true,
 		true,
@@ -90041,7 +90094,7 @@ func (ec *executionContext) fieldContext_Query_requestStatusFunnelView(ctx conte
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
+			return ec.childFields_RequestStatusFunnel(ctx, field)
 		},
 	}
 	defer func() {
@@ -92422,6 +92475,98 @@ func (ec *executionContext) fieldContext_Questionnaires_waiverAssessmentSurvey(_
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _RequestStatusFunnel_newCount(ctx context.Context, field graphql.CollectedField, obj *model.RequestStatusFunnel) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestStatusFunnel_newCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestStatusFunnel_newCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Int")
+}
+
+func (ec *executionContext) _RequestStatusFunnel_assignedCount(ctx context.Context, field graphql.CollectedField, obj *model.RequestStatusFunnel) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestStatusFunnel_assignedCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AssignedCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestStatusFunnel_assignedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Int")
+}
+
+func (ec *executionContext) _RequestStatusFunnel_inProgressCount(ctx context.Context, field graphql.CollectedField, obj *model.RequestStatusFunnel) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestStatusFunnel_inProgressCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InProgressCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestStatusFunnel_inProgressCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Int")
+}
+
+func (ec *executionContext) _RequestStatusFunnel_closedCount(ctx context.Context, field graphql.CollectedField, obj *model.RequestStatusFunnel) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestStatusFunnel_closedCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ClosedCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestStatusFunnel_closedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Int")
 }
 
 func (ec *executionContext) _RequestsOverTime_granularity(ctx context.Context, field graphql.CollectedField, obj *model.RequestsOverTime) (ret graphql.Marshaler) {
@@ -125788,6 +125933,54 @@ func (ec *executionContext) _Questionnaires(ctx context.Context, sel ast.Selecti
 	return out
 }
 
+var requestStatusFunnelImplementors = []string{"RequestStatusFunnel"}
+
+func (ec *executionContext) _RequestStatusFunnel(ctx context.Context, sel ast.SelectionSet, obj *model.RequestStatusFunnel) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, requestStatusFunnelImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RequestStatusFunnel")
+		case "newCount":
+			out.Values[i] = ec._RequestStatusFunnel_newCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "assignedCount":
+			out.Values[i] = ec._RequestStatusFunnel_assignedCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "inProgressCount":
+			out.Values[i] = ec._RequestStatusFunnel_inProgressCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "closedCount":
+			out.Values[i] = ec._RequestStatusFunnel_closedCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var requestsOverTimeImplementors = []string{"RequestsOverTime"}
 
 func (ec *executionContext) _RequestsOverTime(ctx context.Context, sel ast.SelectionSet, obj *model.RequestsOverTime) graphql.Marshaler {
@@ -133756,6 +133949,14 @@ func (ec *executionContext) marshalNQuestionnaires2ᚖgithubᚗcomᚋcmsᚑenter
 func (ec *executionContext) unmarshalNReportAProblemInput2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐReportAProblemInput(ctx context.Context, v any) (model.ReportAProblemInput, error) {
 	res, err := ec.unmarshalInputReportAProblemInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNRequestStatusFunnel2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestStatusFunnel(ctx context.Context, sel ast.SelectionSet, v *model.RequestStatusFunnel) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "RequestStatusFunnel!")
+		return graphql.Null
+	}
+	return ec._RequestStatusFunnel(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalNRequestsOverTime2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTime(ctx context.Context, sel ast.SelectionSet, v *model.RequestsOverTime) graphql.Marshaler {

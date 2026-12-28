@@ -5416,7 +5416,7 @@ export type Query = {
   planDocument: PlanDocument;
   planPayments: PlanPayments;
   planTDL: PlanTdl;
-  requestStatusFunnelView: Scalars['Boolean']['output'];
+  requestStatusFunnelView: RequestStatusFunnel;
   requestsOverTime: RequestsOverTime;
   searchOktaUsers: Array<UserInfo>;
   /**
@@ -5699,6 +5699,14 @@ export enum ReportAProblemSeverity {
   OTHER = 'OTHER',
   PREVENTED_TASK = 'PREVENTED_TASK'
 }
+
+export type RequestStatusFunnel = {
+  __typename: 'RequestStatusFunnel';
+  assignedCount: Scalars['Int']['output'];
+  closedCount: Scalars['Int']['output'];
+  inProgressCount: Scalars['Int']['output'];
+  newCount: Scalars['Int']['output'];
+};
 
 export type RequestsOverTime = {
   __typename: 'RequestsOverTime';

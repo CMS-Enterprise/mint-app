@@ -45,12 +45,19 @@ type RequestsOverTimeData {
   count: Int!
 }
 
+type RequestStatusFunnel {
+  newCount: Int!
+  assignedCount: Int!
+  inProgressCount: Int!
+  closedCount: Int!
+}
+
 # placeholders
 extend type Query {
   currentBacklogSize(input: CTATDashboardFilter): Boolean!
     @hasRole(role: MINT_ASSESSMENT)
   requestsOverTime(input: CTATDashboardFilter): RequestsOverTime!
     @hasRole(role: MINT_ASSESSMENT)
-  requestStatusFunnelView(input: CTATDashboardFilter): Boolean!
+  requestStatusFunnelView(input: CTATDashboardFilter): RequestStatusFunnel!
     @hasRole(role: MINT_ASSESSMENT)
 }
