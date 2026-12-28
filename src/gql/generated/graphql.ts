@@ -616,6 +616,8 @@ export type CommonWaiver = {
   /** Convenience view into the waiver table not_using_reason field */
   notUsingReason?: Maybe<Scalars['String']['output']>;
   participationAgreementLanguageLink?: Maybe<Scalars['String']['output']>;
+  /** The waiver assessment survey question (db column name, e.g. bundles_payments) that suggests this waiver */
+  surveyQuestionField: Scalars['String']['output'];
   /** Convenience view into the waiver table using_reason field */
   usingReason?: Maybe<Scalars['String']['output']>;
   waiverFocus: Scalars['String']['output'];
@@ -5342,6 +5344,8 @@ export type Query = {
   commonWaiver: CommonWaiver;
   /** Fetch all Common Waivers available in the library */
   commonWaivers: Array<CommonWaiver>;
+  /** Fetch the Common Waivers linked to a waiver assessment survey question (db column name, e.g. bundles_payments) */
+  commonWaiversBySurveyQuestionField: Array<CommonWaiver>;
   ctatRequest: CtatRequest;
   ctatRequests: CtatRequestsTableData;
   ctatRequestsRequester: CtatRequestsTableDataRequester;
@@ -5415,6 +5419,12 @@ export type QueryCommonWaiverArgs = {
 /** Query definition for the schema */
 export type QueryCommonWaiversArgs = {
   modelPlanID?: InputMaybe<Scalars['UUID']['input']>;
+};
+
+
+/** Query definition for the schema */
+export type QueryCommonWaiversBySurveyQuestionFieldArgs = {
+  surveyQuestionField: Scalars['String']['input'];
 };
 
 
@@ -6543,7 +6553,7 @@ export type WaiverAssessmentSurvey = {
   __typename: 'WaiverAssessmentSurvey';
   additionalMedicaidSpecificWaivers?: Maybe<Scalars['String']['output']>;
   bundlesPayments?: Maybe<Scalars['Boolean']['output']>;
-  bundlesPaymentsExample?: Maybe<Scalars['String']['output']>;
+  bundlesPaymentsOther?: Maybe<Scalars['String']['output']>;
   bundlesPaymentsWhyNot?: Maybe<NotSelectedReason>;
   /** The UUID of the user who marked the waiver assessment survey complete. */
   completedBy?: Maybe<Scalars['UUID']['output']>;
@@ -6556,16 +6566,16 @@ export type WaiverAssessmentSurvey = {
   createdDts: Scalars['Time']['output'];
   id: Scalars['UUID']['output'];
   impactsHomeCommunityBasedServicePayments?: Maybe<Scalars['Boolean']['output']>;
-  impactsHomeCommunityBasedServicePaymentsExample?: Maybe<Scalars['String']['output']>;
+  impactsHomeCommunityBasedServicePaymentsOther?: Maybe<Scalars['String']['output']>;
   impactsHomeCommunityBasedServicePaymentsWhyNot?: Maybe<NotSelectedReason>;
   impactsManagedCareWaivers?: Maybe<Scalars['Boolean']['output']>;
-  impactsManagedCareWaiversExample?: Maybe<Scalars['String']['output']>;
+  impactsManagedCareWaiversOther?: Maybe<Scalars['String']['output']>;
   impactsManagedCareWaiversWhyNot?: Maybe<NotSelectedReason>;
   impactsMedicaidOnlyBeneficiaries?: Maybe<Scalars['Boolean']['output']>;
-  impactsMedicaidOnlyBeneficiariesExample?: Maybe<Scalars['String']['output']>;
+  impactsMedicaidOnlyBeneficiariesOther?: Maybe<Scalars['String']['output']>;
   impactsMedicaidOnlyBeneficiariesWhyNot?: Maybe<NotSelectedReason>;
   impactsSiteOfCarePayments?: Maybe<Scalars['Boolean']['output']>;
-  impactsSiteOfCarePaymentsExample?: Maybe<Scalars['String']['output']>;
+  impactsSiteOfCarePaymentsOther?: Maybe<Scalars['String']['output']>;
   impactsSiteOfCarePaymentsWhyNot?: Maybe<NotSelectedReason>;
   /**
    * Convenience field indicating whether the survey has been marked as complete.
@@ -6578,25 +6588,25 @@ export type WaiverAssessmentSurvey = {
   modifiedByUserAccount?: Maybe<UserAccount>;
   modifiedDts?: Maybe<Scalars['Time']['output']>;
   modifiesCareDeliveryWithClaimsBasedPayments?: Maybe<Scalars['Boolean']['output']>;
-  modifiesCareDeliveryWithClaimsBasedPaymentsExample?: Maybe<Scalars['String']['output']>;
+  modifiesCareDeliveryWithClaimsBasedPaymentsOther?: Maybe<Scalars['String']['output']>;
   modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot?: Maybe<NotSelectedReason>;
   modifiesCareTeamScopeOfPractice?: Maybe<Scalars['Boolean']['output']>;
-  modifiesCareTeamScopeOfPracticeExample?: Maybe<Scalars['String']['output']>;
+  modifiesCareTeamScopeOfPracticeOther?: Maybe<Scalars['String']['output']>;
   modifiesCareTeamScopeOfPracticeWhyNot?: Maybe<NotSelectedReason>;
   modifiesMedicareSavingsPrograms?: Maybe<Scalars['Boolean']['output']>;
-  modifiesMedicareSavingsProgramsExample?: Maybe<Scalars['String']['output']>;
+  modifiesMedicareSavingsProgramsOther?: Maybe<Scalars['String']['output']>;
   modifiesMedicareSavingsProgramsWhyNot?: Maybe<NotSelectedReason>;
   modifiesQualityMeasurementsOrPaymentsViaWaivers?: Maybe<Scalars['Boolean']['output']>;
-  modifiesQualityMeasurementsOrPaymentsViaWaiversExample?: Maybe<Scalars['String']['output']>;
+  modifiesQualityMeasurementsOrPaymentsViaWaiversOther?: Maybe<Scalars['String']['output']>;
   modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot?: Maybe<NotSelectedReason>;
   offersExpensesRemunerationSafeHarborProtection?: Maybe<Scalars['Boolean']['output']>;
-  offersExpensesRemunerationSafeHarborProtectionExample?: Maybe<Scalars['String']['output']>;
+  offersExpensesRemunerationSafeHarborProtectionOther?: Maybe<Scalars['String']['output']>;
   offersExpensesRemunerationSafeHarborProtectionWhyNot?: Maybe<NotSelectedReason>;
   offersPatientIncentivesSafeHarborProtection?: Maybe<Scalars['Boolean']['output']>;
-  offersPatientIncentivesSafeHarborProtectionExample?: Maybe<Scalars['String']['output']>;
+  offersPatientIncentivesSafeHarborProtectionOther?: Maybe<Scalars['String']['output']>;
   offersPatientIncentivesSafeHarborProtectionWhyNot?: Maybe<NotSelectedReason>;
   offersRiskSharingArrangements?: Maybe<Scalars['Boolean']['output']>;
-  offersRiskSharingArrangementsExample?: Maybe<Scalars['String']['output']>;
+  offersRiskSharingArrangementsOther?: Maybe<Scalars['String']['output']>;
   offersRiskSharingArrangementsWhyNot?: Maybe<NotSelectedReason>;
   /** The work completion status of the waiver assessment survey. */
   status: WaiverAssessmentSurveyStatus;
@@ -6607,42 +6617,42 @@ export type WaiverAssessmentSurvey = {
 export type WaiverAssessmentSurveyChanges = {
   additionalMedicaidSpecificWaivers?: InputMaybe<Scalars['String']['input']>;
   bundlesPayments?: InputMaybe<Scalars['Boolean']['input']>;
-  bundlesPaymentsExample?: InputMaybe<Scalars['String']['input']>;
+  bundlesPaymentsOther?: InputMaybe<Scalars['String']['input']>;
   bundlesPaymentsWhyNot?: InputMaybe<NotSelectedReason>;
   impactsHomeCommunityBasedServicePayments?: InputMaybe<Scalars['Boolean']['input']>;
-  impactsHomeCommunityBasedServicePaymentsExample?: InputMaybe<Scalars['String']['input']>;
+  impactsHomeCommunityBasedServicePaymentsOther?: InputMaybe<Scalars['String']['input']>;
   impactsHomeCommunityBasedServicePaymentsWhyNot?: InputMaybe<NotSelectedReason>;
   impactsManagedCareWaivers?: InputMaybe<Scalars['Boolean']['input']>;
-  impactsManagedCareWaiversExample?: InputMaybe<Scalars['String']['input']>;
+  impactsManagedCareWaiversOther?: InputMaybe<Scalars['String']['input']>;
   impactsManagedCareWaiversWhyNot?: InputMaybe<NotSelectedReason>;
   impactsMedicaidOnlyBeneficiaries?: InputMaybe<Scalars['Boolean']['input']>;
-  impactsMedicaidOnlyBeneficiariesExample?: InputMaybe<Scalars['String']['input']>;
+  impactsMedicaidOnlyBeneficiariesOther?: InputMaybe<Scalars['String']['input']>;
   impactsMedicaidOnlyBeneficiariesWhyNot?: InputMaybe<NotSelectedReason>;
   impactsSiteOfCarePayments?: InputMaybe<Scalars['Boolean']['input']>;
-  impactsSiteOfCarePaymentsExample?: InputMaybe<Scalars['String']['input']>;
+  impactsSiteOfCarePaymentsOther?: InputMaybe<Scalars['String']['input']>;
   impactsSiteOfCarePaymentsWhyNot?: InputMaybe<NotSelectedReason>;
   isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   isEmptyWaiversConfirmed?: InputMaybe<Scalars['Boolean']['input']>;
   modifiesCareDeliveryWithClaimsBasedPayments?: InputMaybe<Scalars['Boolean']['input']>;
-  modifiesCareDeliveryWithClaimsBasedPaymentsExample?: InputMaybe<Scalars['String']['input']>;
+  modifiesCareDeliveryWithClaimsBasedPaymentsOther?: InputMaybe<Scalars['String']['input']>;
   modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot?: InputMaybe<NotSelectedReason>;
   modifiesCareTeamScopeOfPractice?: InputMaybe<Scalars['Boolean']['input']>;
-  modifiesCareTeamScopeOfPracticeExample?: InputMaybe<Scalars['String']['input']>;
+  modifiesCareTeamScopeOfPracticeOther?: InputMaybe<Scalars['String']['input']>;
   modifiesCareTeamScopeOfPracticeWhyNot?: InputMaybe<NotSelectedReason>;
   modifiesMedicareSavingsPrograms?: InputMaybe<Scalars['Boolean']['input']>;
-  modifiesMedicareSavingsProgramsExample?: InputMaybe<Scalars['String']['input']>;
+  modifiesMedicareSavingsProgramsOther?: InputMaybe<Scalars['String']['input']>;
   modifiesMedicareSavingsProgramsWhyNot?: InputMaybe<NotSelectedReason>;
   modifiesQualityMeasurementsOrPaymentsViaWaivers?: InputMaybe<Scalars['Boolean']['input']>;
-  modifiesQualityMeasurementsOrPaymentsViaWaiversExample?: InputMaybe<Scalars['String']['input']>;
+  modifiesQualityMeasurementsOrPaymentsViaWaiversOther?: InputMaybe<Scalars['String']['input']>;
   modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot?: InputMaybe<NotSelectedReason>;
   offersExpensesRemunerationSafeHarborProtection?: InputMaybe<Scalars['Boolean']['input']>;
-  offersExpensesRemunerationSafeHarborProtectionExample?: InputMaybe<Scalars['String']['input']>;
+  offersExpensesRemunerationSafeHarborProtectionOther?: InputMaybe<Scalars['String']['input']>;
   offersExpensesRemunerationSafeHarborProtectionWhyNot?: InputMaybe<NotSelectedReason>;
   offersPatientIncentivesSafeHarborProtection?: InputMaybe<Scalars['Boolean']['input']>;
-  offersPatientIncentivesSafeHarborProtectionExample?: InputMaybe<Scalars['String']['input']>;
+  offersPatientIncentivesSafeHarborProtectionOther?: InputMaybe<Scalars['String']['input']>;
   offersPatientIncentivesSafeHarborProtectionWhyNot?: InputMaybe<NotSelectedReason>;
   offersRiskSharingArrangements?: InputMaybe<Scalars['Boolean']['input']>;
-  offersRiskSharingArrangementsExample?: InputMaybe<Scalars['String']['input']>;
+  offersRiskSharingArrangementsOther?: InputMaybe<Scalars['String']['input']>;
   offersRiskSharingArrangementsWhyNot?: InputMaybe<NotSelectedReason>;
 };
 
@@ -6675,43 +6685,43 @@ export type WaiverAssessmentSurveyTranslation = {
   __typename: 'WaiverAssessmentSurveyTranslation';
   additionalMedicaidSpecificWaivers: TranslationField;
   bundlesPayments: TranslationFieldWithOptionsAndChildren;
-  bundlesPaymentsExample: TranslationFieldWithParent;
+  bundlesPaymentsOther: TranslationField;
   bundlesPaymentsWhyNot: TranslationFieldWithOptionsAndParent;
   impactsHomeCommunityBasedServicePayments: TranslationFieldWithOptionsAndChildren;
-  impactsHomeCommunityBasedServicePaymentsExample: TranslationFieldWithParent;
+  impactsHomeCommunityBasedServicePaymentsOther: TranslationField;
   impactsHomeCommunityBasedServicePaymentsWhyNot: TranslationFieldWithOptionsAndParent;
   impactsManagedCareWaivers: TranslationFieldWithOptionsAndChildren;
-  impactsManagedCareWaiversExample: TranslationFieldWithParent;
+  impactsManagedCareWaiversOther: TranslationField;
   impactsManagedCareWaiversWhyNot: TranslationFieldWithOptionsAndParent;
   impactsMedicaidOnlyBeneficiaries: TranslationFieldWithOptionsAndChildren;
-  impactsMedicaidOnlyBeneficiariesExample: TranslationFieldWithParent;
+  impactsMedicaidOnlyBeneficiariesOther: TranslationField;
   impactsMedicaidOnlyBeneficiariesWhyNot: TranslationFieldWithOptionsAndParent;
   impactsSiteOfCarePayments: TranslationFieldWithOptionsAndChildren;
-  impactsSiteOfCarePaymentsExample: TranslationFieldWithParent;
+  impactsSiteOfCarePaymentsOther: TranslationField;
   impactsSiteOfCarePaymentsWhyNot: TranslationFieldWithOptionsAndParent;
   /** IsComplete is a convenience field calculated from completedBy fields. It isn't in the database. */
   isComplete: TranslationFieldWithOptions;
   isEmptyWaiversConfirmed: TranslationFieldWithOptions;
   modifiesCareDeliveryWithClaimsBasedPayments: TranslationFieldWithOptionsAndChildren;
-  modifiesCareDeliveryWithClaimsBasedPaymentsExample: TranslationFieldWithParent;
+  modifiesCareDeliveryWithClaimsBasedPaymentsOther: TranslationField;
   modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot: TranslationFieldWithOptionsAndParent;
   modifiesCareTeamScopeOfPractice: TranslationFieldWithOptionsAndChildren;
-  modifiesCareTeamScopeOfPracticeExample: TranslationFieldWithParent;
+  modifiesCareTeamScopeOfPracticeOther: TranslationField;
   modifiesCareTeamScopeOfPracticeWhyNot: TranslationFieldWithOptionsAndParent;
   modifiesMedicareSavingsPrograms: TranslationFieldWithOptionsAndChildren;
-  modifiesMedicareSavingsProgramsExample: TranslationFieldWithParent;
+  modifiesMedicareSavingsProgramsOther: TranslationField;
   modifiesMedicareSavingsProgramsWhyNot: TranslationFieldWithOptionsAndParent;
   modifiesQualityMeasurementsOrPaymentsViaWaivers: TranslationFieldWithOptionsAndChildren;
-  modifiesQualityMeasurementsOrPaymentsViaWaiversExample: TranslationFieldWithParent;
+  modifiesQualityMeasurementsOrPaymentsViaWaiversOther: TranslationField;
   modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot: TranslationFieldWithOptionsAndParent;
   offersExpensesRemunerationSafeHarborProtection: TranslationFieldWithOptionsAndChildren;
-  offersExpensesRemunerationSafeHarborProtectionExample: TranslationFieldWithParent;
+  offersExpensesRemunerationSafeHarborProtectionOther: TranslationField;
   offersExpensesRemunerationSafeHarborProtectionWhyNot: TranslationFieldWithOptionsAndParent;
   offersPatientIncentivesSafeHarborProtection: TranslationFieldWithOptionsAndChildren;
-  offersPatientIncentivesSafeHarborProtectionExample: TranslationFieldWithParent;
+  offersPatientIncentivesSafeHarborProtectionOther: TranslationField;
   offersPatientIncentivesSafeHarborProtectionWhyNot: TranslationFieldWithOptionsAndParent;
   offersRiskSharingArrangements: TranslationFieldWithOptionsAndChildren;
-  offersRiskSharingArrangementsExample: TranslationFieldWithParent;
+  offersRiskSharingArrangementsOther: TranslationField;
   offersRiskSharingArrangementsWhyNot: TranslationFieldWithOptionsAndParent;
   status: TranslationFieldWithOptions;
 };
@@ -6848,12 +6858,12 @@ export type UpdateIddocQuestionnaireMutationVariables = Exact<{
 
 export type UpdateIddocQuestionnaireMutation = { __typename: 'Mutation', updateIDDOCQuestionnaire: { __typename: 'IDDOCQuestionnaire', id: UUID } };
 
-export type GetActiveModelWaiversQueryVariables = Exact<{
-  id: Scalars['UUID']['input'];
+export type GetActiveWaiversQueryVariables = Exact<{
+  surveyQuestionField: Scalars['String']['input'];
 }>;
 
 
-export type GetActiveModelWaiversQuery = { __typename: 'Query', modelPlan: { __typename: 'ModelPlan', id: UUID, questionnaires: { __typename: 'Questionnaires', waiverAssessmentSurvey: { __typename: 'WaiverAssessmentSurvey', id: UUID, modifiesMedicareSavingsPrograms?: boolean | null, modifiesMedicareSavingsProgramsExample?: string | null, modifiesMedicareSavingsProgramsWhyNot?: NotSelectedReason | null, bundlesPayments?: boolean | null, bundlesPaymentsExample?: string | null, bundlesPaymentsWhyNot?: NotSelectedReason | null, offersRiskSharingArrangements?: boolean | null, offersRiskSharingArrangementsExample?: string | null, offersRiskSharingArrangementsWhyNot?: NotSelectedReason | null, impactsSiteOfCarePayments?: boolean | null, impactsSiteOfCarePaymentsExample?: string | null, impactsSiteOfCarePaymentsWhyNot?: NotSelectedReason | null, modifiesCareTeamScopeOfPractice?: boolean | null, modifiesCareTeamScopeOfPracticeExample?: string | null, modifiesCareTeamScopeOfPracticeWhyNot?: NotSelectedReason | null, modifiesCareDeliveryWithClaimsBasedPayments?: boolean | null, modifiesCareDeliveryWithClaimsBasedPaymentsExample?: string | null, modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot?: NotSelectedReason | null, modifiesQualityMeasurementsOrPaymentsViaWaivers?: boolean | null, modifiesQualityMeasurementsOrPaymentsViaWaiversExample?: string | null, modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot?: NotSelectedReason | null, impactsMedicaidOnlyBeneficiaries?: boolean | null, impactsMedicaidOnlyBeneficiariesExample?: string | null, impactsMedicaidOnlyBeneficiariesWhyNot?: NotSelectedReason | null, impactsHomeCommunityBasedServicePayments?: boolean | null, impactsHomeCommunityBasedServicePaymentsExample?: string | null, impactsHomeCommunityBasedServicePaymentsWhyNot?: NotSelectedReason | null, impactsManagedCareWaivers?: boolean | null, impactsManagedCareWaiversExample?: string | null, impactsManagedCareWaiversWhyNot?: NotSelectedReason | null, offersPatientIncentivesSafeHarborProtection?: boolean | null, offersPatientIncentivesSafeHarborProtectionExample?: string | null, offersPatientIncentivesSafeHarborProtectionWhyNot?: NotSelectedReason | null, offersExpensesRemunerationSafeHarborProtection?: boolean | null, offersExpensesRemunerationSafeHarborProtectionExample?: string | null, offersExpensesRemunerationSafeHarborProtectionWhyNot?: NotSelectedReason | null } }, waiverInfo: { __typename: 'WaiverInfo', commonWaivers: Array<{ __typename: 'CommonWaiver', id: UUID }> } } };
+export type GetActiveWaiversQuery = { __typename: 'Query', commonWaiversBySurveyQuestionField: Array<{ __typename: 'CommonWaiver', id: UUID, name: string, surveyQuestionField: string }> };
 
 export type GetAllCommonWaiversQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6865,7 +6875,14 @@ export type GetAllWaiverAssessmentSurveyQueryVariables = Exact<{
 }>;
 
 
-export type GetAllWaiverAssessmentSurveyQuery = { __typename: 'Query', modelPlan: { __typename: 'ModelPlan', id: UUID, basics: { __typename: 'PlanBasics', id: UUID, modelCategory?: ModelCategory | null, additionalModelCategories: Array<ModelCategory>, cmsCenters: Array<CmsCenter>, cmmiGroups: Array<CmmiGroup> }, generalCharacteristics: { __typename: 'PlanGeneralCharacteristics', id: UUID, isNewModel?: boolean | null, existingModel?: string | null, currentModelPlanID?: UUID | null, existingModelID?: number | null, resemblesExistingModel?: YesNoOtherType | null, resemblesExistingModelWhyHow?: string | null, resemblesExistingModelHow?: string | null, resemblesExistingModelOtherSpecify?: string | null, resemblesExistingModelOtherSelected?: boolean | null, resemblesExistingModelOtherOption?: string | null, participationInModelPrecondition?: YesNoOtherType | null, participationInModelPreconditionOtherSpecify?: string | null, participationInModelPreconditionOtherSelected?: boolean | null, participationInModelPreconditionOtherOption?: string | null, participationInModelPreconditionWhyHow?: string | null, keyCharacteristics: Array<KeyCharacteristic>, keyCharacteristicsOther?: string | null, collectPlanBids?: boolean | null, managePartCDEnrollment?: boolean | null, planContractUpdated?: boolean | null, geographiesTargeted?: boolean | null, geographiesTargetedTypes: Array<GeographyType>, geographiesStatesAndTerritories: Array<StatesAndTerritories>, geographiesRegionTypes: Array<GeographyRegionType>, geographiesTargetedTypesOther?: string | null, geographiesTargetedAppliedTo: Array<GeographyApplication>, geographiesTargetedAppliedToOther?: string | null, waiversRequired?: boolean | null, waiversRequiredTypes: Array<WaiverType>, resemblesExistingModelWhich?: { __typename: 'ExistingModelLinks', names: Array<string> } | null, participationInModelPreconditionWhich?: { __typename: 'ExistingModelLinks', names: Array<string> } | null }, questionnaires: { __typename: 'Questionnaires', waiverAssessmentSurvey: { __typename: 'WaiverAssessmentSurvey', id: UUID, status: WaiverAssessmentSurveyStatus, isComplete: boolean, completedDts?: Time | null, modifiedDts?: Time | null, createdDts: Time, modifiesMedicareSavingsPrograms?: boolean | null, modifiesMedicareSavingsProgramsExample?: string | null, modifiesMedicareSavingsProgramsWhyNot?: NotSelectedReason | null, bundlesPayments?: boolean | null, bundlesPaymentsExample?: string | null, bundlesPaymentsWhyNot?: NotSelectedReason | null, offersRiskSharingArrangements?: boolean | null, offersRiskSharingArrangementsExample?: string | null, offersRiskSharingArrangementsWhyNot?: NotSelectedReason | null, impactsSiteOfCarePayments?: boolean | null, impactsSiteOfCarePaymentsExample?: string | null, impactsSiteOfCarePaymentsWhyNot?: NotSelectedReason | null, modifiesCareTeamScopeOfPractice?: boolean | null, modifiesCareTeamScopeOfPracticeExample?: string | null, modifiesCareTeamScopeOfPracticeWhyNot?: NotSelectedReason | null, modifiesCareDeliveryWithClaimsBasedPayments?: boolean | null, modifiesCareDeliveryWithClaimsBasedPaymentsExample?: string | null, modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot?: NotSelectedReason | null, modifiesQualityMeasurementsOrPaymentsViaWaivers?: boolean | null, modifiesQualityMeasurementsOrPaymentsViaWaiversExample?: string | null, modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot?: NotSelectedReason | null, impactsMedicaidOnlyBeneficiaries?: boolean | null, impactsMedicaidOnlyBeneficiariesExample?: string | null, impactsMedicaidOnlyBeneficiariesWhyNot?: NotSelectedReason | null, impactsHomeCommunityBasedServicePayments?: boolean | null, impactsHomeCommunityBasedServicePaymentsExample?: string | null, impactsHomeCommunityBasedServicePaymentsWhyNot?: NotSelectedReason | null, impactsManagedCareWaivers?: boolean | null, impactsManagedCareWaiversExample?: string | null, impactsManagedCareWaiversWhyNot?: NotSelectedReason | null, offersPatientIncentivesSafeHarborProtection?: boolean | null, offersPatientIncentivesSafeHarborProtectionExample?: string | null, offersPatientIncentivesSafeHarborProtectionWhyNot?: NotSelectedReason | null, offersExpensesRemunerationSafeHarborProtection?: boolean | null, offersExpensesRemunerationSafeHarborProtectionExample?: string | null, offersExpensesRemunerationSafeHarborProtectionWhyNot?: NotSelectedReason | null, isEmptyWaiversConfirmed?: boolean | null, completedByUserAccount?: { __typename: 'UserAccount', id: UUID, commonName: string } | null } }, waiverInfo: { __typename: 'WaiverInfo', commonWaivers: Array<{ __typename: 'CommonWaiver', id: UUID, name: string, waiverType?: CommonWaiverType | null, isSuggested: boolean, willUseWaiver?: boolean | null, usingReason?: string | null, notUsingReason?: string | null }> } } };
+export type GetAllWaiverAssessmentSurveyQuery = { __typename: 'Query', modelPlan: { __typename: 'ModelPlan', id: UUID, basics: { __typename: 'PlanBasics', id: UUID, modelCategory?: ModelCategory | null, additionalModelCategories: Array<ModelCategory>, cmsCenters: Array<CmsCenter>, cmmiGroups: Array<CmmiGroup> }, generalCharacteristics: { __typename: 'PlanGeneralCharacteristics', id: UUID, isNewModel?: boolean | null, existingModel?: string | null, currentModelPlanID?: UUID | null, existingModelID?: number | null, resemblesExistingModel?: YesNoOtherType | null, resemblesExistingModelWhyHow?: string | null, resemblesExistingModelHow?: string | null, resemblesExistingModelOtherSpecify?: string | null, resemblesExistingModelOtherSelected?: boolean | null, resemblesExistingModelOtherOption?: string | null, participationInModelPrecondition?: YesNoOtherType | null, participationInModelPreconditionOtherSpecify?: string | null, participationInModelPreconditionOtherSelected?: boolean | null, participationInModelPreconditionOtherOption?: string | null, participationInModelPreconditionWhyHow?: string | null, keyCharacteristics: Array<KeyCharacteristic>, keyCharacteristicsOther?: string | null, collectPlanBids?: boolean | null, managePartCDEnrollment?: boolean | null, planContractUpdated?: boolean | null, geographiesTargeted?: boolean | null, geographiesTargetedTypes: Array<GeographyType>, geographiesStatesAndTerritories: Array<StatesAndTerritories>, geographiesRegionTypes: Array<GeographyRegionType>, geographiesTargetedTypesOther?: string | null, geographiesTargetedAppliedTo: Array<GeographyApplication>, geographiesTargetedAppliedToOther?: string | null, waiversRequired?: boolean | null, waiversRequiredTypes: Array<WaiverType>, resemblesExistingModelWhich?: { __typename: 'ExistingModelLinks', names: Array<string> } | null, participationInModelPreconditionWhich?: { __typename: 'ExistingModelLinks', names: Array<string> } | null }, questionnaires: { __typename: 'Questionnaires', waiverAssessmentSurvey: { __typename: 'WaiverAssessmentSurvey', id: UUID, status: WaiverAssessmentSurveyStatus, isComplete: boolean, completedDts?: Time | null, modifiedDts?: Time | null, createdDts: Time, modifiesMedicareSavingsPrograms?: boolean | null, modifiesMedicareSavingsProgramsOther?: string | null, modifiesMedicareSavingsProgramsWhyNot?: NotSelectedReason | null, bundlesPayments?: boolean | null, bundlesPaymentsOther?: string | null, bundlesPaymentsWhyNot?: NotSelectedReason | null, offersRiskSharingArrangements?: boolean | null, offersRiskSharingArrangementsOther?: string | null, offersRiskSharingArrangementsWhyNot?: NotSelectedReason | null, impactsSiteOfCarePayments?: boolean | null, impactsSiteOfCarePaymentsOther?: string | null, impactsSiteOfCarePaymentsWhyNot?: NotSelectedReason | null, modifiesCareTeamScopeOfPractice?: boolean | null, modifiesCareTeamScopeOfPracticeOther?: string | null, modifiesCareTeamScopeOfPracticeWhyNot?: NotSelectedReason | null, modifiesCareDeliveryWithClaimsBasedPayments?: boolean | null, modifiesCareDeliveryWithClaimsBasedPaymentsOther?: string | null, modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot?: NotSelectedReason | null, modifiesQualityMeasurementsOrPaymentsViaWaivers?: boolean | null, modifiesQualityMeasurementsOrPaymentsViaWaiversOther?: string | null, modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot?: NotSelectedReason | null, impactsMedicaidOnlyBeneficiaries?: boolean | null, impactsMedicaidOnlyBeneficiariesOther?: string | null, impactsMedicaidOnlyBeneficiariesWhyNot?: NotSelectedReason | null, impactsHomeCommunityBasedServicePayments?: boolean | null, impactsHomeCommunityBasedServicePaymentsOther?: string | null, impactsHomeCommunityBasedServicePaymentsWhyNot?: NotSelectedReason | null, impactsManagedCareWaivers?: boolean | null, impactsManagedCareWaiversOther?: string | null, impactsManagedCareWaiversWhyNot?: NotSelectedReason | null, offersPatientIncentivesSafeHarborProtection?: boolean | null, offersPatientIncentivesSafeHarborProtectionOther?: string | null, offersPatientIncentivesSafeHarborProtectionWhyNot?: NotSelectedReason | null, offersExpensesRemunerationSafeHarborProtection?: boolean | null, offersExpensesRemunerationSafeHarborProtectionOther?: string | null, offersExpensesRemunerationSafeHarborProtectionWhyNot?: NotSelectedReason | null, isEmptyWaiversConfirmed?: boolean | null, completedByUserAccount?: { __typename: 'UserAccount', id: UUID, commonName: string } | null } }, waiverInfo: { __typename: 'WaiverInfo', commonWaivers: Array<{ __typename: 'CommonWaiver', id: UUID, name: string, waiverType?: CommonWaiverType | null, isSuggested: boolean, willUseWaiver?: boolean | null, usingReason?: string | null, notUsingReason?: string | null }> } } };
+
+export type GetCategoriesOfActiveWaiversQueryVariables = Exact<{
+  id: Scalars['UUID']['input'];
+}>;
+
+
+export type GetCategoriesOfActiveWaiversQuery = { __typename: 'Query', modelPlan: { __typename: 'ModelPlan', id: UUID, questionnaires: { __typename: 'Questionnaires', waiverAssessmentSurvey: { __typename: 'WaiverAssessmentSurvey', id: UUID, modifiesMedicareSavingsPrograms?: boolean | null, modifiesMedicareSavingsProgramsOther?: string | null, modifiesMedicareSavingsProgramsWhyNot?: NotSelectedReason | null, bundlesPayments?: boolean | null, bundlesPaymentsOther?: string | null, bundlesPaymentsWhyNot?: NotSelectedReason | null, offersRiskSharingArrangements?: boolean | null, offersRiskSharingArrangementsOther?: string | null, offersRiskSharingArrangementsWhyNot?: NotSelectedReason | null, impactsSiteOfCarePayments?: boolean | null, impactsSiteOfCarePaymentsOther?: string | null, impactsSiteOfCarePaymentsWhyNot?: NotSelectedReason | null, modifiesCareTeamScopeOfPractice?: boolean | null, modifiesCareTeamScopeOfPracticeOther?: string | null, modifiesCareTeamScopeOfPracticeWhyNot?: NotSelectedReason | null, modifiesCareDeliveryWithClaimsBasedPayments?: boolean | null, modifiesCareDeliveryWithClaimsBasedPaymentsOther?: string | null, modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot?: NotSelectedReason | null, modifiesQualityMeasurementsOrPaymentsViaWaivers?: boolean | null, modifiesQualityMeasurementsOrPaymentsViaWaiversOther?: string | null, modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot?: NotSelectedReason | null, impactsMedicaidOnlyBeneficiaries?: boolean | null, impactsMedicaidOnlyBeneficiariesOther?: string | null, impactsMedicaidOnlyBeneficiariesWhyNot?: NotSelectedReason | null, impactsHomeCommunityBasedServicePayments?: boolean | null, impactsHomeCommunityBasedServicePaymentsOther?: string | null, impactsHomeCommunityBasedServicePaymentsWhyNot?: NotSelectedReason | null, impactsManagedCareWaivers?: boolean | null, impactsManagedCareWaiversOther?: string | null, impactsManagedCareWaiversWhyNot?: NotSelectedReason | null, offersPatientIncentivesSafeHarborProtection?: boolean | null, offersPatientIncentivesSafeHarborProtectionOther?: string | null, offersPatientIncentivesSafeHarborProtectionWhyNot?: NotSelectedReason | null, offersExpensesRemunerationSafeHarborProtection?: boolean | null, offersExpensesRemunerationSafeHarborProtectionOther?: string | null, offersExpensesRemunerationSafeHarborProtectionWhyNot?: NotSelectedReason | null } }, waiverInfo: { __typename: 'WaiverInfo', commonWaivers: Array<{ __typename: 'CommonWaiver', id: UUID }> } } };
 
 export type GetCommonWaiverQueryVariables = Exact<{
   id: Scalars['UUID']['input'];
@@ -8954,95 +8971,51 @@ export function useUpdateIddocQuestionnaireMutation(baseOptions?: Apollo.Mutatio
 export type UpdateIddocQuestionnaireMutationHookResult = ReturnType<typeof useUpdateIddocQuestionnaireMutation>;
 export type UpdateIddocQuestionnaireMutationResult = Apollo.MutationResult<UpdateIddocQuestionnaireMutation>;
 export type UpdateIddocQuestionnaireMutationOptions = Apollo.BaseMutationOptions<UpdateIddocQuestionnaireMutation, UpdateIddocQuestionnaireMutationVariables>;
-export const GetActiveModelWaiversDocument = gql`
-    query GetActiveModelWaivers($id: UUID!) {
-  modelPlan(id: $id) {
+export const GetActiveWaiversDocument = gql`
+    query GetActiveWaivers($surveyQuestionField: String!) {
+  commonWaiversBySurveyQuestionField(surveyQuestionField: $surveyQuestionField) {
     id
-    questionnaires {
-      waiverAssessmentSurvey {
-        id
-        modifiesMedicareSavingsPrograms
-        modifiesMedicareSavingsProgramsExample
-        modifiesMedicareSavingsProgramsWhyNot
-        bundlesPayments
-        bundlesPaymentsExample
-        bundlesPaymentsWhyNot
-        offersRiskSharingArrangements
-        offersRiskSharingArrangementsExample
-        offersRiskSharingArrangementsWhyNot
-        impactsSiteOfCarePayments
-        impactsSiteOfCarePaymentsExample
-        impactsSiteOfCarePaymentsWhyNot
-        modifiesCareTeamScopeOfPractice
-        modifiesCareTeamScopeOfPracticeExample
-        modifiesCareTeamScopeOfPracticeWhyNot
-        modifiesCareDeliveryWithClaimsBasedPayments
-        modifiesCareDeliveryWithClaimsBasedPaymentsExample
-        modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot
-        modifiesQualityMeasurementsOrPaymentsViaWaivers
-        modifiesQualityMeasurementsOrPaymentsViaWaiversExample
-        modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot
-        impactsMedicaidOnlyBeneficiaries
-        impactsMedicaidOnlyBeneficiariesExample
-        impactsMedicaidOnlyBeneficiariesWhyNot
-        impactsHomeCommunityBasedServicePayments
-        impactsHomeCommunityBasedServicePaymentsExample
-        impactsHomeCommunityBasedServicePaymentsWhyNot
-        impactsManagedCareWaivers
-        impactsManagedCareWaiversExample
-        impactsManagedCareWaiversWhyNot
-        offersPatientIncentivesSafeHarborProtection
-        offersPatientIncentivesSafeHarborProtectionExample
-        offersPatientIncentivesSafeHarborProtectionWhyNot
-        offersExpensesRemunerationSafeHarborProtection
-        offersExpensesRemunerationSafeHarborProtectionExample
-        offersExpensesRemunerationSafeHarborProtectionWhyNot
-      }
-    }
-    waiverInfo {
-      commonWaivers {
-        id
-      }
-    }
+    name
+    surveyQuestionField
   }
 }
     `;
 
 /**
- * __useGetActiveModelWaiversQuery__
+ * __useGetActiveWaiversQuery__
  *
- * To run a query within a React component, call `useGetActiveModelWaiversQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetActiveModelWaiversQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * To run a query within a React component, call `useGetActiveWaiversQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetActiveWaiversQuery` returns an object from Apollo Client that contains loading, error, and data properties
  * you can use to render your UI.
  *
  * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
  *
  * @example
- * const { data, loading, error } = useGetActiveModelWaiversQuery({
+ * const { data, loading, error } = useGetActiveWaiversQuery({
  *   variables: {
- *      id: // value for 'id'
+ *      surveyQuestionField: // value for 'surveyQuestionField'
  *   },
  * });
  */
-export function useGetActiveModelWaiversQuery(baseOptions: Apollo.QueryHookOptions<GetActiveModelWaiversQuery, GetActiveModelWaiversQueryVariables> & ({ variables: GetActiveModelWaiversQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+export function useGetActiveWaiversQuery(baseOptions: Apollo.QueryHookOptions<GetActiveWaiversQuery, GetActiveWaiversQueryVariables> & ({ variables: GetActiveWaiversQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
         const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useQuery<GetActiveModelWaiversQuery, GetActiveModelWaiversQueryVariables>(GetActiveModelWaiversDocument, options);
+        return Apollo.useQuery<GetActiveWaiversQuery, GetActiveWaiversQueryVariables>(GetActiveWaiversDocument, options);
       }
-export function useGetActiveModelWaiversLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetActiveModelWaiversQuery, GetActiveModelWaiversQueryVariables>) {
+export function useGetActiveWaiversLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetActiveWaiversQuery, GetActiveWaiversQueryVariables>) {
           const options = {...defaultOptions, ...baseOptions}
-          return Apollo.useLazyQuery<GetActiveModelWaiversQuery, GetActiveModelWaiversQueryVariables>(GetActiveModelWaiversDocument, options);
+          return Apollo.useLazyQuery<GetActiveWaiversQuery, GetActiveWaiversQueryVariables>(GetActiveWaiversDocument, options);
         }
 // @ts-ignore
-export function useGetActiveModelWaiversSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetActiveModelWaiversQuery, GetActiveModelWaiversQueryVariables>): Apollo.UseSuspenseQueryResult<GetActiveModelWaiversQuery, GetActiveModelWaiversQueryVariables>;
-export function useGetActiveModelWaiversSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetActiveModelWaiversQuery, GetActiveModelWaiversQueryVariables>): Apollo.UseSuspenseQueryResult<GetActiveModelWaiversQuery | undefined, GetActiveModelWaiversQueryVariables>;
-export function useGetActiveModelWaiversSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetActiveModelWaiversQuery, GetActiveModelWaiversQueryVariables>) {
+export function useGetActiveWaiversSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetActiveWaiversQuery, GetActiveWaiversQueryVariables>): Apollo.UseSuspenseQueryResult<GetActiveWaiversQuery, GetActiveWaiversQueryVariables>;
+export function useGetActiveWaiversSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetActiveWaiversQuery, GetActiveWaiversQueryVariables>): Apollo.UseSuspenseQueryResult<GetActiveWaiversQuery | undefined, GetActiveWaiversQueryVariables>;
+export function useGetActiveWaiversSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetActiveWaiversQuery, GetActiveWaiversQueryVariables>) {
           const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
-          return Apollo.useSuspenseQuery<GetActiveModelWaiversQuery, GetActiveModelWaiversQueryVariables>(GetActiveModelWaiversDocument, options);
+          return Apollo.useSuspenseQuery<GetActiveWaiversQuery, GetActiveWaiversQueryVariables>(GetActiveWaiversDocument, options);
         }
-export type GetActiveModelWaiversQueryHookResult = ReturnType<typeof useGetActiveModelWaiversQuery>;
-export type GetActiveModelWaiversLazyQueryHookResult = ReturnType<typeof useGetActiveModelWaiversLazyQuery>;
-export type GetActiveModelWaiversSuspenseQueryHookResult = ReturnType<typeof useGetActiveModelWaiversSuspenseQuery>;
-export type GetActiveModelWaiversQueryResult = Apollo.QueryResult<GetActiveModelWaiversQuery, GetActiveModelWaiversQueryVariables>;
+export type GetActiveWaiversQueryHookResult = ReturnType<typeof useGetActiveWaiversQuery>;
+export type GetActiveWaiversLazyQueryHookResult = ReturnType<typeof useGetActiveWaiversLazyQuery>;
+export type GetActiveWaiversSuspenseQueryHookResult = ReturnType<typeof useGetActiveWaiversSuspenseQuery>;
+export type GetActiveWaiversQueryResult = Apollo.QueryResult<GetActiveWaiversQuery, GetActiveWaiversQueryVariables>;
 export const GetAllCommonWaiversDocument = gql`
     query GetAllCommonWaivers {
   commonWaivers {
@@ -9153,40 +9126,40 @@ export const GetAllWaiverAssessmentSurveyDocument = gql`
         modifiedDts
         createdDts
         modifiesMedicareSavingsPrograms
-        modifiesMedicareSavingsProgramsExample
+        modifiesMedicareSavingsProgramsOther
         modifiesMedicareSavingsProgramsWhyNot
         bundlesPayments
-        bundlesPaymentsExample
+        bundlesPaymentsOther
         bundlesPaymentsWhyNot
         offersRiskSharingArrangements
-        offersRiskSharingArrangementsExample
+        offersRiskSharingArrangementsOther
         offersRiskSharingArrangementsWhyNot
         impactsSiteOfCarePayments
-        impactsSiteOfCarePaymentsExample
+        impactsSiteOfCarePaymentsOther
         impactsSiteOfCarePaymentsWhyNot
         modifiesCareTeamScopeOfPractice
-        modifiesCareTeamScopeOfPracticeExample
+        modifiesCareTeamScopeOfPracticeOther
         modifiesCareTeamScopeOfPracticeWhyNot
         modifiesCareDeliveryWithClaimsBasedPayments
-        modifiesCareDeliveryWithClaimsBasedPaymentsExample
+        modifiesCareDeliveryWithClaimsBasedPaymentsOther
         modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot
         modifiesQualityMeasurementsOrPaymentsViaWaivers
-        modifiesQualityMeasurementsOrPaymentsViaWaiversExample
+        modifiesQualityMeasurementsOrPaymentsViaWaiversOther
         modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot
         impactsMedicaidOnlyBeneficiaries
-        impactsMedicaidOnlyBeneficiariesExample
+        impactsMedicaidOnlyBeneficiariesOther
         impactsMedicaidOnlyBeneficiariesWhyNot
         impactsHomeCommunityBasedServicePayments
-        impactsHomeCommunityBasedServicePaymentsExample
+        impactsHomeCommunityBasedServicePaymentsOther
         impactsHomeCommunityBasedServicePaymentsWhyNot
         impactsManagedCareWaivers
-        impactsManagedCareWaiversExample
+        impactsManagedCareWaiversOther
         impactsManagedCareWaiversWhyNot
         offersPatientIncentivesSafeHarborProtection
-        offersPatientIncentivesSafeHarborProtectionExample
+        offersPatientIncentivesSafeHarborProtectionOther
         offersPatientIncentivesSafeHarborProtectionWhyNot
         offersExpensesRemunerationSafeHarborProtection
-        offersExpensesRemunerationSafeHarborProtectionExample
+        offersExpensesRemunerationSafeHarborProtectionOther
         offersExpensesRemunerationSafeHarborProtectionWhyNot
         isEmptyWaiversConfirmed
       }
@@ -9241,6 +9214,95 @@ export type GetAllWaiverAssessmentSurveyQueryHookResult = ReturnType<typeof useG
 export type GetAllWaiverAssessmentSurveyLazyQueryHookResult = ReturnType<typeof useGetAllWaiverAssessmentSurveyLazyQuery>;
 export type GetAllWaiverAssessmentSurveySuspenseQueryHookResult = ReturnType<typeof useGetAllWaiverAssessmentSurveySuspenseQuery>;
 export type GetAllWaiverAssessmentSurveyQueryResult = Apollo.QueryResult<GetAllWaiverAssessmentSurveyQuery, GetAllWaiverAssessmentSurveyQueryVariables>;
+export const GetCategoriesOfActiveWaiversDocument = gql`
+    query GetCategoriesOfActiveWaivers($id: UUID!) {
+  modelPlan(id: $id) {
+    id
+    questionnaires {
+      waiverAssessmentSurvey {
+        id
+        modifiesMedicareSavingsPrograms
+        modifiesMedicareSavingsProgramsOther
+        modifiesMedicareSavingsProgramsWhyNot
+        bundlesPayments
+        bundlesPaymentsOther
+        bundlesPaymentsWhyNot
+        offersRiskSharingArrangements
+        offersRiskSharingArrangementsOther
+        offersRiskSharingArrangementsWhyNot
+        impactsSiteOfCarePayments
+        impactsSiteOfCarePaymentsOther
+        impactsSiteOfCarePaymentsWhyNot
+        modifiesCareTeamScopeOfPractice
+        modifiesCareTeamScopeOfPracticeOther
+        modifiesCareTeamScopeOfPracticeWhyNot
+        modifiesCareDeliveryWithClaimsBasedPayments
+        modifiesCareDeliveryWithClaimsBasedPaymentsOther
+        modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot
+        modifiesQualityMeasurementsOrPaymentsViaWaivers
+        modifiesQualityMeasurementsOrPaymentsViaWaiversOther
+        modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot
+        impactsMedicaidOnlyBeneficiaries
+        impactsMedicaidOnlyBeneficiariesOther
+        impactsMedicaidOnlyBeneficiariesWhyNot
+        impactsHomeCommunityBasedServicePayments
+        impactsHomeCommunityBasedServicePaymentsOther
+        impactsHomeCommunityBasedServicePaymentsWhyNot
+        impactsManagedCareWaivers
+        impactsManagedCareWaiversOther
+        impactsManagedCareWaiversWhyNot
+        offersPatientIncentivesSafeHarborProtection
+        offersPatientIncentivesSafeHarborProtectionOther
+        offersPatientIncentivesSafeHarborProtectionWhyNot
+        offersExpensesRemunerationSafeHarborProtection
+        offersExpensesRemunerationSafeHarborProtectionOther
+        offersExpensesRemunerationSafeHarborProtectionWhyNot
+      }
+    }
+    waiverInfo {
+      commonWaivers {
+        id
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetCategoriesOfActiveWaiversQuery__
+ *
+ * To run a query within a React component, call `useGetCategoriesOfActiveWaiversQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetCategoriesOfActiveWaiversQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetCategoriesOfActiveWaiversQuery({
+ *   variables: {
+ *      id: // value for 'id'
+ *   },
+ * });
+ */
+export function useGetCategoriesOfActiveWaiversQuery(baseOptions: Apollo.QueryHookOptions<GetCategoriesOfActiveWaiversQuery, GetCategoriesOfActiveWaiversQueryVariables> & ({ variables: GetCategoriesOfActiveWaiversQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetCategoriesOfActiveWaiversQuery, GetCategoriesOfActiveWaiversQueryVariables>(GetCategoriesOfActiveWaiversDocument, options);
+      }
+export function useGetCategoriesOfActiveWaiversLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetCategoriesOfActiveWaiversQuery, GetCategoriesOfActiveWaiversQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetCategoriesOfActiveWaiversQuery, GetCategoriesOfActiveWaiversQueryVariables>(GetCategoriesOfActiveWaiversDocument, options);
+        }
+// @ts-ignore
+export function useGetCategoriesOfActiveWaiversSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetCategoriesOfActiveWaiversQuery, GetCategoriesOfActiveWaiversQueryVariables>): Apollo.UseSuspenseQueryResult<GetCategoriesOfActiveWaiversQuery, GetCategoriesOfActiveWaiversQueryVariables>;
+export function useGetCategoriesOfActiveWaiversSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCategoriesOfActiveWaiversQuery, GetCategoriesOfActiveWaiversQueryVariables>): Apollo.UseSuspenseQueryResult<GetCategoriesOfActiveWaiversQuery | undefined, GetCategoriesOfActiveWaiversQueryVariables>;
+export function useGetCategoriesOfActiveWaiversSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCategoriesOfActiveWaiversQuery, GetCategoriesOfActiveWaiversQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetCategoriesOfActiveWaiversQuery, GetCategoriesOfActiveWaiversQueryVariables>(GetCategoriesOfActiveWaiversDocument, options);
+        }
+export type GetCategoriesOfActiveWaiversQueryHookResult = ReturnType<typeof useGetCategoriesOfActiveWaiversQuery>;
+export type GetCategoriesOfActiveWaiversLazyQueryHookResult = ReturnType<typeof useGetCategoriesOfActiveWaiversLazyQuery>;
+export type GetCategoriesOfActiveWaiversSuspenseQueryHookResult = ReturnType<typeof useGetCategoriesOfActiveWaiversSuspenseQuery>;
+export type GetCategoriesOfActiveWaiversQueryResult = Apollo.QueryResult<GetCategoriesOfActiveWaiversQuery, GetCategoriesOfActiveWaiversQueryVariables>;
 export const GetCommonWaiverDocument = gql`
     query GetCommonWaiver($id: UUID!) {
   commonWaiver(id: $id) {
@@ -21401,9 +21463,10 @@ export const TypedGetIddocQuestionnaireMonitoringDocument = {"kind":"Document","
 export const TypedGetIddocQuestionnaireOperationsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetIDDOCQuestionnaireOperations"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modelName"}},{"kind":"Field","name":{"kind":"Name","value":"questionnaires"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"iddocQuestionnaire"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"technicalContactsIdentified"}},{"kind":"Field","name":{"kind":"Name","value":"technicalContactsIdentifiedDetail"}},{"kind":"Field","name":{"kind":"Name","value":"technicalContactsIdentifiedNote"}},{"kind":"Field","name":{"kind":"Name","value":"captureParticipantInfo"}},{"kind":"Field","name":{"kind":"Name","value":"captureParticipantInfoNote"}},{"kind":"Field","name":{"kind":"Name","value":"icdOwner"}},{"kind":"Field","name":{"kind":"Name","value":"draftIcdDueDate"}},{"kind":"Field","name":{"kind":"Name","value":"icdNote"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetIddocQuestionnaireOperationsQuery, GetIddocQuestionnaireOperationsQueryVariables>;
 export const TypedGetIddocQuestionnaireTestingDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetIDDOCQuestionnaireTesting"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modelName"}},{"kind":"Field","name":{"kind":"Name","value":"questionnaires"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"iddocQuestionnaire"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"uatNeeds"}},{"kind":"Field","name":{"kind":"Name","value":"stcNeeds"}},{"kind":"Field","name":{"kind":"Name","value":"testingTimelines"}},{"kind":"Field","name":{"kind":"Name","value":"testingNote"}},{"kind":"Field","name":{"kind":"Name","value":"dataMonitoringFileTypes"}},{"kind":"Field","name":{"kind":"Name","value":"dataMonitoringFileOther"}},{"kind":"Field","name":{"kind":"Name","value":"dataResponseType"}},{"kind":"Field","name":{"kind":"Name","value":"dataResponseFileFrequency"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetIddocQuestionnaireTestingQuery, GetIddocQuestionnaireTestingQueryVariables>;
 export const TypedUpdateIddocQuestionnaireDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateIDDOCQuestionnaire"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"changes"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"IDDOCQuestionnaireChanges"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateIDDOCQuestionnaire"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"changes"},"value":{"kind":"Variable","name":{"kind":"Name","value":"changes"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<UpdateIddocQuestionnaireMutation, UpdateIddocQuestionnaireMutationVariables>;
-export const TypedGetActiveModelWaiversDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetActiveModelWaivers"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"questionnaires"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"waiverAssessmentSurvey"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsPrograms"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsProgramsExample"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsProgramsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPayments"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPaymentsExample"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangements"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangementsExample"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangementsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePayments"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePaymentsExample"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPractice"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPracticeExample"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPracticeWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPayments"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPaymentsExample"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaivers"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaiversExample"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiaries"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiariesExample"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiariesWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePayments"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePaymentsExample"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaivers"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaiversExample"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaiversWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtection"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtectionExample"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtectionWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtection"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtectionExample"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtectionWhyNot"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"waiverInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"commonWaivers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetActiveModelWaiversQuery, GetActiveModelWaiversQueryVariables>;
+export const TypedGetActiveWaiversDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetActiveWaivers"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"surveyQuestionField"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"commonWaiversBySurveyQuestionField"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"surveyQuestionField"},"value":{"kind":"Variable","name":{"kind":"Name","value":"surveyQuestionField"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"surveyQuestionField"}}]}}]}}]} as unknown as DocumentNode<GetActiveWaiversQuery, GetActiveWaiversQueryVariables>;
 export const TypedGetAllCommonWaiversDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllCommonWaivers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"commonWaivers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"waiverType"}},{"kind":"Field","name":{"kind":"Name","value":"waiverFocus"}},{"kind":"Field","name":{"kind":"Name","value":"hasStandardizationEffort"}},{"kind":"Field","name":{"kind":"Name","value":"hasClaimsDataOrRREGAnalysis"}}]}}]}}]} as unknown as DocumentNode<GetAllCommonWaiversQuery, GetAllCommonWaiversQueryVariables>;
-export const TypedGetAllWaiverAssessmentSurveyDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllWaiverAssessmentSurvey"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"basics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modelCategory"}},{"kind":"Field","name":{"kind":"Name","value":"additionalModelCategories"}},{"kind":"Field","name":{"kind":"Name","value":"cmsCenters"}},{"kind":"Field","name":{"kind":"Name","value":"cmmiGroups"}}]}},{"kind":"Field","name":{"kind":"Name","value":"generalCharacteristics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"isNewModel"}},{"kind":"Field","name":{"kind":"Name","value":"existingModel"}},{"kind":"Field","name":{"kind":"Name","value":"currentModelPlanID"}},{"kind":"Field","name":{"kind":"Name","value":"existingModelID"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModel"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelWhyHow"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelHow"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelWhich"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"names"}}]}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelOtherSpecify"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelOtherSelected"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelOtherOption"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPrecondition"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionWhich"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"names"}}]}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionOtherSpecify"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionOtherSelected"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionOtherOption"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionWhyHow"}},{"kind":"Field","name":{"kind":"Name","value":"keyCharacteristics"}},{"kind":"Field","name":{"kind":"Name","value":"keyCharacteristicsOther"}},{"kind":"Field","name":{"kind":"Name","value":"collectPlanBids"}},{"kind":"Field","name":{"kind":"Name","value":"managePartCDEnrollment"}},{"kind":"Field","name":{"kind":"Name","value":"planContractUpdated"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargeted"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedTypes"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesStatesAndTerritories"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesRegionTypes"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedTypesOther"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedAppliedTo"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedAppliedToOther"}},{"kind":"Field","name":{"kind":"Name","value":"waiversRequired"}},{"kind":"Field","name":{"kind":"Name","value":"waiversRequiredTypes"}}]}},{"kind":"Field","name":{"kind":"Name","value":"questionnaires"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"waiverAssessmentSurvey"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"isComplete"}},{"kind":"Field","name":{"kind":"Name","value":"completedByUserAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"commonName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"completedDts"}},{"kind":"Field","name":{"kind":"Name","value":"modifiedDts"}},{"kind":"Field","name":{"kind":"Name","value":"createdDts"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsPrograms"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsProgramsExample"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsProgramsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPayments"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPaymentsExample"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangements"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangementsExample"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangementsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePayments"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePaymentsExample"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPractice"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPracticeExample"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPracticeWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPayments"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPaymentsExample"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaivers"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaiversExample"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiaries"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiariesExample"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiariesWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePayments"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePaymentsExample"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaivers"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaiversExample"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaiversWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtection"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtectionExample"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtectionWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtection"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtectionExample"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtectionWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"isEmptyWaiversConfirmed"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"waiverInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"commonWaivers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"waiverType"}},{"kind":"Field","name":{"kind":"Name","value":"isSuggested"}},{"kind":"Field","name":{"kind":"Name","value":"willUseWaiver"}},{"kind":"Field","name":{"kind":"Name","value":"usingReason"}},{"kind":"Field","name":{"kind":"Name","value":"notUsingReason"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetAllWaiverAssessmentSurveyQuery, GetAllWaiverAssessmentSurveyQueryVariables>;
+export const TypedGetAllWaiverAssessmentSurveyDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllWaiverAssessmentSurvey"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"basics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modelCategory"}},{"kind":"Field","name":{"kind":"Name","value":"additionalModelCategories"}},{"kind":"Field","name":{"kind":"Name","value":"cmsCenters"}},{"kind":"Field","name":{"kind":"Name","value":"cmmiGroups"}}]}},{"kind":"Field","name":{"kind":"Name","value":"generalCharacteristics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"isNewModel"}},{"kind":"Field","name":{"kind":"Name","value":"existingModel"}},{"kind":"Field","name":{"kind":"Name","value":"currentModelPlanID"}},{"kind":"Field","name":{"kind":"Name","value":"existingModelID"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModel"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelWhyHow"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelHow"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelWhich"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"names"}}]}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelOtherSpecify"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelOtherSelected"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelOtherOption"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPrecondition"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionWhich"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"names"}}]}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionOtherSpecify"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionOtherSelected"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionOtherOption"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionWhyHow"}},{"kind":"Field","name":{"kind":"Name","value":"keyCharacteristics"}},{"kind":"Field","name":{"kind":"Name","value":"keyCharacteristicsOther"}},{"kind":"Field","name":{"kind":"Name","value":"collectPlanBids"}},{"kind":"Field","name":{"kind":"Name","value":"managePartCDEnrollment"}},{"kind":"Field","name":{"kind":"Name","value":"planContractUpdated"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargeted"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedTypes"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesStatesAndTerritories"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesRegionTypes"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedTypesOther"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedAppliedTo"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedAppliedToOther"}},{"kind":"Field","name":{"kind":"Name","value":"waiversRequired"}},{"kind":"Field","name":{"kind":"Name","value":"waiversRequiredTypes"}}]}},{"kind":"Field","name":{"kind":"Name","value":"questionnaires"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"waiverAssessmentSurvey"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"isComplete"}},{"kind":"Field","name":{"kind":"Name","value":"completedByUserAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"commonName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"completedDts"}},{"kind":"Field","name":{"kind":"Name","value":"modifiedDts"}},{"kind":"Field","name":{"kind":"Name","value":"createdDts"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsPrograms"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsProgramsOther"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsProgramsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPayments"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPaymentsOther"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangements"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangementsOther"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangementsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePayments"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePaymentsOther"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPractice"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPracticeOther"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPracticeWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPayments"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPaymentsOther"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaivers"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaiversOther"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiaries"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiariesOther"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiariesWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePayments"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePaymentsOther"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaivers"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaiversOther"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaiversWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtection"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtectionOther"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtectionWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtection"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtectionOther"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtectionWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"isEmptyWaiversConfirmed"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"waiverInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"commonWaivers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"waiverType"}},{"kind":"Field","name":{"kind":"Name","value":"isSuggested"}},{"kind":"Field","name":{"kind":"Name","value":"willUseWaiver"}},{"kind":"Field","name":{"kind":"Name","value":"usingReason"}},{"kind":"Field","name":{"kind":"Name","value":"notUsingReason"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetAllWaiverAssessmentSurveyQuery, GetAllWaiverAssessmentSurveyQueryVariables>;
+export const TypedGetCategoriesOfActiveWaiversDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetCategoriesOfActiveWaivers"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"questionnaires"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"waiverAssessmentSurvey"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsPrograms"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsProgramsOther"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesMedicareSavingsProgramsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPayments"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPaymentsOther"}},{"kind":"Field","name":{"kind":"Name","value":"bundlesPaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangements"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangementsOther"}},{"kind":"Field","name":{"kind":"Name","value":"offersRiskSharingArrangementsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePayments"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePaymentsOther"}},{"kind":"Field","name":{"kind":"Name","value":"impactsSiteOfCarePaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPractice"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPracticeOther"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareTeamScopeOfPracticeWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPayments"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPaymentsOther"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesCareDeliveryWithClaimsBasedPaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaivers"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaiversOther"}},{"kind":"Field","name":{"kind":"Name","value":"modifiesQualityMeasurementsOrPaymentsViaWaiversWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiaries"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiariesOther"}},{"kind":"Field","name":{"kind":"Name","value":"impactsMedicaidOnlyBeneficiariesWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePayments"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePaymentsOther"}},{"kind":"Field","name":{"kind":"Name","value":"impactsHomeCommunityBasedServicePaymentsWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaivers"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaiversOther"}},{"kind":"Field","name":{"kind":"Name","value":"impactsManagedCareWaiversWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtection"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtectionOther"}},{"kind":"Field","name":{"kind":"Name","value":"offersPatientIncentivesSafeHarborProtectionWhyNot"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtection"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtectionOther"}},{"kind":"Field","name":{"kind":"Name","value":"offersExpensesRemunerationSafeHarborProtectionWhyNot"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"waiverInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"commonWaivers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetCategoriesOfActiveWaiversQuery, GetCategoriesOfActiveWaiversQueryVariables>;
 export const TypedGetCommonWaiverDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetCommonWaiver"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"commonWaiver"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"participationAgreementLanguageLink"}},{"kind":"Field","name":{"kind":"Name","value":"waiverType"}},{"kind":"Field","name":{"kind":"Name","value":"waiverFocus"}},{"kind":"Field","name":{"kind":"Name","value":"whatIsWaived"}},{"kind":"Field","name":{"kind":"Name","value":"hasStandardizationEffort"}},{"kind":"Field","name":{"kind":"Name","value":"hasClaimsDataOrRREGAnalysis"}},{"kind":"Field","name":{"kind":"Name","value":"isUsedInActiveModels"}}]}}]}}]} as unknown as DocumentNode<GetCommonWaiverQuery, GetCommonWaiverQueryVariables>;
 export const TypedGetModelPlanQuestionsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetModelPlanQuestions"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"basics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modelCategory"}},{"kind":"Field","name":{"kind":"Name","value":"additionalModelCategories"}},{"kind":"Field","name":{"kind":"Name","value":"cmsCenters"}},{"kind":"Field","name":{"kind":"Name","value":"cmmiGroups"}}]}},{"kind":"Field","name":{"kind":"Name","value":"generalCharacteristics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"isNewModel"}},{"kind":"Field","name":{"kind":"Name","value":"existingModel"}},{"kind":"Field","name":{"kind":"Name","value":"currentModelPlanID"}},{"kind":"Field","name":{"kind":"Name","value":"existingModelID"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModel"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelWhyHow"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelHow"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelWhich"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"links"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"existingModelID"}},{"kind":"Field","name":{"kind":"Name","value":"currentModelPlanID"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelOtherSpecify"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelOtherSelected"}},{"kind":"Field","name":{"kind":"Name","value":"resemblesExistingModelOtherOption"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPrecondition"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionWhich"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"links"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"existingModelID"}},{"kind":"Field","name":{"kind":"Name","value":"currentModelPlanID"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionOtherSpecify"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionOtherSelected"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionOtherOption"}},{"kind":"Field","name":{"kind":"Name","value":"participationInModelPreconditionWhyHow"}},{"kind":"Field","name":{"kind":"Name","value":"keyCharacteristics"}},{"kind":"Field","name":{"kind":"Name","value":"keyCharacteristicsOther"}},{"kind":"Field","name":{"kind":"Name","value":"collectPlanBids"}},{"kind":"Field","name":{"kind":"Name","value":"managePartCDEnrollment"}},{"kind":"Field","name":{"kind":"Name","value":"planContractUpdated"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargeted"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedTypes"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesStatesAndTerritories"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesRegionTypes"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedTypesOther"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedAppliedTo"}},{"kind":"Field","name":{"kind":"Name","value":"geographiesTargetedAppliedToOther"}},{"kind":"Field","name":{"kind":"Name","value":"waiversRequired"}},{"kind":"Field","name":{"kind":"Name","value":"waiversRequiredTypes"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"modelPlanCollection"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"EnumValue","value":"INCLUDE_ALL"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modelName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"existingModelCollection"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modelName"}}]}}]}}]} as unknown as DocumentNode<GetModelPlanQuestionsQuery, GetModelPlanQuestionsQueryVariables>;
 export const TypedGetWaiversDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetWaivers"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"questionnaires"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"waiverAssessmentSurvey"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"isEmptyWaiversConfirmed"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"waiverInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"commonWaivers"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"waiverType"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"isSuggested"}},{"kind":"Field","name":{"kind":"Name","value":"isAnswered"}},{"kind":"Field","name":{"kind":"Name","value":"willUseWaiver"}},{"kind":"Field","name":{"kind":"Name","value":"notUsingReason"}},{"kind":"Field","name":{"kind":"Name","value":"usingReason"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetWaiversQuery, GetWaiversQueryVariables>;

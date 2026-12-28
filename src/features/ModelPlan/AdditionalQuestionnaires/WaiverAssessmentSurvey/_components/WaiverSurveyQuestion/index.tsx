@@ -5,10 +5,12 @@ import {
   FormGroup,
   Label,
   Radio,
-  Select
+  Select,
+  TextInput
 } from '@trussworks/react-uswds';
+import { NotSelectedReason } from 'gql/generated/graphql';
 
-import TextAreaField from 'components/TextAreaField';
+import usePlanTranslation from 'hooks/usePlanTranslation';
 import {
   Bool,
   getKeys,
@@ -30,16 +32,31 @@ const WaiverSurveyQuestion = ({
   methods: ReturnType<typeof useForm<any>>;
   inputRef?: React.Ref<any>;
 }) => {
+  const waiverAssessmentSurveyConfig = usePlanTranslation(
+    'waiverAssessmentSurvey'
+  );
+
   const { control, setValue, watch } = methods;
   const { gqlField, childRelation } = questionConfig;
 
   const kebabName = convertCamelCaseToKebabCase(gqlField);
 
-  const yesChildConfig = childRelation?.[Bool.true]?.[0]?.();
-  const yesChildName = yesChildConfig?.gqlField || '';
+  const childOptionNoConfig = childRelation?.[Bool.false]?.[0]?.();
+  const childOptionNoName = childOptionNoConfig?.gqlField || '';
 
-  const noChildConfig = childRelation?.[Bool.false]?.[0]?.();
-  const noChildName = noChildConfig?.gqlField || '';
+  const childOptionNo = watch(childOptionNoName);
+
+  const childOptionOtherName =
+    childOptionNoConfig &&
+    isTranslationFieldPropertiesWithOptions(childOptionNoConfig) &&
+    childOptionNoConfig.optionsRelatedInfo?.[
+      'OTHER' as keyof typeof childOptionNoConfig.optionsRelatedInfo
+    ];
+
+  const childOptionOtherConfig =
+    waiverAssessmentSurveyConfig[
+      childOptionOtherName as keyof typeof waiverAssessmentSurveyConfig
+    ];
 
   return (
     <>
@@ -68,8 +85,19 @@ const WaiverSurveyQuestion = ({
                 shouldTouch: true
               });
 
-              if (noChildName && watch(noChildName) !== null) {
-                setValue(noChildName, null, {
+              if (childOptionNoName && watch(childOptionNoName) !== null) {
+                setValue(childOptionNoName, null, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                  shouldTouch: true
+                });
+              }
+
+              if (
+                childOptionOtherName &&
+                watch(childOptionOtherName) !== null
+              ) {
+                setValue(childOptionOtherName, null, {
                   shouldValidate: true,
                   shouldDirty: true,
                   shouldTouch: true
@@ -77,36 +105,7 @@ const WaiverSurveyQuestion = ({
               }
             }}
           />
-        </Fieldset>
 
-        {value && yesChildConfig && (
-          <FormGroup className="margin-left-4 margin-top-1">
-            <Label
-              htmlFor={convertCamelCaseToKebabCase(yesChildName)}
-              className="text-normal"
-            >
-              {yesChildConfig.label}
-            </Label>
-
-            <Controller
-              name={yesChildName}
-              control={control}
-              render={({ field: { ref: childRef, ...childField } }) => (
-                <TextAreaField
-                  {...childField}
-                  id={convertCamelCaseToKebabCase(yesChildName)}
-                  data-testid={convertCamelCaseToKebabCase(yesChildName)}
-                  maxLength={5000}
-                  className="height-card"
-                />
-              )}
-            />
-          </FormGroup>
-        )}
-      </div>
-
-      <div className="display-flex flex-column">
-        <Fieldset>
           <Radio
             id={`${kebabName}-false`}
             data-testid={`${kebabName}-false`}
@@ -128,48 +127,64 @@ const WaiverSurveyQuestion = ({
                 shouldDirty: true,
                 shouldTouch: true
               });
-
-              if (yesChildName && watch(yesChildName) !== '') {
-                setValue(yesChildName, '', {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                  shouldTouch: true
-                });
-              }
             }}
           />
         </Fieldset>
 
-        {value === false && noChildConfig && (
+        {value === false && childOptionNoConfig && (
           <FormGroup className="margin-left-4 margin-top-1">
             <Label
-              htmlFor={convertCamelCaseToKebabCase(noChildName)}
+              htmlFor={convertCamelCaseToKebabCase(childOptionNoName)}
               className="text-normal"
             >
-              {noChildConfig.label}
+              {childOptionNoConfig.label}
             </Label>
 
+            <p
+              className="text-base margin-y-1"
+              id={`${convertCamelCaseToKebabCase(childOptionNoName)}-help`}
+            >
+              {childOptionNoConfig.sublabel}
+            </p>
+
             <Controller
-              name={noChildName}
+              name={childOptionNoName}
               control={control}
               render={({ field: { ref: childRef, ...childField } }) => {
                 const selectOptions = isTranslationFieldPropertiesWithOptions(
-                  noChildConfig
+                  childOptionNoConfig
                 )
-                  ? noChildConfig.options
+                  ? childOptionNoConfig.options
                   : {};
 
                 return (
                   <Select
                     {...childField}
-                    id={convertCamelCaseToKebabCase(noChildName)}
+                    inputRef={childRef}
+                    id={convertCamelCaseToKebabCase(childOptionNoName)}
+                    aria-describedby={
+                      childOptionNoConfig.sublabel
+                        ? `${convertCamelCaseToKebabCase(childOptionNoName)}-help`
+                        : undefined
+                    }
                     value={childField.value || 'default'}
                     onChange={e => {
                       const selectedVal = e.target.value;
 
                       childField.onChange(
-                        selectedVal === 'default' ? '' : selectedVal
+                        selectedVal === 'default' ? null : selectedVal
                       );
+
+                      if (
+                        childOptionOtherName &&
+                        watch(childOptionOtherName) !== null
+                      ) {
+                        setValue(childOptionOtherName, null, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                          shouldTouch: true
+                        });
+                      }
                     }}
                   >
                     <option value="default">- Select -</option>
@@ -189,6 +204,36 @@ const WaiverSurveyQuestion = ({
             />
           </FormGroup>
         )}
+
+        {value === false &&
+          childOptionNo === NotSelectedReason.OTHER &&
+          childOptionOtherName && (
+            <FormGroup className="margin-left-4 margin-top-2">
+              <Label
+                htmlFor={convertCamelCaseToKebabCase(childOptionOtherName)}
+                className="text-normal"
+              >
+                {childOptionOtherConfig.label}
+              </Label>
+
+              <Controller
+                name={childOptionOtherName}
+                control={control}
+                render={({ field: { ref: childRef, ...childField } }) => (
+                  <TextInput
+                    {...childField}
+                    inputRef={childRef}
+                    id={convertCamelCaseToKebabCase(childOptionOtherName)}
+                    data-testid={convertCamelCaseToKebabCase(
+                      childOptionOtherName
+                    )}
+                    type="text"
+                    value={childField.value ?? ''}
+                  />
+                )}
+              />
+            </FormGroup>
+          )}
       </div>
     </>
   );
