@@ -112,14 +112,14 @@ const RequestStatusFunnelCard = ({
                     dataKey="spacer"
                     stackId="funnel"
                     fill="transparent"
-                    barSize={44}
+                    barSize={45}
                     isAnimationActive={false}
                   />
                   <Bar
                     dataKey="count"
                     stackId="funnel"
                     fill="#008480"
-                    barSize={44}
+                    barSize={45}
                     isAnimationActive={false}
                   />
                 </BarChart>
