@@ -21,6 +21,7 @@ import {
 } from 'gql/generated/graphql';
 
 import Alert from 'components/Alert';
+import AutoLinkedText from 'components/AutoLinkedText';
 import CollapsableLink from 'components/CollapsableLink';
 import {
   DescriptionDefinition,
@@ -520,7 +521,7 @@ const CtatTicketDetails = ({
         label={contractAssistanceT('describeHelpNeeded.label')}
         definition={
           ticket.describeHelpNeeded?.trim() ? (
-            ticket.describeHelpNeeded
+            <AutoLinkedText text={ticket.describeHelpNeeded} />
           ) : (
             <EmptyValue>
               {contractAssistanceMiscT('ctatViewPanel.empty.noNotes')}

@@ -54,7 +54,7 @@ const ExternalLink = ({
         <Link
           href={href}
           aria-label={
-            toEchimp ? externalT('continueEchimp') : externalT('continueButton')
+            toEchimp ? externalT('continueEchimp') : externalT('leave')
           }
           target="_blank"
           rel="noopener noreferrer"
