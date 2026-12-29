@@ -975,22 +975,6 @@ type ReportAProblemInput struct {
 	SeverityOther         *string                 `json:"severityOther,omitempty"`
 }
 
-// RequestStatusFunnel contains the four counts that power the UI funnel component
-// `newCount` is the count of ALL requests submitted in a given timeframe
-// `assignedCount` is the count of requests in `ASSIGNED`, `IN PROGRESS`, `CLOSED` statuses
-// `inProgressCount` is the count of requests in `IN PROGRESS`, `CLOSED` statuses
-// `closedCount` is the count of requests in `CLOSED` status
-type RequestStatusFunnel struct {
-	// Start of the selected period, or the earliest matching submission for All Time. Null when All Time has no matches.
-	PeriodStartDate *time.Time `json:"periodStartDate,omitempty"`
-	// End of the period, when these counts were queried.
-	PeriodEndDate   time.Time `json:"periodEndDate"`
-	NewCount        int       `json:"newCount"`
-	AssignedCount   int       `json:"assignedCount"`
-	InProgressCount int       `json:"inProgressCount"`
-	ClosedCount     int       `json:"closedCount"`
-}
-
 type RequestsOverTime struct {
 	Granularity models.CTATRequestsOverTimeGranularity `json:"granularity"`
 	Data        []*RequestsOverTimeData                `json:"data"`

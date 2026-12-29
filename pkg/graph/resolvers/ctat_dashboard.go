@@ -25,7 +25,7 @@ func RequestsOverTime(ctx context.Context, store *storage.Store, input *models.C
 	return &model.RequestsOverTime{Granularity: bucketGranularity, Data: data}, nil
 }
 
-func RequestStatusFunnelView(ctx context.Context, store *storage.Store, input *models.CTATDashboardFilter) (*model.RequestStatusFunnel, error) {
+func RequestStatusFunnelView(ctx context.Context, store *storage.Store, input *models.CTATDashboardFilter) (*models.RequestStatusFunnel, error) {
 	startAt := ctatDashboardStartAt(input)
 	funnel, err := storage.CTATDashboardRequestStatusFunnel(store, input, startAt)
 	if err != nil {

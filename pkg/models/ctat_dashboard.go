@@ -1,6 +1,8 @@
 package models
 
 import (
+	"time"
+
 	"github.com/google/uuid"
 )
 
@@ -54,4 +56,19 @@ type CTATDashboardFilter struct {
 type CTATDashboardCMMIGroupFilter struct {
 	Group     CTATCMMIGroupOption      `json:"group"`
 	Divisions []CTATCMMIDivisionOption `json:"divisions"`
+}
+
+// RequestStatusFunnel contains cumulative counts for CTAT requests submitted in a period.
+// The counts correspond to all new requests, then those currently assigned or later,
+// in progress or later, and closed.
+type RequestStatusFunnel struct {
+	// PeriodStartDate is the selected period start, or the earliest matching submission
+	// for All Time. It is nil when All Time has no matching requests.
+	PeriodStartDate *time.Time `json:"periodStartDate,omitempty" db:"period_start_date"`
+	// PeriodEndDate is the time at which the counts were queried.
+	PeriodEndDate   time.Time `json:"periodEndDate" db:"period_end_date"`
+	NewCount        int       `json:"newCount" db:"new_count"`
+	AssignedCount   int       `json:"assignedCount" db:"assigned_count"`
+	InProgressCount int       `json:"inProgressCount" db:"in_progress_count"`
+	ClosedCount     int       `json:"closedCount" db:"closed_count"`
 }

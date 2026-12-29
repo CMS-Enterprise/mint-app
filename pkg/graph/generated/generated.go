@@ -3590,7 +3590,7 @@ type QueryResolver interface {
 	NdaInfo(ctx context.Context) (*model.NDAInfo, error)
 	CurrentBacklogSize(ctx context.Context, input *models.CTATDashboardFilter) (bool, error)
 	RequestsOverTime(ctx context.Context, input *models.CTATDashboardFilter) (*model.RequestsOverTime, error)
-	RequestStatusFunnelView(ctx context.Context, input *models.CTATDashboardFilter) (*model.RequestStatusFunnel, error)
+	RequestStatusFunnelView(ctx context.Context, input *models.CTATDashboardFilter) (*models.RequestStatusFunnel, error)
 	Discussions(ctx context.Context, ticketID uuid.UUID) ([]*models.CTATDiscussion, error)
 	CtatRequest(ctx context.Context, id uuid.UUID) (*models.CTATRequest, error)
 	CtatRequestsRequester(ctx context.Context) (*models.CTATRequestsTableDataRequester, error)
@@ -90112,11 +90112,11 @@ func (ec *executionContext) _Query_requestStatusFunnelView(ctx context.Context, 
 			directive1 := func(ctx context.Context) (any, error) {
 				role, err := ec.unmarshalNRole2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRole(ctx, "MINT_ASSESSMENT")
 				if err != nil {
-					var zeroVal *model.RequestStatusFunnel
+					var zeroVal *models.RequestStatusFunnel
 					return zeroVal, err
 				}
 				if ec.Directives.HasRole == nil {
-					var zeroVal *model.RequestStatusFunnel
+					var zeroVal *models.RequestStatusFunnel
 					return zeroVal, errors.New("directive hasRole is not implemented")
 				}
 				return ec.Directives.HasRole(ctx, nil, directive0, role)
@@ -90125,8 +90125,8 @@ func (ec *executionContext) _Query_requestStatusFunnelView(ctx context.Context, 
 			next = directive1
 			return next
 		},
-		func(ctx context.Context, selections ast.SelectionSet, v *model.RequestStatusFunnel) graphql.Marshaler {
-			return ec.marshalNRequestStatusFunnel2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestStatusFunnel(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *models.RequestStatusFunnel) graphql.Marshaler {
+			return ec.marshalNRequestStatusFunnel2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐRequestStatusFunnel(ctx, selections, v)
 		},
 		true,
 		true,
@@ -92522,7 +92522,7 @@ func (ec *executionContext) fieldContext_Questionnaires_waiverAssessmentSurvey(_
 	return fc, nil
 }
 
-func (ec *executionContext) _RequestStatusFunnel_periodStartDate(ctx context.Context, field graphql.CollectedField, obj *model.RequestStatusFunnel) (ret graphql.Marshaler) {
+func (ec *executionContext) _RequestStatusFunnel_periodStartDate(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
@@ -92545,7 +92545,7 @@ func (ec *executionContext) fieldContext_RequestStatusFunnel_periodStartDate(_ c
 	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Time")
 }
 
-func (ec *executionContext) _RequestStatusFunnel_periodEndDate(ctx context.Context, field graphql.CollectedField, obj *model.RequestStatusFunnel) (ret graphql.Marshaler) {
+func (ec *executionContext) _RequestStatusFunnel_periodEndDate(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
@@ -92568,7 +92568,7 @@ func (ec *executionContext) fieldContext_RequestStatusFunnel_periodEndDate(_ con
 	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Time")
 }
 
-func (ec *executionContext) _RequestStatusFunnel_newCount(ctx context.Context, field graphql.CollectedField, obj *model.RequestStatusFunnel) (ret graphql.Marshaler) {
+func (ec *executionContext) _RequestStatusFunnel_newCount(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
@@ -92591,7 +92591,7 @@ func (ec *executionContext) fieldContext_RequestStatusFunnel_newCount(_ context.
 	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Int")
 }
 
-func (ec *executionContext) _RequestStatusFunnel_assignedCount(ctx context.Context, field graphql.CollectedField, obj *model.RequestStatusFunnel) (ret graphql.Marshaler) {
+func (ec *executionContext) _RequestStatusFunnel_assignedCount(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
@@ -92614,7 +92614,7 @@ func (ec *executionContext) fieldContext_RequestStatusFunnel_assignedCount(_ con
 	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Int")
 }
 
-func (ec *executionContext) _RequestStatusFunnel_inProgressCount(ctx context.Context, field graphql.CollectedField, obj *model.RequestStatusFunnel) (ret graphql.Marshaler) {
+func (ec *executionContext) _RequestStatusFunnel_inProgressCount(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
@@ -92637,7 +92637,7 @@ func (ec *executionContext) fieldContext_RequestStatusFunnel_inProgressCount(_ c
 	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Int")
 }
 
-func (ec *executionContext) _RequestStatusFunnel_closedCount(ctx context.Context, field graphql.CollectedField, obj *model.RequestStatusFunnel) (ret graphql.Marshaler) {
+func (ec *executionContext) _RequestStatusFunnel_closedCount(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
@@ -126056,7 +126056,7 @@ func (ec *executionContext) _Questionnaires(ctx context.Context, sel ast.Selecti
 
 var requestStatusFunnelImplementors = []string{"RequestStatusFunnel"}
 
-func (ec *executionContext) _RequestStatusFunnel(ctx context.Context, sel ast.SelectionSet, obj *model.RequestStatusFunnel) graphql.Marshaler {
+func (ec *executionContext) _RequestStatusFunnel(ctx context.Context, sel ast.SelectionSet, obj *models.RequestStatusFunnel) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, requestStatusFunnelImplementors)
 
 	out := graphql.NewFieldSet(fields)
@@ -134088,7 +134088,7 @@ func (ec *executionContext) unmarshalNReportAProblemInput2githubᚗcomᚋcmsᚑe
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNRequestStatusFunnel2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestStatusFunnel(ctx context.Context, sel ast.SelectionSet, v *model.RequestStatusFunnel) graphql.Marshaler {
+func (ec *executionContext) marshalNRequestStatusFunnel2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐRequestStatusFunnel(ctx context.Context, sel ast.SelectionSet, v *models.RequestStatusFunnel) graphql.Marshaler {
 	if v == nil {
 		graphql.AddInvalidNullError(ctx, "RequestStatusFunnel!")
 		return graphql.Null
