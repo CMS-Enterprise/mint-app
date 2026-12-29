@@ -67,7 +67,7 @@ const routes = {
     '/iddoc': 'Operations, evaluation, and learning - IDDOC',
     '/iddoc-testing': 'Operations, evaluation, and learning - IDDOC Testing',
     '/iddoc-monitoring':
-      'Operations, evaluation, and learning - IDDOC Monitoring',
+      'Operations, evaluation, and learning - IDDOC monitoring',
     '/performance': 'Operations, evaluation, and learning - Performance',
     '/evaluation': 'Operations, evaluation, and learning - Evaluation',
     '/ccw-and-quality':

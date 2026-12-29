@@ -312,8 +312,8 @@ export const payments: TranslationPayments = {
     order: 1.14,
     hideRelatedQuestionAlert: true,
     options: {
-      CLAIMS_BASED_PAYMENTS: 'Claims-Based Payments',
-      NON_CLAIMS_BASED_PAYMENTS: 'Non-Claims-Based Payments',
+      CLAIMS_BASED_PAYMENTS: 'Claims-based payments',
+      NON_CLAIMS_BASED_PAYMENTS: 'Non-claims-based payments',
       GRANTS: 'Grants'
     },
     childRelation: {
@@ -1376,8 +1376,8 @@ export const paymentsMisc = {
     'Make sure your contractor is aware of the Electronic File Transfer process if they’re connected to the Baltimore Data Center (BDC).',
   beneficaryCostSharingQuestions: 'Beneficiary cost-sharing questions',
   nonClaimsBasedPaymentQuestion: 'Non-claims-based payment questions',
-  claims: 'Claims-Based Payments',
-  nonClaims: 'Non-Claims-Based Payments',
+  claims: 'Claims-based payments',
+  nonClaims: 'Non-claims-based payments',
   beneficiaryCostSharing: 'Beneficiary cost-sharing',
   grants: 'Grants',
   continueToITSolutions: 'Continue to operational solutions tracker'

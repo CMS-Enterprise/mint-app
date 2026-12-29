@@ -390,7 +390,7 @@ export const mtoMilestone: TranslationMTOMilestoneCustom = {
     gqlField: 'mtoCategoryID',
     goField: 'MTOCategoryID',
     dbField: 'mto_category_id',
-    label: 'MTO Category ID',
+    label: 'MTO category ID',
     exportLabel: 'Category',
     dataType: TranslationDataType.UUID,
     formType: TranslationFormType.TEXT,

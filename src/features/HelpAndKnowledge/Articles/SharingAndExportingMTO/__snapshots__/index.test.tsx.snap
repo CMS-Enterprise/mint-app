@@ -224,7 +224,7 @@ To share, complete the following fields in the form:
                   Click “Share” or “Export”
                 </h3>
                 <p>
-                  If you have chosen to share your content, click the button labeled “Share”. From the Share screen, you may also choose to click the button labeled “Copy link to Read View”. This will copy a link to your MTO content to your clipboard, allowing you to paste that link in other situations such as email, Slack, or another chat tool. If you have chosen to export, click the button labeled “Export”. If at any time you change your mind, you may click the “Cancel” button or the X icon in the top right corner to close the pop-up without sharing or exporting.
+                  If you have chosen to share your content, click the button labeled “Share”. From the Share screen, you may also choose to click the button labeled “Copy link to read view”. This will copy a link to your MTO content to your clipboard, allowing you to paste that link in other situations such as email, Slack, or another chat tool. If you have chosen to export, click the button labeled “Export”. If at any time you change your mind, you may click the “Cancel” button or the X icon in the top right corner to close the pop-up without sharing or exporting.
                 </p>
               </li>
             </ol>
@@ -286,15 +286,15 @@ To share, complete the following fields in the form:
                   Click the “Share or export” button
                 </h3>
                 <p>
-                  From the Read View of your model, click the button labeled “Share or export”. You can find it below the header area on the right side of the filter bar, next to the button labeled “Filter”.
+                  From the read view of your model, click the button labeled “Share or export”. You can find it below the header area on the right side of the filter bar, next to the button labeled “Filter”.
                 </p>
                 <img
-                  alt="A screenshot of the Read View header area for a model, showing various actions including the ability to share or export"
+                  alt="A screenshot of the read view header area for a model, showing various actions including the ability to share or export"
                   class="border-1px border-gray-10 radius-md shadow-2"
                   src="/src/assets/images/32_read_view_model_header.png"
                 />
                 <p>
-                  Image caption: A screenshot of the Read View header area for a model, showing various actions including the ability to share or export.
+                  Image caption: A screenshot of the read view header area for a model, showing various actions including the ability to share or export.
                 </p>
               </li>
               <li
@@ -394,7 +394,7 @@ To share, complete the following fields in the form:
                   Click “Share” or “Export”
                 </h3>
                 <p>
-                  If you have chosen to share your content, click the button labeled “Share”. From the Share screen, you may also choose to click the button labeled “Copy link to Read View”. This will copy a link to your MTO content to your clipboard, allowing you to paste that link in other situations such as email, Slack, or another chat tool. If you have chosen to export, click the button labeled “Export”. If at any time you change your mind, you may click the “Cancel” button or the X icon in the top right corner to close the pop-up without sharing or exporting.
+                  If you have chosen to share your content, click the button labeled “Share”. From the Share screen, you may also choose to click the button labeled “Copy link to read view”. This will copy a link to your MTO content to your clipboard, allowing you to paste that link in other situations such as email, Slack, or another chat tool. If you have chosen to export, click the button labeled “Export”. If at any time you change your mind, you may click the “Cancel” button or the X icon in the top right corner to close the pop-up without sharing or exporting.
                 </p>
               </li>
             </ol>

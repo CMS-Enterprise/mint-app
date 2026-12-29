@@ -399,7 +399,7 @@ exports[`Basics overview page > renders without errors and matches snapshot 1`] 
               for="ModelType-testInterventions"
               id="label-ModelType-testInterventions"
             >
-              Test Interventions
+              Test interventions
             </label>
             <textarea
               aria-labelledby="label-ModelType-testInterventions hint-ModelType-testInterventions"

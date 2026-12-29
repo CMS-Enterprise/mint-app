@@ -76,7 +76,7 @@ export const tables: Record<TableName, Omit<EnumTranslation, '__typename'>> = {
     groupedName: 'Operational solutions and implementation status tracker'
   },
   [TableName.POSSIBLE_OPERATIONAL_SOLUTION_CONTACT]: {
-    generalName: 'Possible Operational Solution Contact'
+    generalName: 'Possible operational solution contact'
   },
   [TableName.TAG]: { generalName: 'Tags' },
   [TableName.TRANSLATED_AUDIT]: { generalName: 'Translated audits' },
@@ -153,7 +153,7 @@ export const tables: Record<TableName, Omit<EnumTranslation, '__typename'>> = {
   },
   [TableName.MODEL_PLAN_MTO_TEMPLATE_LINK]: {
     generalName: 'Model plan MTO template link',
-    groupedName: 'Model to Operations'
+    groupedName: 'Model to operations'
   }
 };
 

@@ -15,7 +15,7 @@ const iddocQuestionnaireStatus: Record<
   IddocQuestionnaireTaskListStatus,
   string
 > = {
-  [IddocQuestionnaireTaskListStatus.NOT_NEEDED]: 'Not Needed',
+  [IddocQuestionnaireTaskListStatus.NOT_NEEDED]: 'Not needed',
   [IddocQuestionnaireTaskListStatus.READY]: 'Ready to start',
   [IddocQuestionnaireTaskListStatus.IN_PROGRESS]: 'In progress',
   [IddocQuestionnaireTaskListStatus.COMPLETE]: 'Complete'

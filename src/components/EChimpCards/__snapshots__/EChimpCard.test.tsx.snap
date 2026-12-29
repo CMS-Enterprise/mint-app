@@ -61,7 +61,7 @@ exports[`EChimpCard > renders without errors 1`] = `
           <p
             class="text-bold"
           >
-            CR Status
+            CR status
           </p>
           <p>
             Open
@@ -73,7 +73,7 @@ exports[`EChimpCard > renders without errors 1`] = `
           <p
             class="text-bold"
           >
-            Implementation Date
+            Implementation date
           </p>
           <p>
             2022-07-30T05:00:00Z

@@ -15,6 +15,8 @@ func (suite *ResolverSuite) TestUserNotificationPreferencesGetByUserID() {
 	suite.EqualValues(models.DefaultUserNotificationPreferencesFlags(), pref.NewDiscussionReply)
 	suite.EqualValues(models.DefaultUserNotificationPreferencesFlags(), pref.ModelPlanShared)
 	suite.EqualValues(models.UserNotificationPreferenceFlags(nil), pref.IncorrectModelStatus)
+	// Users are opted out of the weekly digest by default
+	suite.Empty(pref.WeeklyDigestComplete)
 }
 
 func (suite *ResolverSuite) TestUserNotificationPreferencesUpdate() {
@@ -23,6 +25,7 @@ func (suite *ResolverSuite) TestUserNotificationPreferencesUpdate() {
 	suite.NoError(err)
 	suite.NotNil(pref)
 	inAppOnly := models.UserNotificationPreferenceFlags{models.UserNotificationPreferenceInApp}
+	emailOnly := models.UserNotificationPreferenceFlags{models.UserNotificationPreferenceEmail}
 	changes := map[string]interface{}{
 		"dailyDigestComplete":     inAppOnly,
 		"addedAsCollaborator":     inAppOnly,
@@ -31,6 +34,7 @@ func (suite *ResolverSuite) TestUserNotificationPreferencesUpdate() {
 		"newDiscussionReply":      inAppOnly,
 		"modelPlanShared":         nil,
 		"incorrectModelStatus":    inAppOnly,
+		"weeklyDigestComplete":    emailOnly,
 	}
 	updatedPref, err := UserNotificationPreferencesUpdate(suite.testConfigs.Context, suite.testConfigs.Logger, suite.testConfigs.Principal, suite.testConfigs.Store, changes)
 	suite.NoError(err)
@@ -43,6 +47,7 @@ func (suite *ResolverSuite) TestUserNotificationPreferencesUpdate() {
 	suite.EqualValues(inAppOnly, updatedPref.NewDiscussionReply)
 	suite.EqualValues(models.UserNotificationPreferenceFlags(nil), updatedPref.ModelPlanShared)
 	suite.EqualValues(inAppOnly, updatedPref.IncorrectModelStatus)
+	suite.EqualValues(emailOnly, updatedPref.WeeklyDigestComplete)
 
 	// Ensure a nil reference evaluates correctly
 	suite.False(updatedPref.ModelPlanShared.InApp())

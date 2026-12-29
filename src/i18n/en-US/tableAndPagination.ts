@@ -3,7 +3,7 @@ const tableAndPagination = {
     previous: 'Previous',
     next: 'Next'
   },
-  search: 'Search Table',
+  search: 'Search table',
   results: {
     noResults: 'No results found',
     results: 'Showing {{currentPage}}-{{pageRange}} of {{rows}} results ',

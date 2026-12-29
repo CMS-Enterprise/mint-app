@@ -51,6 +51,7 @@ const mockNotificationSettingsWithInApp: MockedResponse<
             __typename: 'UserNotificationPreferences',
             id: 'pref-123',
             dailyDigestComplete: [],
+            weeklyDigestComplete: [],
             modelFollowerUpdate: [
               UserNotificationPreferenceFlag.IN_APP,
               UserNotificationPreferenceFlag.EMAIL
@@ -104,6 +105,7 @@ const mockNotificationSettingsWithoutInApp: MockedResponse<
             __typename: 'UserNotificationPreferences',
             id: 'pref-123',
             dailyDigestComplete: [],
+            weeklyDigestComplete: [],
             modelFollowerUpdate: [
               UserNotificationPreferenceFlag.IN_APP,
               UserNotificationPreferenceFlag.EMAIL
@@ -154,6 +156,7 @@ const mockNotificationSettingsEmpty: MockedResponse<
             __typename: 'UserNotificationPreferences',
             id: 'pref-123',
             dailyDigestComplete: [],
+            weeklyDigestComplete: [],
             modelFollowerUpdate: [
               UserNotificationPreferenceFlag.IN_APP,
               UserNotificationPreferenceFlag.EMAIL

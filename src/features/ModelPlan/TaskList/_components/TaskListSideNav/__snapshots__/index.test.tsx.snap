@@ -16,7 +16,7 @@ exports[`The TaskListSideNavActions > matches snapshot 1`] = `
       data-discover="true"
       href="/models/ce3405a0-3399-4e3a-88d7-3cfc613d2905/read-view"
     >
-      Switch to the Read View for this Model Plan
+      Switch to the read view for this Model Plan
     </a>
     <div
       class="flex-align-self-center margin-y-2"
@@ -35,7 +35,7 @@ exports[`The TaskListSideNavActions > matches snapshot 1`] = `
       <h4
         class="margin-bottom-1"
       >
-        Related Content
+        Related content
       </h4>
       <div
         class="margin-bottom-1"
