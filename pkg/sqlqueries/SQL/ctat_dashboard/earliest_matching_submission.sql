@@ -1,4 +1,7 @@
--- NOTE) Keep the division, model, and contract type filters in sync with requests_over_time_buckets.sql.
+-- NOTE) Keep the division, model, and contract type filters in sync across these queries.
+-- - earliest_matching_submission.sql
+-- - requests_over_time_buckets.sql
+-- - request_status_funnel.sql
 SELECT MIN(request.created_dts) AS earliest_submitted_dts
 FROM ctat_request AS request
 WHERE (

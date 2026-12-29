@@ -1,4 +1,7 @@
--- NOTE) Keep the division, model, and contract type filters in sync with requests_over_time_buckets.sql.
+-- NOTE) Keep the division, model, and contract type filters in sync across these queries.
+-- - earliest_matching_submission.sql
+-- - requests_over_time_buckets.sql
+-- - request_status_funnel.sql
 -- start_at is NULL for ALL_TIME.
 WITH filtered_requests AS (
     SELECT request.status
