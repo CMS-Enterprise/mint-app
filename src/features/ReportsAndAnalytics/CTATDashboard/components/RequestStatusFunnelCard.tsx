@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGetCtatRequestStatusFunnelQuery } from 'gql/generated/graphql';
 import { DateTime } from 'luxon';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
 import ChartDescriptionPopOver from './ChartDescriptionPopOver';
 import { DashboardFilters } from './filters';
@@ -19,6 +20,26 @@ const RequestStatusFunnelCard = ({
     variables: { input: filters }
   });
   const result = data?.requestStatusFunnelView;
+  const chartData = result
+    ? [
+        { stage: t('requestStatusFunnel.stages.new'), count: result.newCount },
+        {
+          stage: t('requestStatusFunnel.stages.assigned'),
+          count: result.assignedCount
+        },
+        {
+          stage: t('requestStatusFunnel.stages.inProgress'),
+          count: result.inProgressCount
+        },
+        {
+          stage: t('requestStatusFunnel.stages.closed'),
+          count: result.closedCount
+        }
+      ].map(stage => ({
+        ...stage,
+        spacer: Math.max(0, (result.newCount - stage.count) / 2)
+      }))
+    : [];
 
   return (
     <section
@@ -69,6 +90,40 @@ const RequestStatusFunnelCard = ({
                   <dd>{result.closedCount}</dd>
                 </div>
               </dl>
+            </div>
+            <div className="ctat-dashboard__funnel-chart" aria-hidden="true">
+              <ResponsiveContainer width="100%" height={262}>
+                <BarChart
+                  layout="vertical"
+                  data={chartData}
+                  margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+                >
+                  <XAxis type="number" domain={[0, result.newCount]} hide />
+                  <YAxis
+                    type="category"
+                    dataKey="stage"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: '#454b56', fontSize: 16 }}
+                    tickMargin={12}
+                    width={125}
+                  />
+                  <Bar
+                    dataKey="spacer"
+                    stackId="funnel"
+                    fill="transparent"
+                    barSize={44}
+                    isAnimationActive={false}
+                  />
+                  <Bar
+                    dataKey="count"
+                    stackId="funnel"
+                    fill="#008480"
+                    barSize={44}
+                    isAnimationActive={false}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
         )}

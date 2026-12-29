@@ -814,7 +814,13 @@ const ctatDashboard = {
     totalNewRequests: 'Total new requests',
     numberAssigned: 'Number assigned',
     numberInProgress: 'Number in progress',
-    numberClosed: 'Number closed'
+    numberClosed: 'Number closed',
+    stages: {
+      new: 'New',
+      assigned: 'Assigned',
+      inProgress: 'In progress',
+      closed: 'Closed'
+    }
   }
 };
 
