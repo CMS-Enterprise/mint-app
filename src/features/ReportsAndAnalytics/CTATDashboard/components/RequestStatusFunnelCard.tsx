@@ -1,0 +1,43 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { useGetCtatRequestStatusFunnelQuery } from 'gql/generated/graphql';
+
+import ChartDescriptionPopOver from './ChartDescriptionPopOver';
+import { DashboardFilters } from './filters';
+
+const RequestStatusFunnelCard = ({
+  filters
+}: {
+  filters: DashboardFilters;
+}) => {
+  const { t } = useTranslation('ctatDashboard');
+  const { data, loading, error } = useGetCtatRequestStatusFunnelQuery({
+    variables: { input: filters }
+  });
+  const result = data?.requestStatusFunnelView;
+
+  return (
+    <section
+      className="ctat-dashboard__chart-card"
+      aria-labelledby="ctat-request-status-funnel-title"
+    >
+      <div className="ctat-dashboard__chart-header">
+        <h4 id="ctat-request-status-funnel-title" className="text-base">
+          {t('requestStatusFunnel.title')}
+        </h4>
+        <ChartDescriptionPopOver
+          bodyText={t('requestStatusFunnel.description')}
+        />
+      </div>
+      <div className="ctat-dashboard__chart-body">
+        {loading && <p role="status">{t('requestStatusFunnel.loading')}</p>}
+        {error && <p role="alert">{t('requestStatusFunnel.error')}</p>}
+        {!loading && !error && result?.newCount === 0 && (
+          <p>{t('requestStatusFunnel.noData')}</p>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default RequestStatusFunnelCard;

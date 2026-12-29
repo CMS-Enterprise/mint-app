@@ -143,6 +143,11 @@
     margin-bottom: 2rem;
   }
 
+  &__chart-description-modal.mint-modal__content {
+    width: min(480px, calc(100vw - 2rem)) !important;
+    min-height: 290px;
+  }
+
   &__chart-header {
     align-items: center;
     border-bottom: 1px solid #dfe1e2;

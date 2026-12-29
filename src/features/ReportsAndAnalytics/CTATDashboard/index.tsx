@@ -24,6 +24,7 @@ import {
   getDashboardFilterTags
 } from './components/filters';
 import RequestsOverTimeChart from './components/RequestsOverTimeChart';
+import RequestStatusFunnelCard from './components/RequestStatusFunnelCard';
 
 import './index.scss';
 
@@ -178,6 +179,7 @@ const CTATDashboard = () => {
             className="margin-top-4"
           >
             <RequestsOverTimeChart filters={filters} />
+            <RequestStatusFunnelCard filters={filters} />
           </section>
         )}
       </GridContainer>

@@ -802,6 +802,14 @@ const ctatDashboard = {
       MONTH: 'Month of',
       YEAR: 'Year'
     }
+  },
+  requestStatusFunnel: {
+    title: 'Request status: funnel view',
+    description:
+      'This conversion funnel chart depicts the number of new requests submitted in a certain period of time and how many of those were converted to “Assigned”, “In progress”, and “Closed” statuses during the time frame.',
+    loading: 'Loading request status funnel…',
+    error: 'Unable to load request status funnel.',
+    noData: 'No data'
   }
 };
 
