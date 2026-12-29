@@ -1,0 +1,41 @@
+meta {
+  name: Get CTAT Dashboard Request Status Funnel
+  type: graphql
+  seq: 9
+}
+
+post {
+  url: {{url}}
+  body: graphql
+  auth: apikey
+}
+
+auth:apikey {
+  key: Authorization
+  value: Local {"EUAID":"{{EUAID}}","jobCodes":{{jobCodes}},"favorLocalAuth":true}
+  placement: header
+}
+
+body:graphql {
+  query requestStatusFunnelView($input: CTATDashboardFilter) {
+    requestStatusFunnelView(input: $input) {
+      newCount
+      assignedCount
+      inProgressCount
+      closedCount
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "input": {
+      "dateFilter": "ALL_TIME"
+    }
+  }
+}
+
+vars:pre-request {
+  EUAID: ADMI
+  jobCodes: ["MINT_ASSESSMENT_NONPROD"]
+}
