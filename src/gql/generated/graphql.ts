@@ -5700,6 +5700,13 @@ export enum ReportAProblemSeverity {
   PREVENTED_TASK = 'PREVENTED_TASK'
 }
 
+/**
+ * RequestStatusFunnel contains the four counts that power the UI funnel component
+ * `newCount` is the count of ALL requests submitted in a given timeframe
+ * `assignedCount` is the count of requests in `ASSIGNED`, `IN PROGRESS`, `CLOSED` statuses
+ * `inProgressCount` is the count of requests in `IN PROGRESS`, `CLOSED` statuses
+ * `closedCount` is the count of requests in `CLOSED` status
+ */
 export type RequestStatusFunnel = {
   __typename: 'RequestStatusFunnel';
   assignedCount: Scalars['Int']['output'];
