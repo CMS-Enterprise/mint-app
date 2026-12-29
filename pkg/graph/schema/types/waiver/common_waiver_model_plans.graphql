@@ -1,0 +1,36 @@
+"""
+CommonWaiverModelPlans wraps the model plans that will use a common waiver.
+The model plans are fetched once, and the fields below split them into status groups.
+Archived model plans are excluded, and every list is sorted by model name.
+"""
+type CommonWaiverModelPlans {
+  commonWaiverID: UUID!
+  """
+  All model plans that will use this waiver
+  """
+  modelPlans: [ModelPlan!]!
+  """
+  Model plans with a status before ACTIVE
+  """
+  inDevelopment: [ModelPlan!]!
+  """
+  Model plans with an ACTIVE status
+  """
+  active: [ModelPlan!]!
+  """
+  Model plans with an ENDED status
+  """
+  ended: [ModelPlan!]!
+  """
+  True when at least one ACTIVE model plan will use this waiver
+  """
+  usedInActiveModels: Boolean!
+}
+
+extend type Query {
+  """
+  Fetch the model plans that will use a Common Waiver
+  """
+  commonWaiverModelPlans(commonWaiverID: UUID!): CommonWaiverModelPlans!
+    @hasAnyRole(roles: [MINT_USER, MINT_MAC])
+}

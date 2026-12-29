@@ -35,6 +35,9 @@ var modelPlanGetByIDLoaderSQL string
 //go:embed SQL/model_plan/get_by_ctat_request_id_LOADER.sql
 var modelPlanGetByCTATRequestIDLoaderSQL string
 
+//go:embed SQL/model_plan/get_by_common_waiver_id_LOADER.sql
+var modelPlanGetByCommonWaiverIDLoaderSQL string
+
 //go:embed SQL/model_plan/get_by_mto_common_solution_key.sql
 var modelPlanGetByMTOCommonSolutionKeySQL string
 
@@ -62,6 +65,7 @@ type modelPlanScripts struct {
 	CollectionWhereNewlyCreated      string
 	GetByIDLoader                    string
 	GetByCTATRequestIDLoader         string
+	GetByCommonWaiverIDLoader        string
 	GetByMTOSolutionKeyLoader        string
 	GetByComponentGroupLoader        string
 	CollectionWhereFavoritedByUserID string
@@ -82,6 +86,7 @@ var ModelPlan = modelPlanScripts{
 	CollectionWhereNewlyCreated:      modelPlanCollectionWhereNewlyCreatedSQL,
 	GetByIDLoader:                    modelPlanGetByIDLoaderSQL,
 	GetByCTATRequestIDLoader:         modelPlanGetByCTATRequestIDLoaderSQL,
+	GetByCommonWaiverIDLoader:        modelPlanGetByCommonWaiverIDLoaderSQL,
 	GetByMTOSolutionKeyLoader:        modelPlanGetByMTOCommonSolutionKeySQL,
 	GetByComponentGroupLoader:        modelPlanGetByComponentGroupLoaderSQL,
 	CollectionWhereFavoritedByUserID: modelPlanCollectionWhereFavoritedByUserID,

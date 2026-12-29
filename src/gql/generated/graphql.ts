@@ -629,6 +629,26 @@ export type CommonWaiver = {
   willUseWaiver?: Maybe<Scalars['Boolean']['output']>;
 };
 
+/**
+ * CommonWaiverModelPlans wraps the model plans that will use a common waiver.
+ * The model plans are fetched once, and the fields below split them into status groups.
+ * Archived model plans are excluded, and every list is sorted by model name.
+ */
+export type CommonWaiverModelPlans = {
+  __typename: 'CommonWaiverModelPlans';
+  /** Model plans with an ACTIVE status */
+  active: Array<ModelPlan>;
+  commonWaiverID: Scalars['UUID']['output'];
+  /** Model plans with an ENDED status */
+  ended: Array<ModelPlan>;
+  /** Model plans with a status before ACTIVE */
+  inDevelopment: Array<ModelPlan>;
+  /** All model plans that will use this waiver */
+  modelPlans: Array<ModelPlan>;
+  /** True when at least one ACTIVE model plan will use this waiver */
+  usedInActiveModels: Scalars['Boolean']['output'];
+};
+
 export enum CommonWaiverType {
   FRAUD_ABUSE = 'FRAUD_ABUSE',
   MEDICAID_PAYMENT = 'MEDICAID_PAYMENT',
@@ -5340,6 +5360,8 @@ export type Query = {
   commonCategories: Array<CommonCategory>;
   /** Fetch a Common Waiver by ID */
   commonWaiver: CommonWaiver;
+  /** Fetch the model plans that will use a Common Waiver */
+  commonWaiverModelPlans: CommonWaiverModelPlans;
   /** Fetch all Common Waivers available in the library */
   commonWaivers: Array<CommonWaiver>;
   ctatRequest: CtatRequest;
@@ -5409,6 +5431,12 @@ export type QueryAuditChangesArgs = {
 /** Query definition for the schema */
 export type QueryCommonWaiverArgs = {
   id: Scalars['UUID']['input'];
+};
+
+
+/** Query definition for the schema */
+export type QueryCommonWaiverModelPlansArgs = {
+  commonWaiverID: Scalars['UUID']['input'];
 };
 
 

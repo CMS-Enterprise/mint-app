@@ -365,6 +365,15 @@ type ComplexityRoot struct {
 		WillUseWaiver                      func(childComplexity int) int
 	}
 
+	CommonWaiverModelPlans struct {
+		Active             func(childComplexity int) int
+		CommonWaiverID     func(childComplexity int) int
+		Ended              func(childComplexity int) int
+		InDevelopment      func(childComplexity int) int
+		ModelPlans         func(childComplexity int) int
+		UsedInActiveModels func(childComplexity int) int
+	}
+
 	CurrentUser struct {
 		Account                 func(childComplexity int) int
 		LaunchDarkly            func(childComplexity int) int
@@ -2484,6 +2493,7 @@ type ComplexityRoot struct {
 		AuditChanges                      func(childComplexity int, tableName models.TableName, primaryKey uuid.UUID) int
 		CommonCategories                  func(childComplexity int) int
 		CommonWaiver                      func(childComplexity int, id uuid.UUID) int
+		CommonWaiverModelPlans            func(childComplexity int, commonWaiverID uuid.UUID) int
 		CommonWaivers                     func(childComplexity int, modelPlanID *uuid.UUID) int
 		CtatRequest                       func(childComplexity int, id uuid.UUID) int
 		CtatRequests                      func(childComplexity int) int
@@ -3599,6 +3609,7 @@ type QueryResolver interface {
 	UserViewCustomization(ctx context.Context) (*models.UserViewCustomization, error)
 	CommonWaivers(ctx context.Context, modelPlanID *uuid.UUID) ([]*models.CommonWaiver, error)
 	CommonWaiver(ctx context.Context, id uuid.UUID) (*models.CommonWaiver, error)
+	CommonWaiverModelPlans(ctx context.Context, commonWaiverID uuid.UUID) (*models.CommonWaiverModelPlans, error)
 	WaiverInfo(ctx context.Context, modelPlanID uuid.UUID) (*models.WaiverInfo, error)
 }
 type QuestionnairesResolver interface {
@@ -4854,6 +4865,43 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.CommonWaiver.WillUseWaiver(childComplexity), true
+
+	case "CommonWaiverModelPlans.active":
+		if e.ComplexityRoot.CommonWaiverModelPlans.Active == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CommonWaiverModelPlans.Active(childComplexity), true
+	case "CommonWaiverModelPlans.commonWaiverID":
+		if e.ComplexityRoot.CommonWaiverModelPlans.CommonWaiverID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CommonWaiverModelPlans.CommonWaiverID(childComplexity), true
+	case "CommonWaiverModelPlans.ended":
+		if e.ComplexityRoot.CommonWaiverModelPlans.Ended == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CommonWaiverModelPlans.Ended(childComplexity), true
+	case "CommonWaiverModelPlans.inDevelopment":
+		if e.ComplexityRoot.CommonWaiverModelPlans.InDevelopment == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CommonWaiverModelPlans.InDevelopment(childComplexity), true
+	case "CommonWaiverModelPlans.modelPlans":
+		if e.ComplexityRoot.CommonWaiverModelPlans.ModelPlans == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CommonWaiverModelPlans.ModelPlans(childComplexity), true
+	case "CommonWaiverModelPlans.usedInActiveModels":
+		if e.ComplexityRoot.CommonWaiverModelPlans.UsedInActiveModels == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CommonWaiverModelPlans.UsedInActiveModels(childComplexity), true
 
 	case "CurrentUser.account":
 		if e.ComplexityRoot.CurrentUser.Account == nil {
@@ -16061,6 +16109,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.CommonWaiver(childComplexity, args["id"].(uuid.UUID)), true
+	case "Query.commonWaiverModelPlans":
+		if e.ComplexityRoot.Query.CommonWaiverModelPlans == nil {
+			break
+		}
+
+		args, err := ec.field_Query_commonWaiverModelPlans_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.CommonWaiverModelPlans(childComplexity, args["commonWaiverID"].(uuid.UUID)), true
 	case "Query.commonWaivers":
 		if e.ComplexityRoot.Query.CommonWaivers == nil {
 			break
@@ -26915,6 +26974,43 @@ extend type Query {
     @hasAnyRole(roles: [MINT_USER, MINT_MAC])
 }
 `, BuiltIn: false},
+	{Name: "../schema/types/waiver/common_waiver_model_plans.graphql", Input: `"""
+CommonWaiverModelPlans wraps the model plans that will use a common waiver.
+The model plans are fetched once, and the fields below split them into status groups.
+Archived model plans are excluded, and every list is sorted by model name.
+"""
+type CommonWaiverModelPlans {
+  commonWaiverID: UUID!
+  """
+  All model plans that will use this waiver
+  """
+  modelPlans: [ModelPlan!]!
+  """
+  Model plans with a status before ACTIVE
+  """
+  inDevelopment: [ModelPlan!]!
+  """
+  Model plans with an ACTIVE status
+  """
+  active: [ModelPlan!]!
+  """
+  Model plans with an ENDED status
+  """
+  ended: [ModelPlan!]!
+  """
+  True when at least one ACTIVE model plan will use this waiver
+  """
+  usedInActiveModels: Boolean!
+}
+
+extend type Query {
+  """
+  Fetch the model plans that will use a Common Waiver
+  """
+  commonWaiverModelPlans(commonWaiverID: UUID!): CommonWaiverModelPlans!
+    @hasAnyRole(roles: [MINT_USER, MINT_MAC])
+}
+`, BuiltIn: false},
 	{Name: "../schema/types/waiver/suggested_waiver.graphql", Input: `"""
 SuggestedWaiver represents a waiver MINT has determined is likely needed for a model plan
 based on answers to the waiver assessment survey.
@@ -27759,6 +27855,24 @@ func (ec *executionContext) childFields_CommonWaiver(ctx context.Context, field 
 		return ec.fieldContext_CommonWaiver_modifiedDts(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type CommonWaiver", field.Name)
+}
+
+func (ec *executionContext) childFields_CommonWaiverModelPlans(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "commonWaiverID":
+		return ec.fieldContext_CommonWaiverModelPlans_commonWaiverID(ctx, field)
+	case "modelPlans":
+		return ec.fieldContext_CommonWaiverModelPlans_modelPlans(ctx, field)
+	case "inDevelopment":
+		return ec.fieldContext_CommonWaiverModelPlans_inDevelopment(ctx, field)
+	case "active":
+		return ec.fieldContext_CommonWaiverModelPlans_active(ctx, field)
+	case "ended":
+		return ec.fieldContext_CommonWaiverModelPlans_ended(ctx, field)
+	case "usedInActiveModels":
+		return ec.fieldContext_CommonWaiverModelPlans_usedInActiveModels(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CommonWaiverModelPlans", field.Name)
 }
 
 func (ec *executionContext) childFields_CurrentUser(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -33136,6 +33250,20 @@ func (ec *executionContext) field_Query_auditChanges_args(ctx context.Context, r
 		return nil, err
 	}
 	args["primaryKey"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_commonWaiverModelPlans_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "commonWaiverID",
+		func(ctx context.Context, v any) (uuid.UUID, error) {
+			return ec.unmarshalNUUID2githubᚗcomᚋgoogleᚋuuidᚐUUID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["commonWaiverID"] = arg0
 	return args, nil
 }
 
@@ -38542,6 +38670,180 @@ func (ec *executionContext) _CommonWaiver_modifiedDts(ctx context.Context, field
 }
 func (ec *executionContext) fieldContext_CommonWaiver_modifiedDts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("CommonWaiver", field, false, false, "Time")
+}
+
+func (ec *executionContext) _CommonWaiverModelPlans_commonWaiverID(ctx context.Context, field graphql.CollectedField, obj *models.CommonWaiverModelPlans) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CommonWaiverModelPlans_commonWaiverID(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CommonWaiverID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v uuid.UUID) graphql.Marshaler {
+			return ec.marshalNUUID2githubᚗcomᚋgoogleᚋuuidᚐUUID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CommonWaiverModelPlans_commonWaiverID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CommonWaiverModelPlans", field, false, false, "UUID")
+}
+
+func (ec *executionContext) _CommonWaiverModelPlans_modelPlans(ctx context.Context, field graphql.CollectedField, obj *models.CommonWaiverModelPlans) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CommonWaiverModelPlans_modelPlans(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ModelPlans, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*models.ModelPlan) graphql.Marshaler {
+			return ec.marshalNModelPlan2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐModelPlanᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CommonWaiverModelPlans_modelPlans(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CommonWaiverModelPlans",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ModelPlan(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CommonWaiverModelPlans_inDevelopment(ctx context.Context, field graphql.CollectedField, obj *models.CommonWaiverModelPlans) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CommonWaiverModelPlans_inDevelopment(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InDevelopment(), nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*models.ModelPlan) graphql.Marshaler {
+			return ec.marshalNModelPlan2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐModelPlanᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CommonWaiverModelPlans_inDevelopment(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CommonWaiverModelPlans",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ModelPlan(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CommonWaiverModelPlans_active(ctx context.Context, field graphql.CollectedField, obj *models.CommonWaiverModelPlans) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CommonWaiverModelPlans_active(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Active(), nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*models.ModelPlan) graphql.Marshaler {
+			return ec.marshalNModelPlan2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐModelPlanᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CommonWaiverModelPlans_active(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CommonWaiverModelPlans",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ModelPlan(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CommonWaiverModelPlans_ended(ctx context.Context, field graphql.CollectedField, obj *models.CommonWaiverModelPlans) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CommonWaiverModelPlans_ended(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ended(), nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*models.ModelPlan) graphql.Marshaler {
+			return ec.marshalNModelPlan2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐModelPlanᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CommonWaiverModelPlans_ended(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CommonWaiverModelPlans",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ModelPlan(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CommonWaiverModelPlans_usedInActiveModels(ctx context.Context, field graphql.CollectedField, obj *models.CommonWaiverModelPlans) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CommonWaiverModelPlans_usedInActiveModels(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UsedInActiveModels(), nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CommonWaiverModelPlans_usedInActiveModels(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CommonWaiverModelPlans", field, true, false, "Boolean")
 }
 
 func (ec *executionContext) _CurrentUser_launchDarkly(ctx context.Context, field graphql.CollectedField, obj *models.CurrentUser) (ret graphql.Marshaler) {
@@ -91676,6 +91978,68 @@ func (ec *executionContext) fieldContext_Query_commonWaiver(ctx context.Context,
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_commonWaiverModelPlans(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_commonWaiverModelPlans(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().CommonWaiverModelPlans(ctx, fc.Args["commonWaiverID"].(uuid.UUID))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				roles, err := ec.unmarshalNRole2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRoleᚄ(ctx, []any{"MINT_USER", "MINT_MAC"})
+				if err != nil {
+					var zeroVal *models.CommonWaiverModelPlans
+					return zeroVal, err
+				}
+				if ec.Directives.HasAnyRole == nil {
+					var zeroVal *models.CommonWaiverModelPlans
+					return zeroVal, errors.New("directive hasAnyRole is not implemented")
+				}
+				return ec.Directives.HasAnyRole(ctx, nil, directive0, roles)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *models.CommonWaiverModelPlans) graphql.Marshaler {
+			return ec.marshalNCommonWaiverModelPlans2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCommonWaiverModelPlans(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_commonWaiverModelPlans(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_CommonWaiverModelPlans(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_commonWaiverModelPlans_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_waiverInfo(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -112152,6 +112516,64 @@ func (ec *executionContext) _CommonWaiver(ctx context.Context, sel ast.Selection
 	return out
 }
 
+var commonWaiverModelPlansImplementors = []string{"CommonWaiverModelPlans"}
+
+func (ec *executionContext) _CommonWaiverModelPlans(ctx context.Context, sel ast.SelectionSet, obj *models.CommonWaiverModelPlans) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, commonWaiverModelPlansImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("CommonWaiverModelPlans")
+		case "commonWaiverID":
+			out.Values[i] = ec._CommonWaiverModelPlans_commonWaiverID(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "modelPlans":
+			out.Values[i] = ec._CommonWaiverModelPlans_modelPlans(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "inDevelopment":
+			out.Values[i] = ec._CommonWaiverModelPlans_inDevelopment(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "active":
+			out.Values[i] = ec._CommonWaiverModelPlans_active(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ended":
+			out.Values[i] = ec._CommonWaiverModelPlans_ended(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "usedInActiveModels":
+			out.Values[i] = ec._CommonWaiverModelPlans_usedInActiveModels(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var currentUserImplementors = []string{"CurrentUser"}
 
 func (ec *executionContext) _CurrentUser(ctx context.Context, sel ast.SelectionSet, obj *models.CurrentUser) graphql.Marshaler {
@@ -124949,6 +125371,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_commonWaiver(ctx, field)
 				})
+		case "commonWaiverModelPlans":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_commonWaiverModelPlans(ctx, field)
+				})
 		case "waiverInfo":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
 				true, true,
@@ -129580,6 +130008,14 @@ func (ec *executionContext) marshalNCommonWaiver2ᚖgithubᚗcomᚋcmsᚑenterpr
 		return graphql.Null
 	}
 	return ec._CommonWaiver(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNCommonWaiverModelPlans2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCommonWaiverModelPlans(ctx context.Context, sel ast.SelectionSet, v *models.CommonWaiverModelPlans) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "CommonWaiverModelPlans!")
+		return graphql.Null
+	}
+	return ec._CommonWaiverModelPlans(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNComponentGroup2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐComponentGroup(ctx context.Context, v any) (models.ComponentGroup, error) {
