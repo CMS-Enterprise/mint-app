@@ -22,10 +22,12 @@ type ctatDashboardRequestsOverTimeBucket struct {
 }
 
 type ctatDashboardRequestStatusFunnel struct {
-	NewCount        int `db:"new_count"`
-	AssignedCount   int `db:"assigned_count"`
-	InProgressCount int `db:"in_progress_count"`
-	ClosedCount     int `db:"closed_count"`
+	PeriodStartDate *time.Time `db:"period_start_date"`
+	PeriodEndDate   time.Time  `db:"period_end_date"`
+	NewCount        int        `db:"new_count"`
+	AssignedCount   int        `db:"assigned_count"`
+	InProgressCount int        `db:"in_progress_count"`
+	ClosedCount     int        `db:"closed_count"`
 }
 
 // CTATDashboardEarliestTicket finds the earliest request matching the dashboard filters.
@@ -90,6 +92,8 @@ func CTATDashboardRequestStatusFunnel(
 	}
 
 	return &model.RequestStatusFunnel{
+		PeriodStartDate: counts.PeriodStartDate,
+		PeriodEndDate:   counts.PeriodEndDate,
 		NewCount:        counts.NewCount,
 		AssignedCount:   counts.AssignedCount,
 		InProgressCount: counts.InProgressCount,

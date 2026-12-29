@@ -981,10 +981,14 @@ type ReportAProblemInput struct {
 // `inProgressCount` is the count of requests in `IN PROGRESS`, `CLOSED` statuses
 // `closedCount` is the count of requests in `CLOSED` status
 type RequestStatusFunnel struct {
-	NewCount        int `json:"newCount"`
-	AssignedCount   int `json:"assignedCount"`
-	InProgressCount int `json:"inProgressCount"`
-	ClosedCount     int `json:"closedCount"`
+	// Start of the selected period, or the earliest matching submission for All Time. Null when All Time has no matches.
+	PeriodStartDate *time.Time `json:"periodStartDate,omitempty"`
+	// End of the period, when these counts were queried.
+	PeriodEndDate   time.Time `json:"periodEndDate"`
+	NewCount        int       `json:"newCount"`
+	AssignedCount   int       `json:"assignedCount"`
+	InProgressCount int       `json:"inProgressCount"`
+	ClosedCount     int       `json:"closedCount"`
 }
 
 type RequestsOverTime struct {

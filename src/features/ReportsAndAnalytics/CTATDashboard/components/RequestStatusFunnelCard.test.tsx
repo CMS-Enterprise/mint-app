@@ -1,6 +1,6 @@
 import React from 'react';
 import { MockedProvider, MockedResponse } from '@apollo/client/testing';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import {
   CtatDashboardRelativeDateFilter,
   GetCtatRequestStatusFunnelDocument,
@@ -27,10 +27,12 @@ const mockFunnel = (
       __typename: 'Query',
       requestStatusFunnelView: {
         __typename: 'RequestStatusFunnel',
+        periodStartDate: newCount > 0 ? '2026-12-01T05:00:00Z' : null,
+        periodEndDate: '2026-12-30T01:00:00Z',
         newCount,
-        assignedCount: 0,
-        inProgressCount: 0,
-        closedCount: 0
+        assignedCount: newCount > 0 ? 3 : 0,
+        inProgressCount: newCount > 0 ? 2 : 0,
+        closedCount: newCount > 0 ? 1 : 0
       }
     }
   }
@@ -58,9 +60,16 @@ describe('RequestStatusFunnelCard', () => {
       </MockedProvider>
     );
 
-    await waitFor(() => {
-      expect(screen.queryByRole('status')).not.toBeInTheDocument();
-      expect(screen.queryByText('No data')).not.toBeInTheDocument();
-    });
+    expect(
+      await screen.findByText('Time period: 12/01/2026 - 12/29/2026')
+    ).toBeInTheDocument();
+    expect(screen.getByText('Total new requests:')).toBeInTheDocument();
+    expect(screen.getByText('Number assigned:')).toBeInTheDocument();
+    expect(screen.getByText('Number in progress:')).toBeInTheDocument();
+    expect(screen.getByText('Number closed:')).toBeInTheDocument();
+    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByText('2')).toBeInTheDocument();
+    expect(screen.getByText('1')).toBeInTheDocument();
   });
 });
