@@ -22,7 +22,7 @@ export const modelPlanMtoTemplateLink: TranslationModelPlanMTOTemplateLinkCustom
       gqlField: 'templateID',
       goField: 'TemplateID',
       dbField: 'template_id',
-      label: 'MTO Template',
+      label: 'MTO template',
       sublabel: 'The template that was applied to this model plan',
       dataType: TranslationDataType.UUID,
       formType: TranslationFormType.SELECT,
@@ -33,7 +33,7 @@ export const modelPlanMtoTemplateLink: TranslationModelPlanMTOTemplateLinkCustom
       gqlField: 'appliedDate',
       goField: 'AppliedDate',
       dbField: 'applied_date',
-      label: 'Applied Date',
+      label: 'Applied date',
       sublabel: 'Date when this template was applied to the model plan',
       dataType: TranslationDataType.DATE,
       formType: TranslationFormType.DATEPICKER,
@@ -43,7 +43,7 @@ export const modelPlanMtoTemplateLink: TranslationModelPlanMTOTemplateLinkCustom
 
 export const modelPlanMtoTemplateLinkMisc = {
   applyTemplate: {
-    title: 'Apply MTO Template',
+    title: 'Apply MTO template',
     subtitle: 'Select a template to apply to this model plan',
     cta: 'Apply template',
     success:
@@ -51,7 +51,7 @@ export const modelPlanMtoTemplateLinkMisc = {
     error: 'There was an issue applying the template to this model plan.'
   },
   removeTemplate: {
-    title: 'Remove MTO Template',
+    title: 'Remove MTO template',
     subtitle:
       'Are you sure you want to remove this template from the model plan?',
     text: 'This will remove the template link but will not delete any milestones or solutions that were created from the template.',

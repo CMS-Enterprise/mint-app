@@ -33,7 +33,7 @@ const UserInfo = () => {
             User is assessment user: {`${user.isAssessment(userGroups, flags)}`}
           </p>
 
-          <h2>Raw Access Token Claims</h2>
+          <h2>Raw access token claims</h2>
           <pre>
             {window.localStorage['okta-token-storage'] &&
               JSON.stringify(
@@ -44,7 +44,7 @@ const UserInfo = () => {
               )}
           </pre>
 
-          <h2>Raw LaunchDarkly Flags</h2>
+          <h2>Raw LaunchDarkly flags</h2>
           <pre>{JSON.stringify(flags, null, 2)}</pre>
         </GridContainer>
       </MainContent>

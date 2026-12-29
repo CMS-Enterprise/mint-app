@@ -146,7 +146,7 @@ const notifications = {
         plan_participants_and_providers: 'Participants and providers',
         plan_beneficiaries: 'Beneficiaries',
         plan_general_characteristics: 'General characteristics',
-        plan_basics: 'Model Basics',
+        plan_basics: 'Model basics',
         plan_data_exchange_approach: 'Data exchange approach',
         plan_timeline: 'Model timeline',
         waiver_assessment_survey: 'Waiver assessment survey',

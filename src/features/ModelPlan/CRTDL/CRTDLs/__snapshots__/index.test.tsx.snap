@@ -164,7 +164,7 @@ exports[`CR and TDLs page > matches snapshot 1`] = `
                     data-testid="label"
                     for="cr-and-tdl-table-search"
                   >
-                    Search Table
+                    Search table
                   </label>
                   <input
                     class="usa-input"
@@ -328,7 +328,7 @@ exports[`CR and TDLs page > matches snapshot 1`] = `
                     <p
                       class="text-bold"
                     >
-                      CR Status
+                      CR status
                     </p>
                     <p>
                       Open
@@ -340,7 +340,7 @@ exports[`CR and TDLs page > matches snapshot 1`] = `
                     <p
                       class="text-bold"
                     >
-                      Implementation Date
+                      Implementation date
                     </p>
                     <p>
                       2022-07-30T05:00:00Z
@@ -419,7 +419,7 @@ exports[`CR and TDLs page > matches snapshot 1`] = `
                     <p
                       class="text-bold"
                     >
-                      TDL Status
+                      TDL status
                     </p>
                     <p>
                       Open

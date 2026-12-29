@@ -66,7 +66,7 @@ exports[`Operation Solution Help Header > matches snapshot 1`] = `
               data-testid="label"
               for="table-id-search"
             >
-              Search Table
+              Search table
             </label>
             <input
               class="usa-input"

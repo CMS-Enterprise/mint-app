@@ -26,7 +26,7 @@ const collaborationArea = {
   errorHeading: 'Failed to fetch model plan',
   partialErrorHeading: 'Failed to fetch some data',
   errorMessage: 'Please try again',
-  switchToReadView: 'Switch to the Read View for the model',
+  switchToReadView: 'Switch to the read view for the model',
   updateStatus: 'Update model status',
   areas: 'Areas',
   followerMessageBanner:

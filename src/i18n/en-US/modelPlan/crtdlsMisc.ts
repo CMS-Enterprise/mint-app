@@ -105,20 +105,20 @@ const crtdlsMisc = {
   },
   echimpCard: {
     sidepanelAriaLabel: 'CR and TDL Sidepanel',
-    crStatus: 'CR Status',
-    tdlStatus: 'TDL Status',
+    crStatus: 'CR status',
+    tdlStatus: 'TDL status',
     crTag: {
       emergency: 'Emergency',
       sensitive: 'Sensitive/controversial',
       crQuestion: ' CR?'
     },
     noData: 'No data available',
-    implementationDate: 'Implementation Date',
+    implementationDate: 'Implementation date',
     issuedDate: 'Issued date',
     viewMore: 'View more',
     viewThisInECHIMP: 'View this in ECHIMP',
     initiator: 'Initiator',
-    crSummary: 'CR Summary',
+    crSummary: 'CR summary',
     relatedCrTdl: 'Related CR/TDL number(s)'
   },
   sortBy: {
