@@ -6,6 +6,7 @@ export default gql(/* GraphQL */ `
       notificationPreferences {
         id
         dailyDigestComplete
+        weeklyDigestComplete
         modelFollowerUpdate
         addedAsCollaborator
         taggedInDiscussion

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -76,6 +77,56 @@ func (a *AnalyzedAuditChange) Scan(src interface{}) error {
 func (a AnalyzedAuditChange) Value() (driver.Value, error) {
 	j, err := json.Marshal(a)
 	return j, err
+}
+
+// Merge returns a new AnalyzedAuditChange that combines the receiver with a later AnalyzedAuditChange.
+// It is used to summarize multiple days of changes to a model (e.g. for the weekly digest).
+// The receiver should be the earlier change so the earliest previous model name is preserved.
+func (a AnalyzedAuditChange) Merge(later AnalyzedAuditChange) AnalyzedAuditChange {
+	return AnalyzedAuditChange{
+		ModelPlan:                a.ModelPlan.merge(later.ModelPlan),
+		Documents:                a.Documents.merge(later.Documents),
+		CrTdls:                   a.CrTdls.merge(later.CrTdls),
+		PlanSections:             a.PlanSections.merge(later.PlanSections),
+		ModelLeads:               a.ModelLeads.merge(later.ModelLeads),
+		PlanDiscussions:          a.PlanDiscussions.merge(later.PlanDiscussions),
+		PlanDataExchangeApproach: a.PlanDataExchangeApproach.merge(later.PlanDataExchangeApproach),
+	}
+}
+
+// MergeAnalyzedAuditsByModelPlan combines analyzed audits that belong to the same model plan into a single analyzed audit per model plan.
+// The merged audit uses the most recent model name and date, and the result is sorted by model name.
+// The provided audits are not modified.
+func MergeAnalyzedAuditsByModelPlan(audits []*AnalyzedAudit) []*AnalyzedAudit {
+	chronological := lo.Filter(audits, func(audit *AnalyzedAudit, _ int) bool {
+		return audit != nil
+	})
+	sort.SliceStable(chronological, func(i, j int) bool {
+		return chronological[i].Date.Before(chronological[j].Date)
+	})
+
+	mergedByModelPlanID := map[uuid.UUID]*AnalyzedAudit{}
+	var merged []*AnalyzedAudit
+
+	for _, audit := range chronological {
+		existing, ok := mergedByModelPlanID[audit.ModelPlanID]
+		if !ok {
+			auditCopy := *audit
+			mergedByModelPlanID[audit.ModelPlanID] = &auditCopy
+			merged = append(merged, &auditCopy)
+			continue
+		}
+
+		existing.Changes = existing.Changes.Merge(audit.Changes)
+		existing.ModelName = audit.ModelName
+		existing.Date = audit.Date
+	}
+
+	sort.SliceStable(merged, func(i, j int) bool {
+		return merged[i].ModelName < merged[j].ModelName
+	})
+
+	return merged
 }
 
 const (
@@ -497,4 +548,111 @@ func (a *AnalyzedPlanDataExchangeApproach) Humanize() string {
 	}
 
 	return ""
+}
+
+/*
+#################
+# Merge helpers #
+#################
+*/
+
+// mergeUniq returns a new slice with the unique values of both slices, preserving order
+func mergeUniq[T comparable](earlier []T, later []T) []T {
+	return lo.Uniq(lo.Flatten([][]T{earlier, later}))
+}
+
+func (a *AnalyzedModelPlan) merge(later *AnalyzedModelPlan) *AnalyzedModelPlan {
+	if a == nil {
+		return later
+	}
+	if later == nil {
+		return a
+	}
+
+	oldName := a.OldName
+	if oldName == "" {
+		oldName = later.OldName
+	}
+
+	return &AnalyzedModelPlan{
+		OldName:       oldName,
+		StatusChanges: mergeUniq(a.StatusChanges, later.StatusChanges),
+	}
+}
+
+func (a *AnalyzedDocuments) merge(later *AnalyzedDocuments) *AnalyzedDocuments {
+	if a == nil {
+		return later
+	}
+	if later == nil {
+		return a
+	}
+
+	return &AnalyzedDocuments{Count: a.Count + later.Count}
+}
+
+func (a *AnalyzedCrTdls) merge(later *AnalyzedCrTdls) *AnalyzedCrTdls {
+	if a == nil {
+		return later
+	}
+	if later == nil {
+		return a
+	}
+
+	return &AnalyzedCrTdls{Activity: a.Activity || later.Activity}
+}
+
+func (a *AnalyzedPlanSections) merge(later *AnalyzedPlanSections) *AnalyzedPlanSections {
+	if a == nil {
+		return later
+	}
+	if later == nil {
+		return a
+	}
+
+	return &AnalyzedPlanSections{
+		Updated:                              mergeUniq(a.Updated, later.Updated),
+		ReadyForReview:                       mergeUniq(a.ReadyForReview, later.ReadyForReview),
+		ReadyForClearance:                    mergeUniq(a.ReadyForClearance, later.ReadyForClearance),
+		DataExchangeApproachMarkedComplete:   a.DataExchangeApproachMarkedComplete || later.DataExchangeApproachMarkedComplete,
+		IDDOCQuestionnaireMarkedComplete:     a.IDDOCQuestionnaireMarkedComplete || later.IDDOCQuestionnaireMarkedComplete,
+		WaiverAssessmentSurveyMarkedComplete: a.WaiverAssessmentSurveyMarkedComplete || later.WaiverAssessmentSurveyMarkedComplete,
+	}
+}
+
+func (a *AnalyzedModelLeads) merge(later *AnalyzedModelLeads) *AnalyzedModelLeads {
+	if a == nil {
+		return later
+	}
+	if later == nil {
+		return a
+	}
+
+	return &AnalyzedModelLeads{
+		Added: lo.UniqBy(lo.Flatten([][]AnalyzedModelLeadInfo{a.Added, later.Added}), func(lead AnalyzedModelLeadInfo) uuid.UUID {
+			return lead.ID
+		}),
+	}
+}
+
+func (a *AnalyzedPlanDiscussions) merge(later *AnalyzedPlanDiscussions) *AnalyzedPlanDiscussions {
+	if a == nil {
+		return later
+	}
+	if later == nil {
+		return a
+	}
+
+	return &AnalyzedPlanDiscussions{Activity: a.Activity || later.Activity}
+}
+
+func (a *AnalyzedPlanDataExchangeApproach) merge(later *AnalyzedPlanDataExchangeApproach) *AnalyzedPlanDataExchangeApproach {
+	if a == nil {
+		return later
+	}
+	if later == nil {
+		return a
+	}
+
+	return &AnalyzedPlanDataExchangeApproach{Activity: a.Activity || later.Activity}
 }

@@ -84,6 +84,18 @@ func (w *Worker) getJobWrappers(ctx context.Context) []JobWrapper {
 			Job:  w.AggregatedDigestEmailJob,
 		},
 		{
+			Name: weeklyDigestEmailBatchJobName,
+			Job:  w.WeeklyDigestEmailBatchJob,
+		},
+		{
+			Name: weeklyDigestEmailBatchJobSuccessName,
+			Job:  w.WeeklyDigestEmailBatchJobSuccess,
+		},
+		{
+			Name: weeklyDigestEmailJobName,
+			Job:  w.WeeklyDigestEmailJob,
+		},
+		{
 			Name: translateAuditCronJobName,
 			Job:  w.TranslateAuditCronJob,
 		},

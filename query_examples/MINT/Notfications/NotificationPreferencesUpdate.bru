@@ -21,6 +21,7 @@ body:graphql {
     updateUserNotificationPreferences(
       changes: {
         dailyDigestComplete: [EMAIL, IN_APP]
+        weeklyDigestComplete: [EMAIL]
         addedAsCollaborator: [EMAIL, IN_APP]
         taggedInDiscussion: [IN_APP]
         taggedInDiscussionReply: [EMAIL, IN_APP]
@@ -38,6 +39,7 @@ body:graphql {
       }
     ) {
       dailyDigestComplete
+      weeklyDigestComplete
       modelFollowerUpdate
       addedAsCollaborator
       taggedInDiscussion
