@@ -15,6 +15,7 @@ import (
 	"github.com/cms-enterprise/mint-app/pkg/email"
 	"github.com/cms-enterprise/mint-app/pkg/graph/model"
 	"github.com/cms-enterprise/mint-app/pkg/graph/resolvers"
+	"github.com/cms-enterprise/mint-app/pkg/helpers"
 	"github.com/cms-enterprise/mint-app/pkg/models"
 	"github.com/cms-enterprise/mint-app/pkg/sqlutils"
 	"github.com/cms-enterprise/mint-app/pkg/storage"
@@ -100,6 +101,27 @@ func (s *Seeder) setCTATRequestSubmittedDts(request *models.CTATRequest, submitt
 		panic(fmt.Errorf("set CTAT seed submission date: %w", err))
 	}
 	request.CreatedDts = submittedDts
+}
+
+func (s *Seeder) setCTATRequestSeedStatus(request *models.CTATRequest, status models.CTATStatus, adminID uuid.UUID, now time.Time) {
+	if status == models.CTATStatusNew {
+		return
+	}
+
+	assignedAt := request.CreatedDts.Add(now.Sub(request.CreatedDts) / 3)
+	request.Status = status
+	request.AssignedAdmin = &adminID
+	request.AdminAssignedDts = &assignedAt
+	request.ModifiedBy = &adminID
+	if status == models.CTATStatusClosed {
+		completedAt := request.CreatedDts.Add(2 * now.Sub(request.CreatedDts) / 3)
+		request.CompletedBy = &adminID
+		request.CompletedDts = &completedAt
+	}
+
+	if _, err := storage.CTATRequestAdminUpdate(s.Config.Store, request); err != nil {
+		panic(fmt.Errorf("set CTAT seed status: %w", err))
+	}
 }
 
 func (s *Seeder) createCTATDiscussion(ticket *models.CTATRequest, author authentication.Principal, role models.CTATDiscussionPoster, content string, createdDts time.Time) *models.CTATDiscussion {
@@ -464,9 +486,37 @@ func (s *Seeder) seedCTATRequests(
 		planApproachingClearance.ID,
 	}
 	requesters := []*authentication.ApplicationPrincipal{requesterBTAL, requesterJANE, requesterBTMN}
+	statuses := []models.CTATStatus{
+		models.CTATStatusNew,
+		models.CTATStatusNew,
+		models.CTATStatusNew,
+		models.CTATStatusNew,
+		models.CTATStatusAssigned,
+		models.CTATStatusAssigned,
+		models.CTATStatusAssigned,
+		models.CTATStatusInProgress,
+		models.CTATStatusInProgress,
+		models.CTATStatusClosed,
+	}
+	recentStatuses := []models.CTATStatus{
+		models.CTATStatusNew,
+		models.CTATStatusAssigned,
+		models.CTATStatusInProgress,
+		models.CTATStatusClosed,
+	}
+	easternNow := now.In(helpers.LoadEastern())
+	year, month, day := easternNow.Date()
+	weekStart := time.Date(year, month, day, 0, 0, 0, 0, easternNow.Location()).AddDate(0, 0, -int(easternNow.Weekday()))
 
 	for index := range additionalRequestCount {
 		submittedDts := submittedAt(index)
+		// Shift the status rotation every ten requests so a CMMI group is not tied to one stage.
+		status := statuses[(index*7+index/10)%len(statuses)]
+		// Include one request at each stage in the current Eastern week for short-range demos.
+		if recentIndex := index - (additionalRequestCount - len(recentStatuses)); recentIndex >= 0 {
+			submittedDts = weekStart.Add(now.Sub(weekStart) * time.Duration(recentIndex+1) / time.Duration(len(recentStatuses)+1))
+			status = recentStatuses[recentIndex]
+		}
 		choice := groupAndDivisionChoices[(index*7+3)%len(groupAndDivisionChoices)]
 		contractType := contractTypes[(index*5+1)%len(contractTypes)]
 		input := &model.CTATRequestInput{
@@ -498,5 +548,6 @@ func (s *Seeder) seedCTATRequests(
 
 		request := s.createCTATRequest(requesters[index%len(requesters)], input)
 		s.setCTATRequestSubmittedDts(request, submittedDts)
+		s.setCTATRequestSeedStatus(request, status, adminADMI.Account().ID, now)
 	}
 }
