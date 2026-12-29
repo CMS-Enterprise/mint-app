@@ -39,8 +39,53 @@ const mockFunnel = (
 });
 
 describe('RequestStatusFunnelCard', () => {
+  const filters = emptyDashboardFilters();
+
+  it('shows a loading state without the summary or chart', async () => {
+    const { container } = render(
+      <MockedProvider mocks={[{ ...mockFunnel(filters, 4), delay: 100 }]}>
+        <RequestStatusFunnelCard filters={filters} />
+      </MockedProvider>
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Loading request status funnel…'
+    );
+    expect(screen.queryByText('Total new requests:')).not.toBeInTheDocument();
+    expect(
+      container.querySelector('.ctat-dashboard__funnel-chart')
+    ).not.toBeInTheDocument();
+
+    expect(await screen.findByText('Total new requests:')).toBeInTheDocument();
+  });
+
+  it('shows a query error without the summary or chart', async () => {
+    const { container } = render(
+      <MockedProvider
+        mocks={[
+          {
+            request: {
+              query: GetCtatRequestStatusFunnelDocument,
+              variables: { input: filters }
+            },
+            error: new Error('Network failed')
+          }
+        ]}
+      >
+        <RequestStatusFunnelCard filters={filters} />
+      </MockedProvider>
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to load request status funnel.'
+    );
+    expect(screen.queryByText('Total new requests:')).not.toBeInTheDocument();
+    expect(
+      container.querySelector('.ctat-dashboard__funnel-chart')
+    ).not.toBeInTheDocument();
+  });
+
   it('requests new funnel counts when the dashboard filters change', async () => {
-    const filters = emptyDashboardFilters();
     const selectedFilters: DashboardFilters = {
       ...filters,
       dateFilter: CtatDashboardRelativeDateFilter.CURRENT_MONTH
