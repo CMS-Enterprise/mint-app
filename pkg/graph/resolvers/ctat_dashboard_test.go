@@ -69,7 +69,7 @@ func (suite *ResolverSuite) createDashboardRequest(
 	contractType models.CTATContractType,
 	modelIDs []uuid.UUID,
 	createdAt *time.Time,
-) {
+) uuid.UUID {
 	suite.T().Helper()
 	input := &model.CTATRequestInput{
 		CmmiGroup:              group,
@@ -108,6 +108,72 @@ func (suite *ResolverSuite) createDashboardRequest(
 		suite.Require().NoError(err)
 		suite.Require().NoError(tx.Commit())
 	}
+	return request.ID
+}
+
+func (suite *ResolverSuite) TestRequestStatusFunnelView() {
+	firstModel, err := storage.ModelPlanCreate(suite.testConfigs.Store, suite.testConfigs.Logger,
+		models.NewModelPlan(suite.testConfigs.Principal.Account().ID, "Funnel model A"))
+	suite.Require().NoError(err)
+	secondModel, err := storage.ModelPlanCreate(suite.testConfigs.Store, suite.testConfigs.Logger,
+		models.NewModelPlan(suite.testConfigs.Principal.Account().ID, "Funnel model B"))
+	suite.Require().NoError(err)
+
+	contractType := models.CTATContractTypeFirmFixedPrice
+	statuses := []models.CTATStatus{
+		models.CTATStatusNew,
+		models.CTATStatusAssigned,
+		models.CTATStatusInProgress,
+		models.CTATStatusClosed,
+	}
+	for _, status := range statuses {
+		modelIDs := []uuid.UUID{firstModel.ID}
+		if status == models.CTATStatusClosed {
+			modelIDs = append(modelIDs, secondModel.ID)
+		}
+		requestID := suite.createDashboardRequest(models.CTATCMMIGroupOptionBSG,
+			models.CTATCMMIDivisionOptionBSGDBOM, contractType, modelIDs, nil)
+		tx, err := suite.testConfigs.Store.Beginx()
+		suite.Require().NoError(err)
+		_, err = tx.Exec(
+			"UPDATE ctat_request SET status = $1, modified_by = $2, modified_dts = NOW() WHERE id = $3",
+			status, suite.testConfigs.Principal.Account().ID, requestID,
+		)
+		suite.Require().NoError(err)
+		suite.Require().NoError(tx.Commit())
+	}
+
+	// These requests each miss a filter: division, model, contract type, or submission date.
+	suite.createDashboardRequest(models.CTATCMMIGroupOptionLDG,
+		models.CTATCMMIDivisionOptionLDGDMLS, contractType, []uuid.UUID{firstModel.ID}, nil)
+	suite.createDashboardRequest(models.CTATCMMIGroupOptionBSG,
+		models.CTATCMMIDivisionOptionBSGDBOM, contractType, nil, nil)
+	suite.createDashboardRequest(models.CTATCMMIGroupOptionBSG,
+		models.CTATCMMIDivisionOptionBSGDBOM, models.CTATContractTypeTimeAndMaterials,
+		[]uuid.UUID{firstModel.ID}, nil)
+	currentWeek := models.CTATDashboardRelativeDateFilterCurrentWeek
+	weekStart := ctatDashboardStartAt(&models.CTATDashboardFilter{DateFilter: &currentWeek})
+	suite.Require().NotNil(weekStart)
+	older := weekStart.AddDate(0, 0, -7).Add(12 * time.Hour)
+	suite.createDashboardRequest(models.CTATCMMIGroupOptionBSG,
+		models.CTATCMMIDivisionOptionBSGDBOM, contractType, []uuid.UUID{firstModel.ID}, &older)
+
+	filter := &models.CTATDashboardFilter{
+		DateFilter: &currentWeek,
+		DivisionFilter: []models.CTATDashboardCMMIGroupFilter{
+			{Group: models.CTATCMMIGroupOptionBSG, Divisions: []models.CTATCMMIDivisionOption{models.CTATCMMIDivisionOptionBSGDBOM}},
+		},
+		ModelFilter:        []uuid.UUID{firstModel.ID, secondModel.ID},
+		ContractTypeFilter: []models.CTATContractType{contractType},
+	}
+	result, err := RequestStatusFunnelView(suite.testConfigs.Context, suite.testConfigs.Store, filter)
+	suite.Require().NoError(err)
+	suite.Equal(&model.RequestStatusFunnel{NewCount: 4, AssignedCount: 3, InProgressCount: 2, ClosedCount: 1}, result)
+
+	filter.ModelFilter = []uuid.UUID{uuid.New()}
+	result, err = RequestStatusFunnelView(suite.testConfigs.Context, suite.testConfigs.Store, filter)
+	suite.Require().NoError(err)
+	suite.Equal(&model.RequestStatusFunnel{}, result)
 }
 
 func (suite *ResolverSuite) TestRequestsOverTimeAllTimeAndZeroFilledWeeks() {

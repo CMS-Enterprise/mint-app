@@ -12,23 +12,11 @@ import (
 )
 
 func RequestsOverTime(ctx context.Context, store *storage.Store, input *models.CTATDashboardFilter) (*model.RequestsOverTime, error) {
-	if input == nil {
-		input = &models.CTATDashboardFilter{}
+	bucketGranularity, err := ctatDashboardGranularity(store, input)
+	if err != nil {
+		return nil, err
 	}
-	var startAt *time.Time
-	var bucketGranularity models.CTATRequestsOverTimeGranularity
-	if input.DateFilter == nil || *input.DateFilter == models.CTATDashboardRelativeDateFilterAllTime {
-		// determine granularity to use - this is especially important in the early CTAT days as there will not be enough year-over-year or month-over-month data
-		// to be useful in the UI
-		var err error
-		bucketGranularity, err = ctatGranularity(store, input)
-		if err != nil {
-			return nil, fmt.Errorf("problem getting CTAT dashboard All Time granularity: %w", err)
-		}
-	} else {
-		bucketGranularity = input.DateFilter.Granularity()
-		startAt = ctatDashboardPeriodStart(*input.DateFilter, time.Now().In(helpers.LoadEastern()))
-	}
+	startAt := ctatDashboardStartAt(input)
 
 	data, err := storage.CTATDashboardRequestsOverTimeBuckets(store, input, bucketGranularity, startAt)
 	if err != nil {
@@ -37,7 +25,39 @@ func RequestsOverTime(ctx context.Context, store *storage.Store, input *models.C
 	return &model.RequestsOverTime{Granularity: bucketGranularity, Data: data}, nil
 }
 
-func ctatGranularity(store *storage.Store, filter *models.CTATDashboardFilter) (models.CTATRequestsOverTimeGranularity, error) {
+func RequestStatusFunnelView(ctx context.Context, store *storage.Store, input *models.CTATDashboardFilter) (*model.RequestStatusFunnel, error) {
+	startAt := ctatDashboardStartAt(input)
+	funnel, err := storage.CTATDashboardRequestStatusFunnel(store, input, startAt)
+	if err != nil {
+		return nil, fmt.Errorf("problem getting CTAT request status funnel: %w", err)
+	}
+	return funnel, nil
+}
+
+// ctatDashboardGranularity resolves the chart granularity for the selected submission-date period.
+func ctatDashboardGranularity(store *storage.Store, filter *models.CTATDashboardFilter) (models.CTATRequestsOverTimeGranularity, error) {
+	if filter == nil || filter.DateFilter == nil || *filter.DateFilter == models.CTATDashboardRelativeDateFilterAllTime {
+		// All Time uses the earliest matching request to avoid overly broad buckets when data is sparse.
+		granularity, err := ctatDashboardAllTimeGranularity(store, filter)
+		if err != nil {
+			return "", fmt.Errorf("problem getting CTAT dashboard All Time granularity: %w", err)
+		}
+		return granularity, nil
+	}
+
+	return filter.DateFilter.Granularity(), nil
+}
+
+// ctatDashboardStartAt returns the Eastern-time start of the selected submission-date period.
+// All Time and an omitted date filter have no lower bound.
+func ctatDashboardStartAt(filter *models.CTATDashboardFilter) *time.Time {
+	if filter == nil || filter.DateFilter == nil {
+		return nil
+	}
+	return ctatDashboardPeriodStart(*filter.DateFilter, time.Now().In(helpers.LoadEastern()))
+}
+
+func ctatDashboardAllTimeGranularity(store *storage.Store, filter *models.CTATDashboardFilter) (models.CTATRequestsOverTimeGranularity, error) {
 	earliest, err := storage.CTATDashboardEarliestTicket(store, filter)
 	if err != nil {
 		return models.CTATRequestsOverTimeGranularityWeek, err

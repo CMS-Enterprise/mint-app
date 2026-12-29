@@ -5416,7 +5416,7 @@ export type Query = {
   planDocument: PlanDocument;
   planPayments: PlanPayments;
   planTDL: PlanTdl;
-  requestStatusFunnelView: Scalars['Boolean']['output'];
+  requestStatusFunnelView: RequestStatusFunnel;
   requestsOverTime: RequestsOverTime;
   searchOktaUsers: Array<UserInfo>;
   /**
@@ -5699,6 +5699,21 @@ export enum ReportAProblemSeverity {
   OTHER = 'OTHER',
   PREVENTED_TASK = 'PREVENTED_TASK'
 }
+
+/**
+ * RequestStatusFunnel contains the four counts that power the UI funnel component
+ * `newCount` is the count of ALL requests submitted in a given timeframe
+ * `assignedCount` is the count of requests in `ASSIGNED`, `IN PROGRESS`, `CLOSED` statuses
+ * `inProgressCount` is the count of requests in `IN PROGRESS`, `CLOSED` statuses
+ * `closedCount` is the count of requests in `CLOSED` status
+ */
+export type RequestStatusFunnel = {
+  __typename: 'RequestStatusFunnel';
+  assignedCount: Scalars['Int']['output'];
+  closedCount: Scalars['Int']['output'];
+  inProgressCount: Scalars['Int']['output'];
+  newCount: Scalars['Int']['output'];
+};
 
 export type RequestsOverTime = {
   __typename: 'RequestsOverTime';
