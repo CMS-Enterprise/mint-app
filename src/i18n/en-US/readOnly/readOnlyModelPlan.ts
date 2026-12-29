@@ -1,5 +1,5 @@
 const readOnlyModelPlan = {
-  heading: 'CMMI Models and Demonstrations',
+  heading: 'CMMI models and demonstrations',
   subheading:
     'Here you can find information about all CMMI models and demonstrations.',
   allModelsLink: 'Jump to all models',

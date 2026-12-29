@@ -7,6 +7,7 @@ import {
 } from 'gql/generated/graphql';
 
 import Alert from 'components/Alert';
+import AutoLinkedText from 'components/AutoLinkedText';
 import CollapsableLink from 'components/CollapsableLink';
 import Tooltip from 'components/Tooltip';
 import {
@@ -249,7 +250,7 @@ export const SingleValue = ({
     if (isDate && value) {
       return formatDateUtc(value, 'MM/dd/yyyy');
     }
-    return value;
+    return <AutoLinkedText text={value} />;
   };
 
   return (
@@ -319,7 +320,10 @@ export const RadioValue = <
 
       {/* Renders a string next to the hyphenated value of the radio option */}
       {childField && childFieldValue && !isChildMultiple && (
-        <span data-testid="other-entry"> - {childFieldValue}</span>
+        <span data-testid="other-entry">
+          {' - '}
+          <AutoLinkedText text={childFieldValue} />
+        </span>
       )}
 
       {/* Renders a list beneath a selection of a radio value */}
@@ -401,7 +405,7 @@ const ListOtherItem = ({
   if (listOtherItems[index]) {
     return (
       <li className="font-sans-md line-height-sans-4">
-        {listOtherItems[index]}
+        <AutoLinkedText text={listOtherItems[index]} />
       </li>
     );
   }

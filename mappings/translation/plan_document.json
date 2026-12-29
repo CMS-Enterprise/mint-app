@@ -36,7 +36,7 @@
     "gqlField": "fileType",
     "goField": "FileType",
     "dbField": "file_type",
-    "label": "File Type",
+    "label": "File type",
     "dataType": "STRING",
     "formType": "TEXT",
     "order": 1.04

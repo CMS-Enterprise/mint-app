@@ -5,7 +5,8 @@
 .read-only-model-plan {
   &__subNav-accordion {
     position: sticky !important;
-    z-index: 10000 !important;
+    // Above the sticky model name header (z-300), below nav and modal overlays (400)
+    z-index: 350 !important;
 
     button.usa-menu-btn {
       text-transform: none;

@@ -7,7 +7,10 @@ import ExternalLink from './index';
 
 describe('ExternalLink', () => {
   beforeAll(() => {
-    Modal.setAppElement(document.body);
+    // Use a separate app root so react-modal doesn't aria-hide the modal itself
+    const appRoot = document.createElement('div');
+    document.body.appendChild(appRoot);
+    Modal.setAppElement(appRoot);
   });
 
   const defaultProps = {
@@ -52,7 +55,9 @@ describe('ExternalLink', () => {
 
     fireEvent.click(linkElement);
 
-    const externalLink = screen.getByText(i18next.t('externalLinkModal:leave'));
+    const externalLink = screen.getByRole('link', {
+      name: i18next.t('externalLinkModal:leave')
+    });
 
     expect(externalLink).toHaveAttribute('href', 'https://example.com');
     expect(externalLink).toHaveAttribute('target', '_blank');

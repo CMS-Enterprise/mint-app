@@ -335,10 +335,10 @@ export const generalCharacteristics: TranslationGeneralCharacteristics = {
     goField: 'AgencyOrStateHelp',
     dbField: 'agency_or_state_help',
     label:
-      'Will another Agency or State help design/operate the model? Select all that apply.',
+      'Will another agency or state help design/operate the model? Select all that apply.',
     readonlyLabel:
-      'Will another Agency or State help design/operate the model?',
-    exportLabel: 'Will another Agency or State help design/operate the model?',
+      'Will another agency or state help design/operate the model?',
+    exportLabel: 'Will another agency or state help design/operate the model?',
     dataType: TranslationDataType.ENUM,
     formType: TranslationFormType.CHECKBOX,
     order: 2.01,

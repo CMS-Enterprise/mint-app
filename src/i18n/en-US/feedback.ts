@@ -24,7 +24,7 @@ const feedback = {
   section: {
     label: 'Which part of MINT were you using when you encountered an issue?',
     options: {
-      READ_VIEW: 'Model Plan Read View',
+      READ_VIEW: 'Model Plan read view',
       TASK_LIST: 'Model Plan',
       IT_SOLUTIONS: 'IT solution and implementation status tracker',
       HELP_CENTER: 'Help Center',
@@ -61,7 +61,7 @@ const feedback = {
       EDIT_MODEL: 'To edit Model Plans',
       SHARE_MODEL: 'To share or export Model Plan content',
       TRACK_SOLUTIONS: 'To track operational solutions',
-      CONTRIBUTE_DISCUSSIONS: 'To contribute to Model Discussions',
+      CONTRIBUTE_DISCUSSIONS: 'To contribute to model discussions',
       VIEW_HELP: 'To view the Help Center',
       OTHER: 'Other (please specify)'
     }

@@ -2,6 +2,7 @@ SELECT
     id,
     user_id,
     daily_digest_complete,
+    weekly_digest_complete,
     added_as_collaborator,
     tagged_in_discussion,
     tagged_in_discussion_reply,

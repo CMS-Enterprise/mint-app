@@ -227,7 +227,7 @@ export const basics: TranslationBasics = {
     gqlField: 'testInterventions',
     goField: 'TestInterventions',
     dbField: 'test_interventions',
-    label: 'Test Interventions',
+    label: 'Test interventions',
     dataType: TranslationDataType.STRING,
     formType: TranslationFormType.TEXTAREA,
     order: 2.05,

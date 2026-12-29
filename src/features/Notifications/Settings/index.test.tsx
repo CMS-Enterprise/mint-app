@@ -29,6 +29,7 @@ const notificationPreferences: NotificationPerferenceType = {
     UserNotificationPreferenceFlag.EMAIL,
     UserNotificationPreferenceFlag.IN_APP
   ],
+  weeklyDigestComplete: [],
   addedAsCollaborator: [
     UserNotificationPreferenceFlag.EMAIL,
     UserNotificationPreferenceFlag.IN_APP
@@ -123,6 +124,12 @@ describe('Notification Settings Page', () => {
         screen.getByTestId('notification-setting-in-app-dailyDigestComplete')
       ).toBeChecked();
       expect(
+        screen.getByTestId('notification-setting-email-weeklyDigestComplete')
+      ).not.toBeChecked();
+      expect(
+        screen.getByTestId('notification-setting-in-app-weeklyDigestComplete')
+      ).toBeDisabled();
+      expect(
         screen.getByTestId('notification-setting-email-modelFollowerUpdate')
       ).toBeChecked();
       expect(
@@ -173,6 +180,9 @@ describe('Notification Settings Page', () => {
       screen.getByTestId('notification-setting-email-dailyDigestComplete')
     );
     await user.click(
+      screen.getByTestId('notification-setting-email-weeklyDigestComplete')
+    );
+    await user.click(
       screen.getByTestId('notification-setting-email-incorrectModelStatus')
     );
     await user.click(
@@ -197,6 +207,10 @@ describe('Notification Settings Page', () => {
       expect(
         screen.getByTestId('notification-setting-email-dailyDigestComplete')
       ).not.toBeChecked();
+
+      expect(
+        screen.getByTestId('notification-setting-email-weeklyDigestComplete')
+      ).toBeChecked();
 
       expect(
         screen.getByTestId('notification-setting-email-incorrectModelStatus')

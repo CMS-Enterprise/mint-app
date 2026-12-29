@@ -138,3 +138,51 @@ func sendTestDailyDigestEmailAggregated(
 	)
 	noErr(err)
 }
+
+// sendTestWeeklyDigestEmail sends a test weekly digest email to a user
+func sendTestWeeklyDigestEmail(
+	emailService oddmail.EmailService,
+	addressBook email.AddressBook,
+) {
+	endDate := time.Now()
+	analyzedAudit := &models.AnalyzedAudit{
+		ModelName: "Test Model Plan",
+		Date:      endDate,
+		Changes: models.AnalyzedAuditChange{
+			Documents: &models.AnalyzedDocuments{
+				Count: 3,
+			},
+			PlanDiscussions: &models.AnalyzedPlanDiscussions{
+				Activity: true,
+			},
+			PlanSections: &models.AnalyzedPlanSections{
+				Updated: []models.TableName{
+					models.TNPlanBasics,
+					models.TNPlanOpsEvalAndLearning,
+				},
+				IDDOCQuestionnaireMarkedComplete: true,
+			},
+		},
+	}
+
+	subject, body, err := email.DailyDigestEmails.WeeklyDigest.GetContent(
+		email.WeeklyDigestSubjectContent{},
+		email.WeeklyDigestBodyContent{
+			AnalyzedAudits: []*models.AnalyzedAudit{analyzedAudit},
+			ClientAddress:  emailService.GetConfig().GetClientAddress(),
+			StartDate:      endDate.AddDate(0, 0, -6).Format("January 2, 2006"),
+			EndDate:        endDate.Format("January 2, 2006"),
+		},
+	)
+	noErr(err)
+
+	err = emailService.Send(
+		addressBook.DefaultSender,
+		&addressBook.DefaultSender,
+		nil,
+		subject,
+		"text/html",
+		body,
+	)
+	noErr(err)
+}
