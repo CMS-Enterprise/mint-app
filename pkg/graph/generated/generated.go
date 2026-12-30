@@ -20666,7 +20666,6 @@ type RequestStatusFunnel {
   closedCount: Int!
 }
 
-# placeholders
 extend type Query {
   currentBacklogSize(input: CTATDashboardFilter): CurrentBacklogSize!
     @hasRole(role: MINT_ASSESSMENT)
