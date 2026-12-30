@@ -2,6 +2,7 @@
 -- - earliest_matching_submission.sql
 -- - requests_over_time_buckets.sql
 -- - request_status_funnel.sql
+-- - current_backlog_size.sql
 SELECT MIN(request.created_dts) AS earliest_submitted_dts
 FROM ctat_request AS request
 WHERE (

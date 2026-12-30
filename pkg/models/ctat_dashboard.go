@@ -58,6 +58,18 @@ type CTATDashboardCMMIGroupFilter struct {
 	Divisions []CTATCMMIDivisionOption `json:"divisions"`
 }
 
+// CurrentBacklogSize contains the four counts that power the UI backlog-size component
+// `totalOpenRequestsCount` contains the count for all open (i.e., non-`CLOSED` requests)
+// `newCount` contains the count for all requests in `NEW` status
+// `assignedNotYetStartedCount` contains the count for all requests in `ASSIGNED` status but not yet started (`IN PROGRESS`)
+// `inProgressCount` contains the count for all requests in `IN PROGRESS` status
+type CurrentBacklogSize struct {
+	TotalOpenRequestsCount     int `json:"totalOpenRequestsCount" db:"total_open_requests_count"`
+	NewCount                   int `json:"newCount" db:"new_count"`
+	AssignedNotYetStartedCount int `json:"assignedNotYetStartedCount" db:"assigned_not_yet_started_count"`
+	InProgressCount            int `json:"inProgressCount" db:"in_progress_count"`
+}
+
 // RequestStatusFunnel contains cumulative counts for CTAT requests submitted in a period.
 // The counts correspond to all new requests, then those currently assigned or later,
 // in progress or later, and closed.
