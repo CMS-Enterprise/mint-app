@@ -179,7 +179,7 @@ const CTATDashboard = () => {
             tabIndex={0}
             className="margin-top-4"
           >
-            <CurrentBacklogSizeCard />
+            <CurrentBacklogSizeCard filters={filters} />
             <RequestsOverTimeChart filters={filters} />
             <RequestStatusFunnelCard filters={filters} />
           </section>
