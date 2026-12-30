@@ -35,6 +35,20 @@ input CTATDashboardCMMIGroupFilter {
   divisions: [CTATCMMIDivisionOption!]!
 }
 
+"""
+CurrentBacklogSize contains the four counts that power the UI backlog-size component
+`totalOpenRequestsCount` contains the count for all open (i.e., non-`CLOSED` requests)
+`newCount` contains the count for all requests in `NEW` status
+`assignedNotYetStartedCount` contains the count for all requests in `ASSIGNED` status but not yet started (`IN PROGRESS`)
+`inProgressCount` contains the count for all requests in `IN PROGRESS` status
+"""
+type CurrentBacklogSize {
+  totalOpenRequestsCount: Int!
+  newCount: Int!
+  assignedNotYetStartedCount: Int!
+  inProgressCount: Int!
+}
+
 type RequestsOverTime {
   granularity: CTATRequestsOverTimeGranularity!
   data: [RequestsOverTimeData!]!
@@ -69,7 +83,7 @@ type RequestStatusFunnel {
 
 # placeholders
 extend type Query {
-  currentBacklogSize(input: CTATDashboardFilter): Boolean!
+  currentBacklogSize(input: CTATDashboardFilter): CurrentBacklogSize!
     @hasRole(role: MINT_ASSESSMENT)
   requestsOverTime(input: CTATDashboardFilter): RequestsOverTime!
     @hasRole(role: MINT_ASSESSMENT)

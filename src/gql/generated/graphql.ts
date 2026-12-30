@@ -705,6 +705,21 @@ export enum ContractorSupportType {
   OTHER = 'OTHER'
 }
 
+/**
+ * CurrentBacklogSize contains the four counts that power the UI backlog-size component
+ * `totalOpenRequestsCount` contains the count for all open (i.e., non-`CLOSED` requests)
+ * `newCount` contains the count for all requests in `NEW` status
+ * `assignedNotYetStartedCount` contains the count for all requests in `ASSIGNED` status but not yet started (`IN PROGRESS`)
+ * `inProgressCount` contains the count for all requests in `IN PROGRESS` status
+ */
+export type CurrentBacklogSize = {
+  __typename: 'CurrentBacklogSize';
+  assignedNotYetStartedCount: Scalars['Int']['output'];
+  inProgressCount: Scalars['Int']['output'];
+  newCount: Scalars['Int']['output'];
+  totalOpenRequestsCount: Scalars['Int']['output'];
+};
+
 /** The current user of the application */
 export type CurrentUser = {
   __typename: 'CurrentUser';
@@ -5382,7 +5397,7 @@ export type Query = {
   ctatRequest: CtatRequest;
   ctatRequests: CtatRequestsTableData;
   ctatRequestsRequester: CtatRequestsTableDataRequester;
-  currentBacklogSize: Scalars['Boolean']['output'];
+  currentBacklogSize: CurrentBacklogSize;
   currentUser: CurrentUser;
   customTimelineDate: CustomTimelineDate;
   discussions: Array<CtatDiscussion>;

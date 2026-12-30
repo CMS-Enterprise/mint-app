@@ -14,7 +14,7 @@ import (
 )
 
 // CurrentBacklogSize is the resolver for the currentBacklogSize field.
-func (r *queryResolver) CurrentBacklogSize(ctx context.Context, input *models.CTATDashboardFilter) (bool, error) {
+func (r *queryResolver) CurrentBacklogSize(ctx context.Context, input *models.CTATDashboardFilter) (*model.CurrentBacklogSize, error) {
 	panic(fmt.Errorf("not implemented: CurrentBacklogSize - currentBacklogSize"))
 }
 

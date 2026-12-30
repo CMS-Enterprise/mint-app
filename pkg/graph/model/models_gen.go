@@ -83,6 +83,18 @@ type CTATRequestTranslation struct {
 	Resolution                models.TranslationField            `json:"resolution" db:"resolution"`
 }
 
+// CurrentBacklogSize contains the four counts that power the UI backlog-size component
+// `totalOpenRequestsCount` contains the count for all open (i.e., non-`CLOSED` requests)
+// `newCount` contains the count for all requests in `NEW` status
+// `assignedNotYetStartedCount` contains the count for all requests in `ASSIGNED` status but not yet started (`IN PROGRESS`)
+// `inProgressCount` contains the count for all requests in `IN PROGRESS` status
+type CurrentBacklogSize struct {
+	TotalOpenRequestsCount     int `json:"totalOpenRequestsCount"`
+	NewCount                   int `json:"newCount"`
+	AssignedNotYetStartedCount int `json:"assignedNotYetStartedCount"`
+	InProgressCount            int `json:"inProgressCount"`
+}
+
 // CustomTimelineDateCreateInput represents the necessary fields to create a CustomTimelineDate
 type CustomTimelineDateCreateInput struct {
 	ModelPlanID uuid.UUID                     `json:"modelPlanID"`

@@ -366,6 +366,13 @@ type ComplexityRoot struct {
 		WillUseWaiver                      func(childComplexity int) int
 	}
 
+	CurrentBacklogSize struct {
+		AssignedNotYetStartedCount func(childComplexity int) int
+		InProgressCount            func(childComplexity int) int
+		NewCount                   func(childComplexity int) int
+		TotalOpenRequestsCount     func(childComplexity int) int
+	}
+
 	CurrentUser struct {
 		Account                 func(childComplexity int) int
 		LaunchDarkly            func(childComplexity int) int
@@ -3588,7 +3595,7 @@ type QueryResolver interface {
 	Analytics(ctx context.Context) (*models.AnalyticsSummary, error)
 	LockableSectionLocks(ctx context.Context, modelPlanID uuid.UUID) ([]*model.LockableSectionLockStatus, error)
 	NdaInfo(ctx context.Context) (*model.NDAInfo, error)
-	CurrentBacklogSize(ctx context.Context, input *models.CTATDashboardFilter) (bool, error)
+	CurrentBacklogSize(ctx context.Context, input *models.CTATDashboardFilter) (*model.CurrentBacklogSize, error)
 	RequestsOverTime(ctx context.Context, input *models.CTATDashboardFilter) (*model.RequestsOverTime, error)
 	RequestStatusFunnelView(ctx context.Context, input *models.CTATDashboardFilter) (*models.RequestStatusFunnel, error)
 	Discussions(ctx context.Context, ticketID uuid.UUID) ([]*models.CTATDiscussion, error)
@@ -4890,6 +4897,31 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.CommonWaiver.WillUseWaiver(childComplexity), true
+
+	case "CurrentBacklogSize.assignedNotYetStartedCount":
+		if e.ComplexityRoot.CurrentBacklogSize.AssignedNotYetStartedCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CurrentBacklogSize.AssignedNotYetStartedCount(childComplexity), true
+	case "CurrentBacklogSize.inProgressCount":
+		if e.ComplexityRoot.CurrentBacklogSize.InProgressCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CurrentBacklogSize.InProgressCount(childComplexity), true
+	case "CurrentBacklogSize.newCount":
+		if e.ComplexityRoot.CurrentBacklogSize.NewCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CurrentBacklogSize.NewCount(childComplexity), true
+	case "CurrentBacklogSize.totalOpenRequestsCount":
+		if e.ComplexityRoot.CurrentBacklogSize.TotalOpenRequestsCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CurrentBacklogSize.TotalOpenRequestsCount(childComplexity), true
 
 	case "CurrentUser.account":
 		if e.ComplexityRoot.CurrentUser.Account == nil {
@@ -20588,6 +20620,20 @@ input CTATDashboardCMMIGroupFilter {
   divisions: [CTATCMMIDivisionOption!]!
 }
 
+"""
+CurrentBacklogSize contains the four counts that power the UI backlog-size component
+` + "`" + `totalOpenRequestsCount` + "`" + ` contains the count for all open (i.e., non-` + "`" + `CLOSED` + "`" + ` requests)
+` + "`" + `newCount` + "`" + ` contains the count for all requests in ` + "`" + `NEW` + "`" + ` status
+` + "`" + `assignedNotYetStartedCount` + "`" + ` contains the count for all requests in ` + "`" + `ASSIGNED` + "`" + ` status but not yet started (` + "`" + `IN PROGRESS` + "`" + `)
+` + "`" + `inProgressCount` + "`" + ` contains the count for all requests in ` + "`" + `IN PROGRESS` + "`" + ` status
+"""
+type CurrentBacklogSize {
+  totalOpenRequestsCount: Int!
+  newCount: Int!
+  assignedNotYetStartedCount: Int!
+  inProgressCount: Int!
+}
+
 type RequestsOverTime {
   granularity: CTATRequestsOverTimeGranularity!
   data: [RequestsOverTimeData!]!
@@ -20622,7 +20668,7 @@ type RequestStatusFunnel {
 
 # placeholders
 extend type Query {
-  currentBacklogSize(input: CTATDashboardFilter): Boolean!
+  currentBacklogSize(input: CTATDashboardFilter): CurrentBacklogSize!
     @hasRole(role: MINT_ASSESSMENT)
   requestsOverTime(input: CTATDashboardFilter): RequestsOverTime!
     @hasRole(role: MINT_ASSESSMENT)
@@ -28004,6 +28050,20 @@ func (ec *executionContext) childFields_CommonWaiver(ctx context.Context, field 
 		return ec.fieldContext_CommonWaiver_modifiedDts(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type CommonWaiver", field.Name)
+}
+
+func (ec *executionContext) childFields_CurrentBacklogSize(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "totalOpenRequestsCount":
+		return ec.fieldContext_CurrentBacklogSize_totalOpenRequestsCount(ctx, field)
+	case "newCount":
+		return ec.fieldContext_CurrentBacklogSize_newCount(ctx, field)
+	case "assignedNotYetStartedCount":
+		return ec.fieldContext_CurrentBacklogSize_assignedNotYetStartedCount(ctx, field)
+	case "inProgressCount":
+		return ec.fieldContext_CurrentBacklogSize_inProgressCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CurrentBacklogSize", field.Name)
 }
 
 func (ec *executionContext) childFields_CurrentUser(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -38906,6 +38966,98 @@ func (ec *executionContext) _CommonWaiver_modifiedDts(ctx context.Context, field
 }
 func (ec *executionContext) fieldContext_CommonWaiver_modifiedDts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("CommonWaiver", field, false, false, "Time")
+}
+
+func (ec *executionContext) _CurrentBacklogSize_totalOpenRequestsCount(ctx context.Context, field graphql.CollectedField, obj *model.CurrentBacklogSize) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CurrentBacklogSize_totalOpenRequestsCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TotalOpenRequestsCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CurrentBacklogSize_totalOpenRequestsCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CurrentBacklogSize", field, false, false, "Int")
+}
+
+func (ec *executionContext) _CurrentBacklogSize_newCount(ctx context.Context, field graphql.CollectedField, obj *model.CurrentBacklogSize) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CurrentBacklogSize_newCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CurrentBacklogSize_newCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CurrentBacklogSize", field, false, false, "Int")
+}
+
+func (ec *executionContext) _CurrentBacklogSize_assignedNotYetStartedCount(ctx context.Context, field graphql.CollectedField, obj *model.CurrentBacklogSize) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CurrentBacklogSize_assignedNotYetStartedCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AssignedNotYetStartedCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CurrentBacklogSize_assignedNotYetStartedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CurrentBacklogSize", field, false, false, "Int")
+}
+
+func (ec *executionContext) _CurrentBacklogSize_inProgressCount(ctx context.Context, field graphql.CollectedField, obj *model.CurrentBacklogSize) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CurrentBacklogSize_inProgressCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InProgressCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CurrentBacklogSize_inProgressCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CurrentBacklogSize", field, false, false, "Int")
 }
 
 func (ec *executionContext) _CurrentUser_launchDarkly(ctx context.Context, field graphql.CollectedField, obj *models.CurrentUser) (ret graphql.Marshaler) {
@@ -89988,11 +90140,11 @@ func (ec *executionContext) _Query_currentBacklogSize(ctx context.Context, field
 			directive1 := func(ctx context.Context) (any, error) {
 				role, err := ec.unmarshalNRole2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRole(ctx, "MINT_ASSESSMENT")
 				if err != nil {
-					var zeroVal bool
+					var zeroVal *model.CurrentBacklogSize
 					return zeroVal, err
 				}
 				if ec.Directives.HasRole == nil {
-					var zeroVal bool
+					var zeroVal *model.CurrentBacklogSize
 					return zeroVal, errors.New("directive hasRole is not implemented")
 				}
 				return ec.Directives.HasRole(ctx, nil, directive0, role)
@@ -90001,8 +90153,8 @@ func (ec *executionContext) _Query_currentBacklogSize(ctx context.Context, field
 			next = directive1
 			return next
 		},
-		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
-			return ec.marshalNBoolean2bool(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *model.CurrentBacklogSize) graphql.Marshaler {
+			return ec.marshalNCurrentBacklogSize2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐCurrentBacklogSize(ctx, selections, v)
 		},
 		true,
 		true,
@@ -90015,7 +90167,7 @@ func (ec *executionContext) fieldContext_Query_currentBacklogSize(ctx context.Co
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Boolean does not have child fields")
+			return ec.childFields_CurrentBacklogSize(ctx, field)
 		},
 	}
 	defer func() {
@@ -113150,6 +113302,54 @@ func (ec *executionContext) _CommonWaiver(ctx context.Context, sel ast.Selection
 	return out
 }
 
+var currentBacklogSizeImplementors = []string{"CurrentBacklogSize"}
+
+func (ec *executionContext) _CurrentBacklogSize(ctx context.Context, sel ast.SelectionSet, obj *model.CurrentBacklogSize) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, currentBacklogSizeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("CurrentBacklogSize")
+		case "totalOpenRequestsCount":
+			out.Values[i] = ec._CurrentBacklogSize_totalOpenRequestsCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "newCount":
+			out.Values[i] = ec._CurrentBacklogSize_newCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "assignedNotYetStartedCount":
+			out.Values[i] = ec._CurrentBacklogSize_assignedNotYetStartedCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "inProgressCount":
+			out.Values[i] = ec._CurrentBacklogSize_inProgressCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var currentUserImplementors = []string{"CurrentUser"}
 
 func (ec *executionContext) _CurrentUser(ctx context.Context, sel ast.SelectionSet, obj *models.CurrentUser) graphql.Marshaler {
@@ -130907,6 +131107,14 @@ func (ec *executionContext) marshalNContractorSupportType2ᚕgithubᚗcomᚋcms�
 	}
 
 	return ret
+}
+
+func (ec *executionContext) marshalNCurrentBacklogSize2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐCurrentBacklogSize(ctx context.Context, sel ast.SelectionSet, v *model.CurrentBacklogSize) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "CurrentBacklogSize!")
+		return graphql.Null
+	}
+	return ec._CurrentBacklogSize(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalNCurrentUser2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCurrentUser(ctx context.Context, sel ast.SelectionSet, v *models.CurrentUser) graphql.Marshaler {
