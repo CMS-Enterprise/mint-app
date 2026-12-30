@@ -91,8 +91,8 @@ describe('RequestsOverTimeChart', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
-  it('shows no data for an empty result', async () => {
-    render(
+  it('shows an empty chart for an empty result', async () => {
+    const { container } = render(
       <MockedProvider
         mocks={[
           mockRequestsOverTime(
@@ -106,8 +106,11 @@ describe('RequestsOverTimeChart', () => {
       </MockedProvider>
     );
 
-    expect(await screen.findByText('No data')).toBeInTheDocument();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    const table = await screen.findByRole('table');
+    expect(within(table).queryAllByRole('cell')).toHaveLength(0);
+    expect(
+      container.querySelector('.recharts-responsive-container')
+    ).toBeInTheDocument();
   });
 
   it('requests new buckets when the dashboard filters change', async () => {

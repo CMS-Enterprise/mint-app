@@ -804,7 +804,6 @@ const ctatDashboard = {
       'This bar graph shows the number of contract assistance requests submitted over time. Depending on the time period depicted, the bars may represent a day, a week, or a month. If filters are applied, this chart corresponds to the selected timeframe.',
     loading: 'Loading requests over time…',
     error: 'Unable to load requests over time.',
-    noData: 'No data',
     count: 'Number of requests',
     period: 'Period',
     periodLabels: {
@@ -820,7 +819,6 @@ const ctatDashboard = {
       'This conversion funnel chart depicts the number of new requests submitted in a certain period of time and how many of those were converted to “Assigned”, “In progress”, and “Closed” statuses during the time frame.',
     loading: 'Loading request status funnel…',
     error: 'Unable to load request status funnel.',
-    noData: 'No data',
     timePeriod: 'Time period: {{startDate}} - {{endDate}}',
     totalNewRequests: 'Total new requests',
     numberAssigned: 'Number assigned',
