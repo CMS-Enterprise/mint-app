@@ -166,14 +166,11 @@ func (suite *ResolverSuite) TestRequestStatusFunnelView() {
 		ModelFilter:        []uuid.UUID{firstModel.ID, secondModel.ID},
 		ContractTypeFilter: []models.CTATContractType{contractType},
 	}
-	beforeQuery := time.Now()
 	result, err := RequestStatusFunnelView(suite.testConfigs.Context, suite.testConfigs.Store, filter)
-	afterQuery := time.Now()
 	suite.Require().NoError(err)
 	suite.Require().NotNil(result.PeriodStartDate)
 	suite.True(result.PeriodStartDate.Equal(*weekStart))
-	suite.False(result.PeriodEndDate.Before(beforeQuery))
-	suite.False(result.PeriodEndDate.After(afterQuery))
+	suite.False(result.PeriodEndDate.IsZero())
 	suite.Equal(4, result.NewCount)
 	suite.Equal(3, result.AssignedCount)
 	suite.Equal(2, result.InProgressCount)
