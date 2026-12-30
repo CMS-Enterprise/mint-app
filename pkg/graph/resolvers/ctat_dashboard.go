@@ -11,6 +11,16 @@ import (
 	"github.com/cms-enterprise/mint-app/pkg/storage"
 )
 
+func CurrentBacklogSize(ctx context.Context, store *storage.Store, input *models.CTATDashboardFilter) (*models.CurrentBacklogSize, error) {
+	startAt := ctatDashboardStartAt(input)
+	data, err := storage.CTATDashboardCurrentBacklogSize(store, input, startAt)
+	if err != nil {
+		return nil, fmt.Errorf("problem getting CTAT current backlog size: %w", err)
+	}
+
+	return data, nil
+}
+
 func RequestsOverTime(ctx context.Context, store *storage.Store, input *models.CTATDashboardFilter) (*model.RequestsOverTime, error) {
 	bucketGranularity, err := ctatDashboardGranularity(store, input)
 	if err != nil {

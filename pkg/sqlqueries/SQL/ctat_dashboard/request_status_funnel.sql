@@ -2,6 +2,7 @@
 -- - earliest_matching_submission.sql
 -- - requests_over_time_buckets.sql
 -- - request_status_funnel.sql
+-- - current_backlog_size.sql
 -- start_at is NULL for ALL_TIME.
 WITH filtered_requests AS (
     SELECT

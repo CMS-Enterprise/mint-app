@@ -7,15 +7,14 @@ package resolvers
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/cms-enterprise/mint-app/pkg/graph/model"
 	"github.com/cms-enterprise/mint-app/pkg/models"
 )
 
 // CurrentBacklogSize is the resolver for the currentBacklogSize field.
-func (r *queryResolver) CurrentBacklogSize(ctx context.Context, input *models.CTATDashboardFilter) (*model.CurrentBacklogSize, error) {
-	panic(fmt.Errorf("not implemented: CurrentBacklogSize - currentBacklogSize"))
+func (r *queryResolver) CurrentBacklogSize(ctx context.Context, input *models.CTATDashboardFilter) (*models.CurrentBacklogSize, error) {
+	return CurrentBacklogSize(ctx, r.store, input)
 }
 
 // RequestsOverTime is the resolver for the requestsOverTime field.

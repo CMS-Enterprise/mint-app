@@ -38,6 +38,25 @@ func CTATDashboardEarliestTicket(
 	return earliest.EarliestSubmittedDts, nil
 }
 
+// CTATDashboardCurrentBacklogSize counts matching requests in each open status.
+func CTATDashboardCurrentBacklogSize(
+	np sqlutils.NamedPreparer,
+	filter *models.CTATDashboardFilter,
+	startAt *time.Time,
+) (*models.CurrentBacklogSize, error) {
+	args := ctatDashboardFilterArgs(filter)
+	args["start_at"] = startAt
+
+	counts, err := sqlutils.GetProcedure[models.CurrentBacklogSize](
+		np, sqlqueries.CTATDashboard.CurrentBacklogSize, args,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("get CTAT current backlog size: %w", err)
+	}
+
+	return counts, nil
+}
+
 // CTATDashboardRequestsOverTimeBuckets returns matching request counts for each Eastern-time period.
 func CTATDashboardRequestsOverTimeBuckets(
 	np sqlutils.NamedPreparer,
