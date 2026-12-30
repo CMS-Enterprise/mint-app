@@ -4,7 +4,9 @@
 -- - request_status_funnel.sql
 -- start_at is NULL for ALL_TIME.
 WITH filtered_requests AS (
-    SELECT request.status
+    SELECT
+        request.status,
+        request.created_dts
     FROM ctat_request AS request
     WHERE (
         NOT :apply_division_filter
@@ -37,6 +39,8 @@ WITH filtered_requests AS (
 )
 
 SELECT
+    COALESCE(CAST(:start_at AS TIMESTAMPTZ), MIN(created_dts)) AS period_start_date,
+    NOW() AS period_end_date,
     CAST(COUNT(*) AS INTEGER) AS new_count,
     CAST(COUNT(*) FILTER (WHERE status IN ('ASSIGNED', 'IN_PROGRESS', 'CLOSED')) AS INTEGER) AS assigned_count,
     CAST(COUNT(*) FILTER (WHERE status IN ('IN_PROGRESS', 'CLOSED')) AS INTEGER) AS in_progress_count,

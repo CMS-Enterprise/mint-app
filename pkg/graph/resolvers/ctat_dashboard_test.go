@@ -168,12 +168,38 @@ func (suite *ResolverSuite) TestRequestStatusFunnelView() {
 	}
 	result, err := RequestStatusFunnelView(suite.testConfigs.Context, suite.testConfigs.Store, filter)
 	suite.Require().NoError(err)
-	suite.Equal(&model.RequestStatusFunnel{NewCount: 4, AssignedCount: 3, InProgressCount: 2, ClosedCount: 1}, result)
+	suite.Require().NotNil(result.PeriodStartDate)
+	suite.True(result.PeriodStartDate.Equal(*weekStart))
+	suite.False(result.PeriodEndDate.IsZero())
+	suite.Equal(4, result.NewCount)
+	suite.Equal(3, result.AssignedCount)
+	suite.Equal(2, result.InProgressCount)
+	suite.Equal(1, result.ClosedCount)
+
+	allTime := models.CTATDashboardRelativeDateFilterAllTime
+	filter.DateFilter = &allTime
+	result, err = RequestStatusFunnelView(suite.testConfigs.Context, suite.testConfigs.Store, filter)
+	suite.Require().NoError(err)
+	suite.Require().NotNil(result.PeriodStartDate)
+	suite.True(result.PeriodStartDate.Equal(older))
+	suite.Equal(5, result.NewCount)
 
 	filter.ModelFilter = []uuid.UUID{uuid.New()}
 	result, err = RequestStatusFunnelView(suite.testConfigs.Context, suite.testConfigs.Store, filter)
 	suite.Require().NoError(err)
-	suite.Equal(&model.RequestStatusFunnel{}, result)
+	suite.Nil(result.PeriodStartDate)
+	suite.False(result.PeriodEndDate.IsZero())
+	suite.Equal(0, result.NewCount)
+	suite.Equal(0, result.AssignedCount)
+	suite.Equal(0, result.InProgressCount)
+	suite.Equal(0, result.ClosedCount)
+
+	filter.DateFilter = &currentWeek
+	result, err = RequestStatusFunnelView(suite.testConfigs.Context, suite.testConfigs.Store, filter)
+	suite.Require().NoError(err)
+	suite.Require().NotNil(result.PeriodStartDate)
+	suite.True(result.PeriodStartDate.Equal(*weekStart))
+	suite.Equal(0, result.NewCount)
 }
 
 func (suite *ResolverSuite) TestRequestsOverTimeAllTimeAndZeroFilledWeeks() {

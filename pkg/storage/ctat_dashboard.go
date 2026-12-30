@@ -21,13 +21,6 @@ type ctatDashboardRequestsOverTimeBucket struct {
 	Count           int       `db:"count"`
 }
 
-type ctatDashboardRequestStatusFunnel struct {
-	NewCount        int `db:"new_count"`
-	AssignedCount   int `db:"assigned_count"`
-	InProgressCount int `db:"in_progress_count"`
-	ClosedCount     int `db:"closed_count"`
-}
-
 // CTATDashboardEarliestTicket finds the earliest request matching the dashboard filters.
 // this would normally only be done for when "All Time" (or no date filter, which becomes "All Time") is selected
 func CTATDashboardEarliestTicket(
@@ -78,23 +71,18 @@ func CTATDashboardRequestStatusFunnel(
 	np sqlutils.NamedPreparer,
 	filter *models.CTATDashboardFilter,
 	startAt *time.Time,
-) (*model.RequestStatusFunnel, error) {
+) (*models.RequestStatusFunnel, error) {
 	args := ctatDashboardFilterArgs(filter)
 	args["start_at"] = startAt
 
-	counts, err := sqlutils.GetProcedure[ctatDashboardRequestStatusFunnel](
+	counts, err := sqlutils.GetProcedure[models.RequestStatusFunnel](
 		np, sqlqueries.CTATDashboard.RequestStatusFunnel, args,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get CTAT request status funnel: %w", err)
 	}
 
-	return &model.RequestStatusFunnel{
-		NewCount:        counts.NewCount,
-		AssignedCount:   counts.AssignedCount,
-		InProgressCount: counts.InProgressCount,
-		ClosedCount:     counts.ClosedCount,
-	}, nil
+	return counts, nil
 }
 
 func ctatDashboardFilterArgs(filter *models.CTATDashboardFilter) map[string]any {

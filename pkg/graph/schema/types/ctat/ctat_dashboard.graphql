@@ -53,6 +53,14 @@ RequestStatusFunnel contains the four counts that power the UI funnel component
 `closedCount` is the count of requests in `CLOSED` status
 """
 type RequestStatusFunnel {
+  """
+  Start of the selected period, or the earliest matching submission for All Time. Null when All Time has no matches.
+  """
+  periodStartDate: Time
+  """
+  End of the period, when these counts were queried.
+  """
+  periodEndDate: Time!
   newCount: Int!
   assignedCount: Int!
   inProgressCount: Int!

@@ -19,6 +19,8 @@ auth:apikey {
 body:graphql {
   query requestStatusFunnelView($input: CTATDashboardFilter) {
     requestStatusFunnelView(input: $input) {
+      periodStartDate
+      periodEndDate
       newCount
       assignedCount
       inProgressCount

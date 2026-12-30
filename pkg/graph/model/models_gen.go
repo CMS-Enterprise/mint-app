@@ -975,18 +975,6 @@ type ReportAProblemInput struct {
 	SeverityOther         *string                 `json:"severityOther,omitempty"`
 }
 
-// RequestStatusFunnel contains the four counts that power the UI funnel component
-// `newCount` is the count of ALL requests submitted in a given timeframe
-// `assignedCount` is the count of requests in `ASSIGNED`, `IN PROGRESS`, `CLOSED` statuses
-// `inProgressCount` is the count of requests in `IN PROGRESS`, `CLOSED` statuses
-// `closedCount` is the count of requests in `CLOSED` status
-type RequestStatusFunnel struct {
-	NewCount        int `json:"newCount"`
-	AssignedCount   int `json:"assignedCount"`
-	InProgressCount int `json:"inProgressCount"`
-	ClosedCount     int `json:"closedCount"`
-}
-
 type RequestsOverTime struct {
 	Granularity models.CTATRequestsOverTimeGranularity `json:"granularity"`
 	Data        []*RequestsOverTimeData                `json:"data"`

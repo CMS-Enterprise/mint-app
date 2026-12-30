@@ -25,10 +25,10 @@ const ChartDescriptionPopOver = ({ bodyText }: { bodyText: string }) => {
         isOpen={isOpen}
         closeModal={closeModal}
         contentLabel={t('chartDescription.heading')}
-        className="mint-body-normal"
+        className="mint-body-normal ctat-dashboard__chart-description-modal"
       >
         <PageHeading
-          headingLevel="h2"
+          headingLevel="h3"
           className="margin-top-neg-3 margin-bottom-3"
         >
           {t('chartDescription.heading')}
