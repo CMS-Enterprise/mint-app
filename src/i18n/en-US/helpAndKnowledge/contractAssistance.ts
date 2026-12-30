@@ -787,6 +787,11 @@ const ctatDashboard = {
       }
     }
   },
+  currentBacklogSize: {
+    title: 'Current backlog size',
+    description:
+      'This displays the current count of total open contract assistance requests, and also sub-divides that total count into “New”, “Assigned”, and “In progress” requests. If filters are applied, this count corresponds to the selected timeframe.'
+  },
   requestsOverTime: {
     title: 'Requests over time',
     description:
