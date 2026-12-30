@@ -1,3 +1,5 @@
+@use 'viewports' as *;
+
 .ctat-dashboard {
   &__nav-container {
     .usa-nav__link::after {
@@ -300,5 +302,54 @@
 
   &__funnel-chart {
     min-width: 0;
+  }
+
+  @media screen and (max-width: $xl) {
+    &__backlog-card {
+      height: auto;
+
+      .ctat-dashboard__chart-body {
+        padding: 1.5rem;
+      }
+    }
+
+    &__backlog-layout {
+      grid-template-columns: minmax(0, 1fr);
+      height: auto;
+      padding: 0;
+    }
+
+    &__backlog-breakdown {
+      justify-self: center;
+      width: min(788px, 100%);
+    }
+  }
+
+  @media screen and (max-width: $tablet) {
+    &__backlog-breakdown {
+      grid-template-columns: minmax(0, 1fr);
+      height: auto;
+      padding: 0 1rem;
+
+      > div {
+        min-height: 7rem;
+        padding: 1rem 0;
+
+        + div {
+          border-left: 0;
+          border-top: 1px solid #dfe1e2;
+        }
+      }
+
+      dd {
+        font-size: clamp(3rem, 12vw, 5rem);
+        overflow-wrap: anywhere;
+      }
+    }
+
+    &__backlog-total dd {
+      font-size: clamp(3.5rem, 18vw, 6.25rem);
+      overflow-wrap: anywhere;
+    }
   }
 }

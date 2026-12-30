@@ -12,8 +12,6 @@ const CurrentBacklogSizeCard = ({ filters }: { filters: DashboardFilters }) => {
   });
   const result = data?.currentBacklogSize;
 
-  // The layout scrolls horizontally on narrow screens and needs keyboard focus.
-  /* eslint-disable jsx-a11y/no-noninteractive-tabindex */
   return (
     <section
       className="ctat-dashboard__chart-card ctat-dashboard__backlog-card"
@@ -31,12 +29,7 @@ const CurrentBacklogSizeCard = ({ filters }: { filters: DashboardFilters }) => {
         {loading && <p role="status">{t('currentBacklogSize.loading')}</p>}
         {error && <p role="alert">{t('currentBacklogSize.error')}</p>}
         {!loading && !error && result && (
-          <div
-            className="ctat-dashboard__backlog-layout"
-            role="group"
-            aria-label={t('currentBacklogSize.title')}
-            tabIndex={0}
-          >
+          <div className="ctat-dashboard__backlog-layout">
             <dl className="ctat-dashboard__backlog-total">
               <dt className="mint-text-medium">
                 {t('currentBacklogSize.totalOpenRequests')}
@@ -68,7 +61,6 @@ const CurrentBacklogSizeCard = ({ filters }: { filters: DashboardFilters }) => {
       </div>
     </section>
   );
-  /* eslint-enable jsx-a11y/no-noninteractive-tabindex */
 };
 
 export default CurrentBacklogSizeCard;
