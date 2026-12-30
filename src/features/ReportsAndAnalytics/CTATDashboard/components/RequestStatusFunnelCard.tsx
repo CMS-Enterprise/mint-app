@@ -41,6 +41,8 @@ const RequestStatusFunnelCard = ({
       }))
     : [];
 
+  // The layout is a scroll container on narrow screens and needs keyboard focus.
+  /* eslint-disable jsx-a11y/no-noninteractive-tabindex */
   return (
     <section
       className="ctat-dashboard__chart-card"
@@ -61,7 +63,12 @@ const RequestStatusFunnelCard = ({
           <p>{t('requestStatusFunnel.noData')}</p>
         )}
         {!loading && !error && result && result.newCount > 0 && (
-          <div className="ctat-dashboard__funnel-layout">
+          <div
+            className="ctat-dashboard__funnel-layout"
+            role="group"
+            aria-label={t('requestStatusFunnel.title')}
+            tabIndex={0}
+          >
             <div className="ctat-dashboard__funnel-summary">
               {result.periodStartDate && (
                 <p>
@@ -131,6 +138,7 @@ const RequestStatusFunnelCard = ({
       </div>
     </section>
   );
+  /* eslint-enable jsx-a11y/no-noninteractive-tabindex */
 };
 
 export default RequestStatusFunnelCard;

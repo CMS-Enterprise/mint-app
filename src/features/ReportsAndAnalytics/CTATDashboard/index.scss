@@ -176,14 +176,10 @@
 
   &__funnel-layout {
     display: grid;
-    grid-template-columns: minmax(0, 252px) minmax(0, 1fr);
+    grid-template-columns: 252px minmax(400px, 1fr);
     gap: 2.5rem;
+    overflow-x: auto;
     padding: 0.5rem 1rem;
-
-    @media screen and (max-width: 768px) {
-      grid-template-columns: minmax(0, 1fr);
-      padding: 0;
-    }
   }
 
   &__funnel-summary {
