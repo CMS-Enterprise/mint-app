@@ -366,6 +366,13 @@ type ComplexityRoot struct {
 		WillUseWaiver                      func(childComplexity int) int
 	}
 
+	CurrentBacklogSize struct {
+		AssignedNotYetStartedCount func(childComplexity int) int
+		InProgressCount            func(childComplexity int) int
+		NewCount                   func(childComplexity int) int
+		TotalOpenRequestsCount     func(childComplexity int) int
+	}
+
 	CurrentUser struct {
 		Account                 func(childComplexity int) int
 		LaunchDarkly            func(childComplexity int) int
@@ -2490,6 +2497,7 @@ type ComplexityRoot struct {
 		CtatRequest                        func(childComplexity int, id uuid.UUID) int
 		CtatRequests                       func(childComplexity int) int
 		CtatRequestsRequester              func(childComplexity int) int
+		CurrentBacklogSize                 func(childComplexity int, input *models.CTATDashboardFilter) int
 		CurrentUser                        func(childComplexity int) int
 		CustomTimelineDate                 func(childComplexity int, id uuid.UUID) int
 		Discussions                        func(childComplexity int, ticketID uuid.UUID) int
@@ -2522,6 +2530,8 @@ type ComplexityRoot struct {
 		PlanDocument                       func(childComplexity int, id uuid.UUID) int
 		PlanPayments                       func(childComplexity int, id uuid.UUID) int
 		PlanTdl                            func(childComplexity int, id uuid.UUID) int
+		RequestStatusFunnelView            func(childComplexity int, input *models.CTATDashboardFilter) int
+		RequestsOverTime                   func(childComplexity int, input *models.CTATDashboardFilter) int
 		SearchOktaUsers                    func(childComplexity int, searchTerm string) int
 		TranslatedAuditCollection          func(childComplexity int, modelPlanID uuid.UUID, limit *int, offset *int) int
 		UserAccount                        func(childComplexity int, username string) int
@@ -2533,6 +2543,25 @@ type ComplexityRoot struct {
 		DataExchangeApproach   func(childComplexity int) int
 		IddocQuestionnaire     func(childComplexity int) int
 		WaiverAssessmentSurvey func(childComplexity int) int
+	}
+
+	RequestStatusFunnel struct {
+		AssignedCount   func(childComplexity int) int
+		ClosedCount     func(childComplexity int) int
+		InProgressCount func(childComplexity int) int
+		NewCount        func(childComplexity int) int
+		PeriodEndDate   func(childComplexity int) int
+		PeriodStartDate func(childComplexity int) int
+	}
+
+	RequestsOverTime struct {
+		Data        func(childComplexity int) int
+		Granularity func(childComplexity int) int
+	}
+
+	RequestsOverTimeData struct {
+		Count           func(childComplexity int) int
+		PeriodStartDate func(childComplexity int) int
 	}
 
 	Subscription struct {
@@ -3566,6 +3595,9 @@ type QueryResolver interface {
 	Analytics(ctx context.Context) (*models.AnalyticsSummary, error)
 	LockableSectionLocks(ctx context.Context, modelPlanID uuid.UUID) ([]*model.LockableSectionLockStatus, error)
 	NdaInfo(ctx context.Context) (*model.NDAInfo, error)
+	CurrentBacklogSize(ctx context.Context, input *models.CTATDashboardFilter) (*models.CurrentBacklogSize, error)
+	RequestsOverTime(ctx context.Context, input *models.CTATDashboardFilter) (*model.RequestsOverTime, error)
+	RequestStatusFunnelView(ctx context.Context, input *models.CTATDashboardFilter) (*models.RequestStatusFunnel, error)
 	Discussions(ctx context.Context, ticketID uuid.UUID) ([]*models.CTATDiscussion, error)
 	CtatRequest(ctx context.Context, id uuid.UUID) (*models.CTATRequest, error)
 	CtatRequestsRequester(ctx context.Context) (*models.CTATRequestsTableDataRequester, error)
@@ -4865,6 +4897,31 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.CommonWaiver.WillUseWaiver(childComplexity), true
+
+	case "CurrentBacklogSize.assignedNotYetStartedCount":
+		if e.ComplexityRoot.CurrentBacklogSize.AssignedNotYetStartedCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CurrentBacklogSize.AssignedNotYetStartedCount(childComplexity), true
+	case "CurrentBacklogSize.inProgressCount":
+		if e.ComplexityRoot.CurrentBacklogSize.InProgressCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CurrentBacklogSize.InProgressCount(childComplexity), true
+	case "CurrentBacklogSize.newCount":
+		if e.ComplexityRoot.CurrentBacklogSize.NewCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CurrentBacklogSize.NewCount(childComplexity), true
+	case "CurrentBacklogSize.totalOpenRequestsCount":
+		if e.ComplexityRoot.CurrentBacklogSize.TotalOpenRequestsCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.CurrentBacklogSize.TotalOpenRequestsCount(childComplexity), true
 
 	case "CurrentUser.account":
 		if e.ComplexityRoot.CurrentUser.Account == nil {
@@ -16117,6 +16174,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.CtatRequestsRequester(childComplexity), true
+	case "Query.currentBacklogSize":
+		if e.ComplexityRoot.Query.CurrentBacklogSize == nil {
+			break
+		}
+
+		args, err := ec.field_Query_currentBacklogSize_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.CurrentBacklogSize(childComplexity, args["input"].(*models.CTATDashboardFilter)), true
 	case "Query.currentUser":
 		if e.ComplexityRoot.Query.CurrentUser == nil {
 			break
@@ -16430,6 +16498,28 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.PlanTdl(childComplexity, args["id"].(uuid.UUID)), true
+	case "Query.requestStatusFunnelView":
+		if e.ComplexityRoot.Query.RequestStatusFunnelView == nil {
+			break
+		}
+
+		args, err := ec.field_Query_requestStatusFunnelView_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.RequestStatusFunnelView(childComplexity, args["input"].(*models.CTATDashboardFilter)), true
+	case "Query.requestsOverTime":
+		if e.ComplexityRoot.Query.RequestsOverTime == nil {
+			break
+		}
+
+		args, err := ec.field_Query_requestsOverTime_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.RequestsOverTime(childComplexity, args["input"].(*models.CTATDashboardFilter)), true
 	case "Query.searchOktaUsers":
 		if e.ComplexityRoot.Query.SearchOktaUsers == nil {
 			break
@@ -16499,6 +16589,69 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Questionnaires.WaiverAssessmentSurvey(childComplexity), true
+
+	case "RequestStatusFunnel.assignedCount":
+		if e.ComplexityRoot.RequestStatusFunnel.AssignedCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestStatusFunnel.AssignedCount(childComplexity), true
+	case "RequestStatusFunnel.closedCount":
+		if e.ComplexityRoot.RequestStatusFunnel.ClosedCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestStatusFunnel.ClosedCount(childComplexity), true
+	case "RequestStatusFunnel.inProgressCount":
+		if e.ComplexityRoot.RequestStatusFunnel.InProgressCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestStatusFunnel.InProgressCount(childComplexity), true
+	case "RequestStatusFunnel.newCount":
+		if e.ComplexityRoot.RequestStatusFunnel.NewCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestStatusFunnel.NewCount(childComplexity), true
+	case "RequestStatusFunnel.periodEndDate":
+		if e.ComplexityRoot.RequestStatusFunnel.PeriodEndDate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestStatusFunnel.PeriodEndDate(childComplexity), true
+	case "RequestStatusFunnel.periodStartDate":
+		if e.ComplexityRoot.RequestStatusFunnel.PeriodStartDate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestStatusFunnel.PeriodStartDate(childComplexity), true
+
+	case "RequestsOverTime.data":
+		if e.ComplexityRoot.RequestsOverTime.Data == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestsOverTime.Data(childComplexity), true
+	case "RequestsOverTime.granularity":
+		if e.ComplexityRoot.RequestsOverTime.Granularity == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestsOverTime.Granularity(childComplexity), true
+
+	case "RequestsOverTimeData.count":
+		if e.ComplexityRoot.RequestsOverTimeData.Count == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestsOverTimeData.Count(childComplexity), true
+	case "RequestsOverTimeData.periodStartDate":
+		if e.ComplexityRoot.RequestsOverTimeData.PeriodStartDate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.RequestsOverTimeData.PeriodStartDate(childComplexity), true
 
 	case "Subscription.onLockLockableSectionContext":
 		if e.ComplexityRoot.Subscription.OnLockLockableSectionContext == nil {
@@ -19334,6 +19487,8 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	inputUnmarshalers := func() *graphql.InputUnmarshalerIndex {
 		return graphql.NewInputUnmarshalerIndex(
 			graphql.NewInputUnmarshaler("CTATAdminUpdateInput", ec.unmarshalInputCTATAdminUpdateInput),
+			graphql.NewInputUnmarshaler("CTATDashboardCMMIGroupFilter", ec.unmarshalInputCTATDashboardCMMIGroupFilter),
+			graphql.NewInputUnmarshaler("CTATDashboardFilter", ec.unmarshalInputCTATDashboardFilter),
 			graphql.NewInputUnmarshaler("CTATDiscussionInput", ec.unmarshalInputCTATDiscussionInput),
 			graphql.NewInputUnmarshaler("CTATRequestDocumentInput", ec.unmarshalInputCTATRequestDocumentInput),
 			graphql.NewInputUnmarshaler("CTATRequestInput", ec.unmarshalInputCTATRequestInput),
@@ -20426,6 +20581,98 @@ Represents a translation of enum values.  generalName is the human readable name
 type EnumTranslation {
   generalName: String!
   groupedName: String
+}
+`, BuiltIn: false},
+	{Name: "../schema/types/ctat/ctat_dashboard.graphql", Input: `enum CTATDashboardRelativeDateFilter {
+  CURRENT_WEEK
+  CURRENT_MONTH
+  CURRENT_QUARTER
+  CURRENT_CALENDAR_YEAR
+  ALL_TIME
+}
+
+enum CTATRequestsOverTimeGranularity {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
+"""
+Input for filtering CTAT Dashboard data
+"""
+input CTATDashboardFilter {
+  divisionFilter: [CTATDashboardCMMIGroupFilter!]
+  modelFilter: [UUID!]
+  contractTypeFilter: [CTATContractType!]
+  dateFilter: CTATDashboardRelativeDateFilter
+}
+
+"""
+Input for specific in-group filtering
+"""
+input CTATDashboardCMMIGroupFilter {
+  group: CTATCMMIGroupOption!
+  """
+  For named groups, an empty list is ignored. Use an empty list when group is OTHER,
+  since those requests have no division.
+  """
+  divisions: [CTATCMMIDivisionOption!]!
+}
+
+"""
+CurrentBacklogSize contains the four counts that power the UI backlog-size component
+` + "`" + `totalOpenRequestsCount` + "`" + ` contains the count for all open (i.e., non-` + "`" + `CLOSED` + "`" + ` requests)
+` + "`" + `newCount` + "`" + ` contains the count for all requests in ` + "`" + `NEW` + "`" + ` status
+` + "`" + `assignedNotYetStartedCount` + "`" + ` contains the count for all requests in ` + "`" + `ASSIGNED` + "`" + ` status but not yet started (` + "`" + `IN PROGRESS` + "`" + `)
+` + "`" + `inProgressCount` + "`" + ` contains the count for all requests in ` + "`" + `IN PROGRESS` + "`" + ` status
+"""
+type CurrentBacklogSize {
+  totalOpenRequestsCount: Int!
+  newCount: Int!
+  assignedNotYetStartedCount: Int!
+  inProgressCount: Int!
+}
+
+type RequestsOverTime {
+  granularity: CTATRequestsOverTimeGranularity!
+  data: [RequestsOverTimeData!]!
+}
+
+type RequestsOverTimeData {
+  periodStartDate: Time!
+  count: Int!
+}
+
+"""
+RequestStatusFunnel contains the four counts that power the UI funnel component
+` + "`" + `newCount` + "`" + ` is the count of ALL requests submitted in a given timeframe
+` + "`" + `assignedCount` + "`" + ` is the count of requests in ` + "`" + `ASSIGNED` + "`" + `, ` + "`" + `IN PROGRESS` + "`" + `, ` + "`" + `CLOSED` + "`" + ` statuses
+` + "`" + `inProgressCount` + "`" + ` is the count of requests in ` + "`" + `IN PROGRESS` + "`" + `, ` + "`" + `CLOSED` + "`" + ` statuses
+` + "`" + `closedCount` + "`" + ` is the count of requests in ` + "`" + `CLOSED` + "`" + ` status
+"""
+type RequestStatusFunnel {
+  """
+  Start of the selected period, or the earliest matching submission for All Time. Null when All Time has no matches.
+  """
+  periodStartDate: Time
+  """
+  End of the period, when these counts were queried.
+  """
+  periodEndDate: Time!
+  newCount: Int!
+  assignedCount: Int!
+  inProgressCount: Int!
+  closedCount: Int!
+}
+
+extend type Query {
+  currentBacklogSize(input: CTATDashboardFilter): CurrentBacklogSize!
+    @hasRole(role: MINT_ASSESSMENT)
+  requestsOverTime(input: CTATDashboardFilter): RequestsOverTime!
+    @hasRole(role: MINT_ASSESSMENT)
+  requestStatusFunnelView(input: CTATDashboardFilter): RequestStatusFunnel!
+    @hasRole(role: MINT_ASSESSMENT)
 }
 `, BuiltIn: false},
 	{Name: "../schema/types/ctat/ctat_discussion.graphql", Input: `"""
@@ -27804,6 +28051,20 @@ func (ec *executionContext) childFields_CommonWaiver(ctx context.Context, field 
 	return nil, fmt.Errorf("no field named %q was found under type CommonWaiver", field.Name)
 }
 
+func (ec *executionContext) childFields_CurrentBacklogSize(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "totalOpenRequestsCount":
+		return ec.fieldContext_CurrentBacklogSize_totalOpenRequestsCount(ctx, field)
+	case "newCount":
+		return ec.fieldContext_CurrentBacklogSize_newCount(ctx, field)
+	case "assignedNotYetStartedCount":
+		return ec.fieldContext_CurrentBacklogSize_assignedNotYetStartedCount(ctx, field)
+	case "inProgressCount":
+		return ec.fieldContext_CurrentBacklogSize_inProgressCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type CurrentBacklogSize", field.Name)
+}
+
 func (ec *executionContext) childFields_CurrentUser(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "launchDarkly":
@@ -30240,6 +30501,44 @@ func (ec *executionContext) childFields_Questionnaires(ctx context.Context, fiel
 		return ec.fieldContext_Questionnaires_waiverAssessmentSurvey(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Questionnaires", field.Name)
+}
+
+func (ec *executionContext) childFields_RequestStatusFunnel(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "periodStartDate":
+		return ec.fieldContext_RequestStatusFunnel_periodStartDate(ctx, field)
+	case "periodEndDate":
+		return ec.fieldContext_RequestStatusFunnel_periodEndDate(ctx, field)
+	case "newCount":
+		return ec.fieldContext_RequestStatusFunnel_newCount(ctx, field)
+	case "assignedCount":
+		return ec.fieldContext_RequestStatusFunnel_assignedCount(ctx, field)
+	case "inProgressCount":
+		return ec.fieldContext_RequestStatusFunnel_inProgressCount(ctx, field)
+	case "closedCount":
+		return ec.fieldContext_RequestStatusFunnel_closedCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RequestStatusFunnel", field.Name)
+}
+
+func (ec *executionContext) childFields_RequestsOverTime(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "granularity":
+		return ec.fieldContext_RequestsOverTime_granularity(ctx, field)
+	case "data":
+		return ec.fieldContext_RequestsOverTime_data(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RequestsOverTime", field.Name)
+}
+
+func (ec *executionContext) childFields_RequestsOverTimeData(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "periodStartDate":
+		return ec.fieldContext_RequestsOverTimeData_periodStartDate(ctx, field)
+	case "count":
+		return ec.fieldContext_RequestsOverTimeData_count(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type RequestsOverTimeData", field.Name)
 }
 
 func (ec *executionContext) childFields_SuggestedWaiver(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -33240,6 +33539,20 @@ func (ec *executionContext) field_Query_ctatRequest_args(ctx context.Context, ra
 	return args, nil
 }
 
+func (ec *executionContext) field_Query_currentBacklogSize_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (*models.CTATDashboardFilter, error) {
+			return ec.unmarshalOCTATDashboardFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardFilter(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Query_customTimelineDate_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -33581,6 +33894,34 @@ func (ec *executionContext) field_Query_planTDL_args(ctx context.Context, rawArg
 		return nil, err
 	}
 	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_requestStatusFunnelView_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (*models.CTATDashboardFilter, error) {
+			return ec.unmarshalOCTATDashboardFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardFilter(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_requestsOverTime_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (*models.CTATDashboardFilter, error) {
+			return ec.unmarshalOCTATDashboardFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardFilter(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
 	return args, nil
 }
 
@@ -38624,6 +38965,98 @@ func (ec *executionContext) _CommonWaiver_modifiedDts(ctx context.Context, field
 }
 func (ec *executionContext) fieldContext_CommonWaiver_modifiedDts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("CommonWaiver", field, false, false, "Time")
+}
+
+func (ec *executionContext) _CurrentBacklogSize_totalOpenRequestsCount(ctx context.Context, field graphql.CollectedField, obj *models.CurrentBacklogSize) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CurrentBacklogSize_totalOpenRequestsCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TotalOpenRequestsCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CurrentBacklogSize_totalOpenRequestsCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CurrentBacklogSize", field, false, false, "Int")
+}
+
+func (ec *executionContext) _CurrentBacklogSize_newCount(ctx context.Context, field graphql.CollectedField, obj *models.CurrentBacklogSize) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CurrentBacklogSize_newCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CurrentBacklogSize_newCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CurrentBacklogSize", field, false, false, "Int")
+}
+
+func (ec *executionContext) _CurrentBacklogSize_assignedNotYetStartedCount(ctx context.Context, field graphql.CollectedField, obj *models.CurrentBacklogSize) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CurrentBacklogSize_assignedNotYetStartedCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AssignedNotYetStartedCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CurrentBacklogSize_assignedNotYetStartedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CurrentBacklogSize", field, false, false, "Int")
+}
+
+func (ec *executionContext) _CurrentBacklogSize_inProgressCount(ctx context.Context, field graphql.CollectedField, obj *models.CurrentBacklogSize) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_CurrentBacklogSize_inProgressCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InProgressCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_CurrentBacklogSize_inProgressCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("CurrentBacklogSize", field, false, false, "Int")
 }
 
 func (ec *executionContext) _CurrentUser_launchDarkly(ctx context.Context, field graphql.CollectedField, obj *models.CurrentUser) (ret graphql.Marshaler) {
@@ -89688,6 +90121,192 @@ func (ec *executionContext) fieldContext_Query_ndaInfo(_ context.Context, field 
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_currentBacklogSize(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_currentBacklogSize(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().CurrentBacklogSize(ctx, fc.Args["input"].(*models.CTATDashboardFilter))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRole(ctx, "MINT_ASSESSMENT")
+				if err != nil {
+					var zeroVal *models.CurrentBacklogSize
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal *models.CurrentBacklogSize
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *models.CurrentBacklogSize) graphql.Marshaler {
+			return ec.marshalNCurrentBacklogSize2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCurrentBacklogSize(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_currentBacklogSize(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_CurrentBacklogSize(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_currentBacklogSize_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_requestsOverTime(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_requestsOverTime(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().RequestsOverTime(ctx, fc.Args["input"].(*models.CTATDashboardFilter))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRole(ctx, "MINT_ASSESSMENT")
+				if err != nil {
+					var zeroVal *model.RequestsOverTime
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal *model.RequestsOverTime
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.RequestsOverTime) graphql.Marshaler {
+			return ec.marshalNRequestsOverTime2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_requestsOverTime(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_RequestsOverTime(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_requestsOverTime_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_requestStatusFunnelView(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_requestStatusFunnelView(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().RequestStatusFunnelView(ctx, fc.Args["input"].(*models.CTATDashboardFilter))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRole(ctx, "MINT_ASSESSMENT")
+				if err != nil {
+					var zeroVal *models.RequestStatusFunnel
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal *models.RequestStatusFunnel
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *models.RequestStatusFunnel) graphql.Marshaler {
+			return ec.marshalNRequestStatusFunnel2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐRequestStatusFunnel(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_requestStatusFunnelView(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_RequestStatusFunnel(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_requestStatusFunnelView_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_discussions(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -92052,6 +92671,245 @@ func (ec *executionContext) fieldContext_Questionnaires_waiverAssessmentSurvey(_
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _RequestStatusFunnel_periodStartDate(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestStatusFunnel_periodStartDate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PeriodStartDate, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *time.Time) graphql.Marshaler {
+			return ec.marshalOTime2ᚖtimeᚐTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_RequestStatusFunnel_periodStartDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Time")
+}
+
+func (ec *executionContext) _RequestStatusFunnel_periodEndDate(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestStatusFunnel_periodEndDate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PeriodEndDate, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestStatusFunnel_periodEndDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Time")
+}
+
+func (ec *executionContext) _RequestStatusFunnel_newCount(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestStatusFunnel_newCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestStatusFunnel_newCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Int")
+}
+
+func (ec *executionContext) _RequestStatusFunnel_assignedCount(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestStatusFunnel_assignedCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AssignedCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestStatusFunnel_assignedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Int")
+}
+
+func (ec *executionContext) _RequestStatusFunnel_inProgressCount(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestStatusFunnel_inProgressCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InProgressCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestStatusFunnel_inProgressCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Int")
+}
+
+func (ec *executionContext) _RequestStatusFunnel_closedCount(ctx context.Context, field graphql.CollectedField, obj *models.RequestStatusFunnel) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestStatusFunnel_closedCount(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ClosedCount, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestStatusFunnel_closedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestStatusFunnel", field, false, false, "Int")
+}
+
+func (ec *executionContext) _RequestsOverTime_granularity(ctx context.Context, field graphql.CollectedField, obj *model.RequestsOverTime) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestsOverTime_granularity(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Granularity, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v models.CTATRequestsOverTimeGranularity) graphql.Marshaler {
+			return ec.marshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATRequestsOverTimeGranularity(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestsOverTime_granularity(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestsOverTime", field, false, false, "CTATRequestsOverTimeGranularity")
+}
+
+func (ec *executionContext) _RequestsOverTime_data(ctx context.Context, field graphql.CollectedField, obj *model.RequestsOverTime) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestsOverTime_data(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Data, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.RequestsOverTimeData) graphql.Marshaler {
+			return ec.marshalNRequestsOverTimeData2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTimeDataᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestsOverTime_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RequestsOverTime",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_RequestsOverTimeData(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RequestsOverTimeData_periodStartDate(ctx context.Context, field graphql.CollectedField, obj *model.RequestsOverTimeData) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestsOverTimeData_periodStartDate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PeriodStartDate, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestsOverTimeData_periodStartDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestsOverTimeData", field, false, false, "Time")
+}
+
+func (ec *executionContext) _RequestsOverTimeData_count(ctx context.Context, field graphql.CollectedField, obj *model.RequestsOverTimeData) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_RequestsOverTimeData_count(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Count, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_RequestsOverTimeData_count(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("RequestsOverTimeData", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Subscription_onLockableSectionLocksChanged(ctx context.Context, field graphql.CollectedField) (ret func(ctx context.Context) graphql.Marshaler) {
@@ -104719,6 +105577,118 @@ func UnmarshalCTATAdminUpdateInput(ctx context.Context, raw any) (map[string]any
 	return out, err
 }
 
+func (ec *executionContext) unmarshalInputCTATDashboardCMMIGroupFilter(ctx context.Context, obj any) (models.CTATDashboardCMMIGroupFilter, error) {
+	var it models.CTATDashboardCMMIGroupFilter
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"group", "divisions"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "group":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("group"))
+			data, err := ec.unmarshalNCTATCMMIGroupOption2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATCMMIGroupOption(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Group = data
+		case "divisions":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("divisions"))
+			data, err := ec.unmarshalNCTATCMMIDivisionOption2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATCMMIDivisionOptionᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Divisions = data
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalCTATDashboardCMMIGroupFilter unmarshals raw into the CTATDashboardCMMIGroupFilter input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCTATDashboardCMMIGroupFilter(ctx context.Context, raw any) (models.CTATDashboardCMMIGroupFilter, error) {
+	var out models.CTATDashboardCMMIGroupFilter
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CTATDashboardCMMIGroupFilter", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputCTATDashboardFilter(ctx context.Context, obj any) (models.CTATDashboardFilter, error) {
+	var it models.CTATDashboardFilter
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"divisionFilter", "modelFilter", "contractTypeFilter", "dateFilter"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "divisionFilter":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("divisionFilter"))
+			data, err := ec.unmarshalOCTATDashboardCMMIGroupFilter2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.DivisionFilter = data
+		case "modelFilter":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("modelFilter"))
+			data, err := ec.unmarshalOUUID2ᚕgithubᚗcomᚋgoogleᚋuuidᚐUUIDᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ModelFilter = data
+		case "contractTypeFilter":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("contractTypeFilter"))
+			data, err := ec.unmarshalOCTATContractType2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractTypeᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ContractTypeFilter = data
+		case "dateFilter":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("dateFilter"))
+			data, err := ec.unmarshalOCTATDashboardRelativeDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.DateFilter = data
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalCTATDashboardFilter unmarshals raw into the CTATDashboardFilter input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCTATDashboardFilter(ctx context.Context, raw any) (models.CTATDashboardFilter, error) {
+	var out models.CTATDashboardFilter
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CTATDashboardFilter", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputCTATDiscussionInput(ctx context.Context, obj any) (model.CTATDiscussionInput, error) {
 	var it model.CTATDiscussionInput
 	if obj == nil {
@@ -112313,6 +113283,54 @@ func (ec *executionContext) _CommonWaiver(ctx context.Context, sel ast.Selection
 			out.Values[i] = ec._CommonWaiver_modifiedDts(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var currentBacklogSizeImplementors = []string{"CurrentBacklogSize"}
+
+func (ec *executionContext) _CurrentBacklogSize(ctx context.Context, sel ast.SelectionSet, obj *models.CurrentBacklogSize) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, currentBacklogSizeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("CurrentBacklogSize")
+		case "totalOpenRequestsCount":
+			out.Values[i] = ec._CurrentBacklogSize_totalOpenRequestsCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "newCount":
+			out.Values[i] = ec._CurrentBacklogSize_newCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "assignedNotYetStartedCount":
+			out.Values[i] = ec._CurrentBacklogSize_assignedNotYetStartedCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "inProgressCount":
+			out.Values[i] = ec._CurrentBacklogSize_inProgressCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
 			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
@@ -124912,6 +125930,24 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_ndaInfo(ctx, field)
 				})
+		case "currentBacklogSize":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_currentBacklogSize(ctx, field)
+				})
+		case "requestsOverTime":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_requestsOverTime(ctx, field)
+				})
+		case "requestStatusFunnelView":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_requestStatusFunnelView(ctx, field)
+				})
 		case "discussions":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
 				true, true,
@@ -125200,6 +126236,140 @@ func (ec *executionContext) _Questionnaires(ctx context.Context, sel ast.Selecti
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Questionnaires_waiverAssessmentSurvey(ctx, field, obj)
 				})
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var requestStatusFunnelImplementors = []string{"RequestStatusFunnel"}
+
+func (ec *executionContext) _RequestStatusFunnel(ctx context.Context, sel ast.SelectionSet, obj *models.RequestStatusFunnel) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, requestStatusFunnelImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RequestStatusFunnel")
+		case "periodStartDate":
+			out.Values[i] = ec._RequestStatusFunnel_periodStartDate(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "periodEndDate":
+			out.Values[i] = ec._RequestStatusFunnel_periodEndDate(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "newCount":
+			out.Values[i] = ec._RequestStatusFunnel_newCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "assignedCount":
+			out.Values[i] = ec._RequestStatusFunnel_assignedCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "inProgressCount":
+			out.Values[i] = ec._RequestStatusFunnel_inProgressCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "closedCount":
+			out.Values[i] = ec._RequestStatusFunnel_closedCount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var requestsOverTimeImplementors = []string{"RequestsOverTime"}
+
+func (ec *executionContext) _RequestsOverTime(ctx context.Context, sel ast.SelectionSet, obj *model.RequestsOverTime) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, requestsOverTimeImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RequestsOverTime")
+		case "granularity":
+			out.Values[i] = ec._RequestsOverTime_granularity(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "data":
+			out.Values[i] = ec._RequestsOverTime_data(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var requestsOverTimeDataImplementors = []string{"RequestsOverTimeData"}
+
+func (ec *executionContext) _RequestsOverTimeData(ctx context.Context, sel ast.SelectionSet, obj *model.RequestsOverTimeData) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, requestsOverTimeDataImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RequestsOverTimeData")
+		case "periodStartDate":
+			out.Values[i] = ec._RequestsOverTimeData_periodStartDate(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "count":
+			out.Values[i] = ec._RequestsOverTimeData_count(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -129437,6 +130607,51 @@ func (ec *executionContext) unmarshalNCTATAdminUpdateInput2map(ctx context.Conte
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) unmarshalNCTATCMMIDivisionOption2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATCMMIDivisionOption(ctx context.Context, v any) (models.CTATCMMIDivisionOption, error) {
+	tmp, err := graphql.UnmarshalString(v)
+	res := models.CTATCMMIDivisionOption(tmp)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNCTATCMMIDivisionOption2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATCMMIDivisionOption(ctx context.Context, sel ast.SelectionSet, v models.CTATCMMIDivisionOption) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalString(string(v))
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "CTATCMMIDivisionOption!")
+	}
+	return res
+}
+
+func (ec *executionContext) unmarshalNCTATCMMIDivisionOption2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATCMMIDivisionOptionᚄ(ctx context.Context, v any) ([]models.CTATCMMIDivisionOption, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.CTATCMMIDivisionOption, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNCTATCMMIDivisionOption2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATCMMIDivisionOption(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalNCTATCMMIDivisionOption2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATCMMIDivisionOptionᚄ(ctx context.Context, sel ast.SelectionSet, v []models.CTATCMMIDivisionOption) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNCTATCMMIDivisionOption2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATCMMIDivisionOption(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
 func (ec *executionContext) unmarshalNCTATCMMIGroupOption2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATCMMIGroupOption(ctx context.Context, v any) (models.CTATCMMIGroupOption, error) {
 	tmp, err := graphql.UnmarshalString(v)
 	res := models.CTATCMMIGroupOption(tmp)
@@ -129450,6 +130665,26 @@ func (ec *executionContext) marshalNCTATCMMIGroupOption2githubᚗcomᚋcmsᚑent
 		graphql.AddInvalidNullFromMarshaler(ctx, "CTATCMMIGroupOption!")
 	}
 	return res
+}
+
+func (ec *executionContext) unmarshalNCTATContractType2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx context.Context, v any) (models.CTATContractType, error) {
+	tmp, err := graphql.UnmarshalString(v)
+	res := models.CTATContractType(tmp)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNCTATContractType2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx context.Context, sel ast.SelectionSet, v models.CTATContractType) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalString(string(v))
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "CTATContractType!")
+	}
+	return res
+}
+
+func (ec *executionContext) unmarshalNCTATDashboardCMMIGroupFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx context.Context, v any) (models.CTATDashboardCMMIGroupFilter, error) {
+	res, err := ec.unmarshalInputCTATDashboardCMMIGroupFilter(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) marshalNCTATDiscussion2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDiscussionᚄ(ctx context.Context, sel ast.SelectionSet, v []*models.CTATDiscussion) graphql.Marshaler {
@@ -129610,6 +130845,21 @@ func (ec *executionContext) marshalNCTATRequestUrgency2githubᚗcomᚋcmsᚑente
 	res := graphql.MarshalString(string(v))
 	if res == graphql.Null {
 		graphql.AddInvalidNullFromMarshaler(ctx, "CTATRequestUrgency!")
+	}
+	return res
+}
+
+func (ec *executionContext) unmarshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATRequestsOverTimeGranularity(ctx context.Context, v any) (models.CTATRequestsOverTimeGranularity, error) {
+	tmp, err := graphql.UnmarshalString(v)
+	res := models.CTATRequestsOverTimeGranularity(tmp)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNCTATRequestsOverTimeGranularity2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATRequestsOverTimeGranularity(ctx context.Context, sel ast.SelectionSet, v models.CTATRequestsOverTimeGranularity) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalString(string(v))
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "CTATRequestsOverTimeGranularity!")
 	}
 	return res
 }
@@ -129856,6 +131106,14 @@ func (ec *executionContext) marshalNContractorSupportType2ᚕgithubᚗcomᚋcms�
 	}
 
 	return ret
+}
+
+func (ec *executionContext) marshalNCurrentBacklogSize2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCurrentBacklogSize(ctx context.Context, sel ast.SelectionSet, v *models.CurrentBacklogSize) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "CurrentBacklogSize!")
+		return graphql.Null
+	}
+	return ec._CurrentBacklogSize(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalNCurrentUser2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCurrentUser(ctx context.Context, sel ast.SelectionSet, v *models.CurrentUser) graphql.Marshaler {
@@ -133037,6 +134295,46 @@ func (ec *executionContext) unmarshalNReportAProblemInput2githubᚗcomᚋcmsᚑe
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) marshalNRequestStatusFunnel2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐRequestStatusFunnel(ctx context.Context, sel ast.SelectionSet, v *models.RequestStatusFunnel) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "RequestStatusFunnel!")
+		return graphql.Null
+	}
+	return ec._RequestStatusFunnel(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNRequestsOverTime2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTime(ctx context.Context, sel ast.SelectionSet, v *model.RequestsOverTime) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "RequestsOverTime!")
+		return graphql.Null
+	}
+	return ec._RequestsOverTime(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNRequestsOverTimeData2ᚕᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTimeDataᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.RequestsOverTimeData) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNRequestsOverTimeData2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTimeData(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNRequestsOverTimeData2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRequestsOverTimeData(ctx context.Context, sel ast.SelectionSet, v *model.RequestsOverTimeData) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "RequestsOverTimeData!")
+		return graphql.Null
+	}
+	return ec._RequestsOverTimeData(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNRole2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋgraphᚋmodelᚐRole(ctx context.Context, v any) (model.Role, error) {
 	var res model.Role
 	err := res.UnmarshalGQL(v)
@@ -134597,6 +135895,42 @@ func (ec *executionContext) marshalOCTATContractActivityType2ᚖgithubᚗcomᚋc
 	return res
 }
 
+func (ec *executionContext) unmarshalOCTATContractType2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractTypeᚄ(ctx context.Context, v any) ([]models.CTATContractType, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.CTATContractType, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNCTATContractType2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOCTATContractType2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractTypeᚄ(ctx context.Context, sel ast.SelectionSet, v []models.CTATContractType) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNCTATContractType2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
 func (ec *executionContext) unmarshalOCTATContractType2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx context.Context, v any) (*models.CTATContractType, error) {
 	if v == nil {
 		return nil, nil
@@ -134607,6 +135941,50 @@ func (ec *executionContext) unmarshalOCTATContractType2ᚖgithubᚗcomᚋcmsᚑe
 }
 
 func (ec *executionContext) marshalOCTATContractType2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATContractType(ctx context.Context, sel ast.SelectionSet, v *models.CTATContractType) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	_ = sel
+	_ = ctx
+	res := graphql.MarshalString(string(*v))
+	return res
+}
+
+func (ec *executionContext) unmarshalOCTATDashboardCMMIGroupFilter2ᚕgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilterᚄ(ctx context.Context, v any) ([]models.CTATDashboardCMMIGroupFilter, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.CTATDashboardCMMIGroupFilter, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNCTATDashboardCMMIGroupFilter2githubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardCMMIGroupFilter(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) unmarshalOCTATDashboardFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardFilter(ctx context.Context, v any) (*models.CTATDashboardFilter, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := ec.unmarshalInputCTATDashboardFilter(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalOCTATDashboardRelativeDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx context.Context, v any) (*models.CTATDashboardRelativeDateFilter, error) {
+	if v == nil {
+		return nil, nil
+	}
+	tmp, err := graphql.UnmarshalString(v)
+	res := models.CTATDashboardRelativeDateFilter(tmp)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOCTATDashboardRelativeDateFilter2ᚖgithubᚗcomᚋcmsᚑenterpriseᚋmintᚑappᚋpkgᚋmodelsᚐCTATDashboardRelativeDateFilter(ctx context.Context, sel ast.SelectionSet, v *models.CTATDashboardRelativeDateFilter) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}

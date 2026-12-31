@@ -267,7 +267,9 @@ const routes = {
     '/accessibility-statement': 'Accessibility statement',
     '/terms-and-conditions': 'Terms and conditions',
     '/how-to-get-access': 'How to get access',
-    '/reports-and-analytics': 'Reports and analytics'
+    '/reports-and-analytics': 'Reports and analytics',
+    '/reports-and-analytics/mint-analytics': 'Mint analytics',
+    '/reports-and-analytics/ctat-dashboard': 'CTAT dashboard'
   }
 };
 

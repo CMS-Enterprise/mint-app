@@ -4,7 +4,7 @@ import { Button } from '@trussworks/react-uswds';
 import type {
   MTOMilestoneSummary,
   ReportsType
-} from 'features/ReportsAndAnalytics';
+} from 'features/ReportsAndAnalytics/ReportsAndAnalyticsHome';
 import { downloadMTOMilestoneSummary } from 'features/ReportsAndAnalytics/util';
 import { ModelShareSection } from 'gql/generated/graphql';
 

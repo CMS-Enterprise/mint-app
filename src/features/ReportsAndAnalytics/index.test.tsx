@@ -1,125 +1,67 @@
 import React from 'react';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { MockedProvider } from '@apollo/client/testing';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import configureMockStore from 'redux-mock-store';
-import { analyticsSummaryMock, mockAnalyticsData } from 'tests/mock/general';
-import { mtoMilestoneSummaryMock } from 'tests/mock/mto';
-import { expect, it } from 'vitest';
 
-import { ASSESSMENT } from 'constants/jobCodes';
+import { ASSESSMENT, ASSESSMENT_NONPROD, BASIC } from 'constants/jobCodes';
 
-import { getChangesByOtherData, getChangesBySection } from './util';
-import ReportsAndAnalytics from '.';
-
-const mockStore = configureMockStore();
-const store = mockStore({ auth: { euaId: 'MINT' } });
+import reportsAndAnalyticsRoutes from '.';
 
 vi.mock('launchdarkly-react-client-sdk', () => ({
-  useFlags: () => {
-    return {
-      ctatEnabled: true
-    };
-  }
+  useFlags: () => ({ downgradeAssessmentTeam: false })
 }));
 
-describe('ReportsAndAnalytics', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+vi.mock('@okta/okta-react', () => ({
+  useOktaAuth: () => ({
+    oktaAuth: { setOriginalUri: vi.fn() },
+    authState: { isAuthenticated: true }
+  })
+}));
 
+vi.mock('./CTATDashboard', () => ({
+  default: () => <p>Dashboard loaded</p>
+}));
+
+const mockStore = configureMockStore();
+
+const renderDashboardRoute = (groups: string[], isUserSet = true) => {
   const router = createMemoryRouter(
     [
-      {
-        path: '/reports-and-analytics',
-        element: <ReportsAndAnalytics />
-      }
+      reportsAndAnalyticsRoutes,
+      { path: '/not-found', element: <p>Not found</p> }
     ],
-    {
-      initialEntries: ['/reports-and-analytics']
+    { initialEntries: ['/reports-and-analytics/ctat-dashboard'] }
+  );
+
+  render(
+    <Provider store={mockStore({ auth: { groups, isUserSet } })}>
+      <RouterProvider router={router} />
+    </Provider>
+  );
+};
+
+describe('CTAT dashboard route access', () => {
+  it.each([ASSESSMENT, ASSESSMENT_NONPROD])(
+    'mounts the dashboard for assessment group %s',
+    async group => {
+      renderDashboardRoute([group]);
+
+      expect(await screen.findByText('Dashboard loaded')).toBeInTheDocument();
     }
   );
 
-  it('matches the snapshot when analytics feature is enabled and data is loaded', async () => {
-    const { asFragment } = render(
-      <MockedProvider
-        mocks={[...analyticsSummaryMock, ...mtoMilestoneSummaryMock]}
-      >
-        <Provider store={store}>
-          <RouterProvider router={router} />
-        </Provider>
-      </MockedProvider>
-    );
+  it('redirects non-assessment users without mounting the dashboard', async () => {
+    renderDashboardRoute([BASIC]);
 
-    await waitFor(() => {
-      expect(screen.getByText('Changes per model')).toBeInTheDocument();
-    });
-
-    expect(asFragment()).toMatchSnapshot();
+    expect(await screen.findByText('Not found')).toBeInTheDocument();
+    expect(screen.queryByText('Dashboard loaded')).not.toBeInTheDocument();
   });
 
-  it('renders ctat report for assessment users', async () => {
-    const assessmentStore = mockStore({
-      auth: { euaId: 'MINT', groups: [ASSESSMENT] }
-    });
+  it('waits for user groups before mounting the dashboard', () => {
+    renderDashboardRoute([ASSESSMENT], false);
 
-    render(
-      <MockedProvider
-        mocks={[...analyticsSummaryMock, ...mtoMilestoneSummaryMock]}
-      >
-        <Provider store={assessmentStore}>
-          <RouterProvider router={router} />
-        </Provider>
-      </MockedProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Changes per model')).toBeInTheDocument();
-    });
-
-    expect(
-      screen.getByText('Contract assistance requests')
-    ).toBeInTheDocument();
-  });
-
-  it('renders without ctat report for non-assessment users', async () => {
-    render(
-      <MockedProvider
-        mocks={[...analyticsSummaryMock, ...mtoMilestoneSummaryMock]}
-      >
-        <Provider store={store}>
-          <RouterProvider router={router} />
-        </Provider>
-      </MockedProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Changes per model')).toBeInTheDocument();
-    });
-
-    expect(
-      screen.queryByText('Contract assistance requests')
-    ).not.toBeInTheDocument();
-  });
-
-  it('returns cumulative changes by section', async () => {
-    const expected = getChangesBySection(
-      mockAnalyticsData.analytics.changesPerModelBySection
-    );
-
-    expect(expected).toEqual([
-      { tableName: 'plan_basics', numberOfChanges: 8 }
-    ]);
-  });
-
-  it('returns cumulative changes by other data', async () => {
-    const expected = getChangesByOtherData(
-      mockAnalyticsData.analytics.changesPerModelOtherData
-    );
-
-    expect(expected).toEqual([
-      { section: 'plan_documents', numberOfChanges: 5 }
-    ]);
+    expect(screen.getByTestId('page-loading')).toBeInTheDocument();
+    expect(screen.queryByText('Dashboard loaded')).not.toBeInTheDocument();
   });
 });

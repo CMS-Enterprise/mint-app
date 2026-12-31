@@ -975,6 +975,16 @@ type ReportAProblemInput struct {
 	SeverityOther         *string                 `json:"severityOther,omitempty"`
 }
 
+type RequestsOverTime struct {
+	Granularity models.CTATRequestsOverTimeGranularity `json:"granularity"`
+	Data        []*RequestsOverTimeData                `json:"data"`
+}
+
+type RequestsOverTimeData struct {
+	PeriodStartDate time.Time `json:"periodStartDate"`
+	Count           int       `json:"count"`
+}
+
 // The inputs to the user feedback form
 type SendFeedbackEmailInput struct {
 	IsAnonymousSubmission bool               `json:"isAnonymousSubmission"`

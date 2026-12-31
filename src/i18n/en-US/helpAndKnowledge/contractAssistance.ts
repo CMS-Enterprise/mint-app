@@ -730,4 +730,107 @@ const contractAssistanceMisc = {
   }
 };
 
-export { contractAssistance, contractAssistanceMisc };
+const ctatDashboard = {
+  title: 'CTAT dashboard',
+  description:
+    'Analysis of the Contract Technical Assistance Team (CTAT) experience in MINT, including metrics related to statistics such as volume and throughput.',
+  backToReportsAndAnalytics: 'Back to reports and analytics',
+  tabs: {
+    label: 'CTAT dashboard sections',
+    volumeAndThroughput: 'Volume and throughput'
+  },
+  chartDescription: {
+    heading: 'Chart description',
+    open: 'Show chart description',
+    close: 'Close'
+  },
+  filter: {
+    title: 'Filter',
+    modalLabel: 'CTAT dashboard filters',
+    close: 'Close filters',
+    clearAll: 'Clear all',
+    apply: 'Apply filter',
+    count: 'Filters ({{count}})',
+    applied: 'Applied filters',
+    remove: 'Remove {{label}}: {{value}}',
+    cmmi: {
+      heading: 'By CMMI group or division',
+      description:
+        'This filters by the “CMMI group” and “CMMI division” fields.',
+      tag: 'CMMI group or division',
+      otherDivision: 'Other {{group}} division'
+    },
+    model: {
+      heading: 'By model or demonstration',
+      description: 'This filters by the “model or demonstration” field.',
+      label: 'Model or demonstration',
+      tag: 'Model',
+      loading: 'Loading models…',
+      selected: 'Selected models or demonstrations'
+    },
+    contractType: {
+      heading: 'By contract type',
+      description: 'This filters by the “contract type” field.',
+      tag: 'Contract type'
+    },
+    submissionDate: {
+      heading: 'By submission date',
+      description:
+        'This filters by the date contract assistance requests were submitted.',
+      label: 'Submission date',
+      options: {
+        ALL_TIME: 'All time',
+        CURRENT_WEEK: 'Current week',
+        CURRENT_MONTH: 'Current month',
+        CURRENT_QUARTER: 'Current quarter',
+        CURRENT_CALENDAR_YEAR: 'Current calendar year'
+      }
+    }
+  },
+  currentBacklogSize: {
+    title: 'Current backlog size',
+    description:
+      'This displays the current count of total open contract assistance requests, and also sub-divides that total count into “New”, “Assigned”, and “In progress” requests. If filters are applied, this count corresponds to the selected timeframe.',
+    loading: 'Loading current backlog size…',
+    error: 'Unable to load current backlog size.',
+    totalOpenRequests: 'Total open requests',
+    newRequests: 'New requests',
+    assignedNotYetStarted: 'Assigned but not started',
+    inProgress: 'In progress'
+  },
+  requestsOverTime: {
+    title: 'Requests over time',
+    description:
+      'This bar graph shows the number of contract assistance requests submitted over time. Depending on the time period depicted, the bars may represent a day, a week, or a month. If filters are applied, this chart corresponds to the selected timeframe.',
+    loading: 'Loading requests over time…',
+    error: 'Unable to load requests over time.',
+    count: 'Number of requests',
+    period: 'Period',
+    periodLabels: {
+      DAY: 'Day of',
+      WEEK: 'Week of',
+      MONTH: 'Month of',
+      YEAR: 'Year'
+    }
+  },
+  requestStatusFunnel: {
+    title: 'Request status: funnel view',
+    description:
+      'This conversion funnel chart depicts the number of new requests submitted in a certain period of time and how many of those were converted to “Assigned”, “In progress”, and “Closed” statuses during the time frame.',
+    loading: 'Loading request status funnel…',
+    error: 'Unable to load request status funnel.',
+    timePeriod: 'Time period: {{startDate}} - {{endDate}}',
+    totalNewRequests: 'Total new requests',
+    numberAssigned: 'Number assigned',
+    numberInProgress: 'Number in progress',
+    numberClosed: 'Number closed',
+    stages: {
+      new: 'New',
+      assigned: 'Assigned',
+      inProgress: 'In progress',
+      closed: 'Closed'
+    }
+  }
+};
+
+export { contractAssistance, contractAssistanceMisc, ctatDashboard };

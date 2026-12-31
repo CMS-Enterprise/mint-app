@@ -419,11 +419,11 @@ func (s *Seeder) SeedData() {
 		},
 	)
 
-	s.seedCTATRequests(now, planWithBasics, planWithDocuments, sampleModelPlan, planWithCrTDLs, planApproachingClearance)
-
 	s.seedModelPlanWithMTOData("Model Plan for MTO testing", "MINT", &mtoModelPlanUUID)
 
 	s.seedModelPlanWithMTOStandardCategories("Model Plan for with MTO categories", "MINT", &mtoModelPlanWithCategoriesUUID)
+
+	s.seedCTATRequests(now, planWithBasics, planWithDocuments, sampleModelPlan, planWithCrTDLs, planApproachingClearance)
 
 	// Send a notification for Data Exchange Approach Completed
 	dataExchangeApproach := models.NewPlanDataExchangeApproach(

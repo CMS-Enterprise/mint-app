@@ -1,0 +1,91 @@
+enum CTATDashboardRelativeDateFilter {
+  CURRENT_WEEK
+  CURRENT_MONTH
+  CURRENT_QUARTER
+  CURRENT_CALENDAR_YEAR
+  ALL_TIME
+}
+
+enum CTATRequestsOverTimeGranularity {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
+"""
+Input for filtering CTAT Dashboard data
+"""
+input CTATDashboardFilter {
+  divisionFilter: [CTATDashboardCMMIGroupFilter!]
+  modelFilter: [UUID!]
+  contractTypeFilter: [CTATContractType!]
+  dateFilter: CTATDashboardRelativeDateFilter
+}
+
+"""
+Input for specific in-group filtering
+"""
+input CTATDashboardCMMIGroupFilter {
+  group: CTATCMMIGroupOption!
+  """
+  For named groups, an empty list is ignored. Use an empty list when group is OTHER,
+  since those requests have no division.
+  """
+  divisions: [CTATCMMIDivisionOption!]!
+}
+
+"""
+CurrentBacklogSize contains the four counts that power the UI backlog-size component
+`totalOpenRequestsCount` contains the count for all open (i.e., non-`CLOSED` requests)
+`newCount` contains the count for all requests in `NEW` status
+`assignedNotYetStartedCount` contains the count for all requests in `ASSIGNED` status but not yet started (`IN PROGRESS`)
+`inProgressCount` contains the count for all requests in `IN PROGRESS` status
+"""
+type CurrentBacklogSize {
+  totalOpenRequestsCount: Int!
+  newCount: Int!
+  assignedNotYetStartedCount: Int!
+  inProgressCount: Int!
+}
+
+type RequestsOverTime {
+  granularity: CTATRequestsOverTimeGranularity!
+  data: [RequestsOverTimeData!]!
+}
+
+type RequestsOverTimeData {
+  periodStartDate: Time!
+  count: Int!
+}
+
+"""
+RequestStatusFunnel contains the four counts that power the UI funnel component
+`newCount` is the count of ALL requests submitted in a given timeframe
+`assignedCount` is the count of requests in `ASSIGNED`, `IN PROGRESS`, `CLOSED` statuses
+`inProgressCount` is the count of requests in `IN PROGRESS`, `CLOSED` statuses
+`closedCount` is the count of requests in `CLOSED` status
+"""
+type RequestStatusFunnel {
+  """
+  Start of the selected period, or the earliest matching submission for All Time. Null when All Time has no matches.
+  """
+  periodStartDate: Time
+  """
+  End of the period, when these counts were queried.
+  """
+  periodEndDate: Time!
+  newCount: Int!
+  assignedCount: Int!
+  inProgressCount: Int!
+  closedCount: Int!
+}
+
+extend type Query {
+  currentBacklogSize(input: CTATDashboardFilter): CurrentBacklogSize!
+    @hasRole(role: MINT_ASSESSMENT)
+  requestsOverTime(input: CTATDashboardFilter): RequestsOverTime!
+    @hasRole(role: MINT_ASSESSMENT)
+  requestStatusFunnelView(input: CTATDashboardFilter): RequestStatusFunnel!
+    @hasRole(role: MINT_ASSESSMENT)
+}

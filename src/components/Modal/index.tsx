@@ -11,6 +11,7 @@ type ModalProps = {
   navigation?: boolean;
   isOpen: boolean;
   className?: string;
+  contentLabel?: string;
   scroll?: boolean;
   shouldCloseOnOverlayClick?: boolean;
   modalHeading?: string;
@@ -27,6 +28,7 @@ const Modal = ({
   navigation,
   isOpen,
   className,
+  contentLabel,
   scroll,
   shouldCloseOnOverlayClick = false,
   modalHeading,
@@ -51,6 +53,7 @@ const Modal = ({
   return (
     <ModalComponent
       isOpen={isOpen}
+      contentLabel={contentLabel}
       overlayClassName={classNames('mint-modal__overlay', {
         'overflow-y-scroll': !fixed,
         'z-top': zTop

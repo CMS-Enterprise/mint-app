@@ -345,6 +345,32 @@ export enum CtatContractType {
   TIME_AND_MATERIALS = 'TIME_AND_MATERIALS'
 }
 
+/** Input for specific in-group filtering */
+export type CtatDashboardCmmiGroupFilter = {
+  /**
+   * For named groups, an empty list is ignored. Use an empty list when group is OTHER,
+   * since those requests have no division.
+   */
+  divisions: Array<CtatcmmiDivisionOption>;
+  group: CtatcmmiGroupOption;
+};
+
+/** Input for filtering CTAT Dashboard data */
+export type CtatDashboardFilter = {
+  contractTypeFilter?: InputMaybe<Array<CtatContractType>>;
+  dateFilter?: InputMaybe<CtatDashboardRelativeDateFilter>;
+  divisionFilter?: InputMaybe<Array<CtatDashboardCmmiGroupFilter>>;
+  modelFilter?: InputMaybe<Array<Scalars['UUID']['input']>>;
+};
+
+export enum CtatDashboardRelativeDateFilter {
+  ALL_TIME = 'ALL_TIME',
+  CURRENT_CALENDAR_YEAR = 'CURRENT_CALENDAR_YEAR',
+  CURRENT_MONTH = 'CURRENT_MONTH',
+  CURRENT_QUARTER = 'CURRENT_QUARTER',
+  CURRENT_WEEK = 'CURRENT_WEEK'
+}
+
 export type CtatDiscussion = {
   __typename: 'CTATDiscussion';
   content: Scalars['String']['output'];
@@ -539,6 +565,13 @@ export enum CtatRequestUrgency {
   MEDIUM = 'MEDIUM'
 }
 
+export enum CtatRequestsOverTimeGranularity {
+  DAY = 'DAY',
+  MONTH = 'MONTH',
+  WEEK = 'WEEK',
+  YEAR = 'YEAR'
+}
+
 /** CTATRequestsTableData contains the requests and the request count for the table information for an admin */
 export type CtatRequestsTableData = {
   __typename: 'CTATRequestsTableData';
@@ -671,6 +704,21 @@ export enum ContractorSupportType {
   ONE = 'ONE',
   OTHER = 'OTHER'
 }
+
+/**
+ * CurrentBacklogSize contains the four counts that power the UI backlog-size component
+ * `totalOpenRequestsCount` contains the count for all open (i.e., non-`CLOSED` requests)
+ * `newCount` contains the count for all requests in `NEW` status
+ * `assignedNotYetStartedCount` contains the count for all requests in `ASSIGNED` status but not yet started (`IN PROGRESS`)
+ * `inProgressCount` contains the count for all requests in `IN PROGRESS` status
+ */
+export type CurrentBacklogSize = {
+  __typename: 'CurrentBacklogSize';
+  assignedNotYetStartedCount: Scalars['Int']['output'];
+  inProgressCount: Scalars['Int']['output'];
+  newCount: Scalars['Int']['output'];
+  totalOpenRequestsCount: Scalars['Int']['output'];
+};
 
 /** The current user of the application */
 export type CurrentUser = {
@@ -5349,6 +5397,7 @@ export type Query = {
   ctatRequest: CtatRequest;
   ctatRequests: CtatRequestsTableData;
   ctatRequestsRequester: CtatRequestsTableDataRequester;
+  currentBacklogSize: CurrentBacklogSize;
   currentUser: CurrentUser;
   customTimelineDate: CustomTimelineDate;
   discussions: Array<CtatDiscussion>;
@@ -5382,6 +5431,8 @@ export type Query = {
   planDocument: PlanDocument;
   planPayments: PlanPayments;
   planTDL: PlanTdl;
+  requestStatusFunnelView: RequestStatusFunnel;
+  requestsOverTime: RequestsOverTime;
   searchOktaUsers: Array<UserInfo>;
   /**
    * TranslatedAuditCollection returns a collection of translated audits, with access dependant on who is viewing the audits.
@@ -5431,6 +5482,12 @@ export type QueryCommonWaiversBySurveyQuestionFieldArgs = {
 /** Query definition for the schema */
 export type QueryCtatRequestArgs = {
   id: Scalars['UUID']['input'];
+};
+
+
+/** Query definition for the schema */
+export type QueryCurrentBacklogSizeArgs = {
+  input?: InputMaybe<CtatDashboardFilter>;
 };
 
 
@@ -5580,6 +5637,18 @@ export type QueryPlanTdlArgs = {
 
 
 /** Query definition for the schema */
+export type QueryRequestStatusFunnelViewArgs = {
+  input?: InputMaybe<CtatDashboardFilter>;
+};
+
+
+/** Query definition for the schema */
+export type QueryRequestsOverTimeArgs = {
+  input?: InputMaybe<CtatDashboardFilter>;
+};
+
+
+/** Query definition for the schema */
 export type QuerySearchOktaUsersArgs = {
   searchTerm: Scalars['String']['input'];
 };
@@ -5645,6 +5714,37 @@ export enum ReportAProblemSeverity {
   OTHER = 'OTHER',
   PREVENTED_TASK = 'PREVENTED_TASK'
 }
+
+/**
+ * RequestStatusFunnel contains the four counts that power the UI funnel component
+ * `newCount` is the count of ALL requests submitted in a given timeframe
+ * `assignedCount` is the count of requests in `ASSIGNED`, `IN PROGRESS`, `CLOSED` statuses
+ * `inProgressCount` is the count of requests in `IN PROGRESS`, `CLOSED` statuses
+ * `closedCount` is the count of requests in `CLOSED` status
+ */
+export type RequestStatusFunnel = {
+  __typename: 'RequestStatusFunnel';
+  assignedCount: Scalars['Int']['output'];
+  closedCount: Scalars['Int']['output'];
+  inProgressCount: Scalars['Int']['output'];
+  newCount: Scalars['Int']['output'];
+  /** End of the period, when these counts were queried. */
+  periodEndDate: Scalars['Time']['output'];
+  /** Start of the selected period, or the earliest matching submission for All Time. Null when All Time has no matches. */
+  periodStartDate?: Maybe<Scalars['Time']['output']>;
+};
+
+export type RequestsOverTime = {
+  __typename: 'RequestsOverTime';
+  data: Array<RequestsOverTimeData>;
+  granularity: CtatRequestsOverTimeGranularity;
+};
+
+export type RequestsOverTimeData = {
+  __typename: 'RequestsOverTimeData';
+  count: Scalars['Int']['output'];
+  periodStartDate: Scalars['Time']['output'];
+};
 
 /** A user role associated with a job code */
 export enum Role {
@@ -6951,6 +7051,27 @@ export type GetAnalyticsSummaryQueryVariables = Exact<{ [key: string]: never; }>
 
 
 export type GetAnalyticsSummaryQuery = { __typename: 'Query', analytics: { __typename: 'AnalyticsSummary', changesPerModel: Array<{ __typename: 'ModelChangesAnalytics', modelName: string, numberOfChanges: number, numberOfRecordChanges: number }>, changesPerModelBySection: Array<{ __typename: 'ModelChangesBySectionAnalytics', modelName: string, tableName: string, numberOfChanges: number, numberOfRecordChanges: number }>, changesPerModelOtherData: Array<{ __typename: 'ModelChangesOtherDataAnalytics', modelName: string, section: string, numberOfChanges: number, numberOfRecordChanges: number }>, modelsByStatus: Array<{ __typename: 'ModelsByStatusAnalytics', status: ModelStatus, numberOfModels: number }>, numberOfFollowersPerModel: Array<{ __typename: 'ModelFollowersAnalytics', modelName: string, numberOfFollowers: number }>, numberOfModelsOverTime: Array<{ __typename: 'ModelCountAnalyticsOverTime', monthYear: string, numberOfModels: number }> } };
+
+export type GetCtatCurrentBacklogSizeQueryVariables = Exact<{
+  input?: InputMaybe<CtatDashboardFilter>;
+}>;
+
+
+export type GetCtatCurrentBacklogSizeQuery = { __typename: 'Query', currentBacklogSize: { __typename: 'CurrentBacklogSize', totalOpenRequestsCount: number, newCount: number, assignedNotYetStartedCount: number, inProgressCount: number } };
+
+export type GetCtatRequestStatusFunnelQueryVariables = Exact<{
+  input?: InputMaybe<CtatDashboardFilter>;
+}>;
+
+
+export type GetCtatRequestStatusFunnelQuery = { __typename: 'Query', requestStatusFunnelView: { __typename: 'RequestStatusFunnel', periodStartDate?: Time | null, periodEndDate: Time, newCount: number, assignedCount: number, inProgressCount: number, closedCount: number } };
+
+export type GetCtatRequestsOverTimeQueryVariables = Exact<{
+  input?: InputMaybe<CtatDashboardFilter>;
+}>;
+
+
+export type GetCtatRequestsOverTimeQuery = { __typename: 'Query', requestsOverTime: { __typename: 'RequestsOverTime', granularity: CtatRequestsOverTimeGranularity, data: Array<{ __typename: 'RequestsOverTimeData', periodStartDate: Time, count: number }> } };
 
 export type GetMtoMilestoneSummaryQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -9865,6 +9986,147 @@ export type GetAnalyticsSummaryQueryHookResult = ReturnType<typeof useGetAnalyti
 export type GetAnalyticsSummaryLazyQueryHookResult = ReturnType<typeof useGetAnalyticsSummaryLazyQuery>;
 export type GetAnalyticsSummarySuspenseQueryHookResult = ReturnType<typeof useGetAnalyticsSummarySuspenseQuery>;
 export type GetAnalyticsSummaryQueryResult = Apollo.QueryResult<GetAnalyticsSummaryQuery, GetAnalyticsSummaryQueryVariables>;
+export const GetCtatCurrentBacklogSizeDocument = gql`
+    query GetCTATCurrentBacklogSize($input: CTATDashboardFilter) {
+  currentBacklogSize(input: $input) {
+    totalOpenRequestsCount
+    newCount
+    assignedNotYetStartedCount
+    inProgressCount
+  }
+}
+    `;
+
+/**
+ * __useGetCtatCurrentBacklogSizeQuery__
+ *
+ * To run a query within a React component, call `useGetCtatCurrentBacklogSizeQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetCtatCurrentBacklogSizeQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetCtatCurrentBacklogSizeQuery({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useGetCtatCurrentBacklogSizeQuery(baseOptions?: Apollo.QueryHookOptions<GetCtatCurrentBacklogSizeQuery, GetCtatCurrentBacklogSizeQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetCtatCurrentBacklogSizeQuery, GetCtatCurrentBacklogSizeQueryVariables>(GetCtatCurrentBacklogSizeDocument, options);
+      }
+export function useGetCtatCurrentBacklogSizeLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetCtatCurrentBacklogSizeQuery, GetCtatCurrentBacklogSizeQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetCtatCurrentBacklogSizeQuery, GetCtatCurrentBacklogSizeQueryVariables>(GetCtatCurrentBacklogSizeDocument, options);
+        }
+// @ts-ignore
+export function useGetCtatCurrentBacklogSizeSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetCtatCurrentBacklogSizeQuery, GetCtatCurrentBacklogSizeQueryVariables>): Apollo.UseSuspenseQueryResult<GetCtatCurrentBacklogSizeQuery, GetCtatCurrentBacklogSizeQueryVariables>;
+export function useGetCtatCurrentBacklogSizeSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCtatCurrentBacklogSizeQuery, GetCtatCurrentBacklogSizeQueryVariables>): Apollo.UseSuspenseQueryResult<GetCtatCurrentBacklogSizeQuery | undefined, GetCtatCurrentBacklogSizeQueryVariables>;
+export function useGetCtatCurrentBacklogSizeSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCtatCurrentBacklogSizeQuery, GetCtatCurrentBacklogSizeQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetCtatCurrentBacklogSizeQuery, GetCtatCurrentBacklogSizeQueryVariables>(GetCtatCurrentBacklogSizeDocument, options);
+        }
+export type GetCtatCurrentBacklogSizeQueryHookResult = ReturnType<typeof useGetCtatCurrentBacklogSizeQuery>;
+export type GetCtatCurrentBacklogSizeLazyQueryHookResult = ReturnType<typeof useGetCtatCurrentBacklogSizeLazyQuery>;
+export type GetCtatCurrentBacklogSizeSuspenseQueryHookResult = ReturnType<typeof useGetCtatCurrentBacklogSizeSuspenseQuery>;
+export type GetCtatCurrentBacklogSizeQueryResult = Apollo.QueryResult<GetCtatCurrentBacklogSizeQuery, GetCtatCurrentBacklogSizeQueryVariables>;
+export const GetCtatRequestStatusFunnelDocument = gql`
+    query GetCTATRequestStatusFunnel($input: CTATDashboardFilter) {
+  requestStatusFunnelView(input: $input) {
+    periodStartDate
+    periodEndDate
+    newCount
+    assignedCount
+    inProgressCount
+    closedCount
+  }
+}
+    `;
+
+/**
+ * __useGetCtatRequestStatusFunnelQuery__
+ *
+ * To run a query within a React component, call `useGetCtatRequestStatusFunnelQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetCtatRequestStatusFunnelQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetCtatRequestStatusFunnelQuery({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useGetCtatRequestStatusFunnelQuery(baseOptions?: Apollo.QueryHookOptions<GetCtatRequestStatusFunnelQuery, GetCtatRequestStatusFunnelQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetCtatRequestStatusFunnelQuery, GetCtatRequestStatusFunnelQueryVariables>(GetCtatRequestStatusFunnelDocument, options);
+      }
+export function useGetCtatRequestStatusFunnelLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetCtatRequestStatusFunnelQuery, GetCtatRequestStatusFunnelQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetCtatRequestStatusFunnelQuery, GetCtatRequestStatusFunnelQueryVariables>(GetCtatRequestStatusFunnelDocument, options);
+        }
+// @ts-ignore
+export function useGetCtatRequestStatusFunnelSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetCtatRequestStatusFunnelQuery, GetCtatRequestStatusFunnelQueryVariables>): Apollo.UseSuspenseQueryResult<GetCtatRequestStatusFunnelQuery, GetCtatRequestStatusFunnelQueryVariables>;
+export function useGetCtatRequestStatusFunnelSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCtatRequestStatusFunnelQuery, GetCtatRequestStatusFunnelQueryVariables>): Apollo.UseSuspenseQueryResult<GetCtatRequestStatusFunnelQuery | undefined, GetCtatRequestStatusFunnelQueryVariables>;
+export function useGetCtatRequestStatusFunnelSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCtatRequestStatusFunnelQuery, GetCtatRequestStatusFunnelQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetCtatRequestStatusFunnelQuery, GetCtatRequestStatusFunnelQueryVariables>(GetCtatRequestStatusFunnelDocument, options);
+        }
+export type GetCtatRequestStatusFunnelQueryHookResult = ReturnType<typeof useGetCtatRequestStatusFunnelQuery>;
+export type GetCtatRequestStatusFunnelLazyQueryHookResult = ReturnType<typeof useGetCtatRequestStatusFunnelLazyQuery>;
+export type GetCtatRequestStatusFunnelSuspenseQueryHookResult = ReturnType<typeof useGetCtatRequestStatusFunnelSuspenseQuery>;
+export type GetCtatRequestStatusFunnelQueryResult = Apollo.QueryResult<GetCtatRequestStatusFunnelQuery, GetCtatRequestStatusFunnelQueryVariables>;
+export const GetCtatRequestsOverTimeDocument = gql`
+    query GetCTATRequestsOverTime($input: CTATDashboardFilter) {
+  requestsOverTime(input: $input) {
+    granularity
+    data {
+      periodStartDate
+      count
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetCtatRequestsOverTimeQuery__
+ *
+ * To run a query within a React component, call `useGetCtatRequestsOverTimeQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetCtatRequestsOverTimeQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetCtatRequestsOverTimeQuery({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useGetCtatRequestsOverTimeQuery(baseOptions?: Apollo.QueryHookOptions<GetCtatRequestsOverTimeQuery, GetCtatRequestsOverTimeQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<GetCtatRequestsOverTimeQuery, GetCtatRequestsOverTimeQueryVariables>(GetCtatRequestsOverTimeDocument, options);
+      }
+export function useGetCtatRequestsOverTimeLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<GetCtatRequestsOverTimeQuery, GetCtatRequestsOverTimeQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<GetCtatRequestsOverTimeQuery, GetCtatRequestsOverTimeQueryVariables>(GetCtatRequestsOverTimeDocument, options);
+        }
+// @ts-ignore
+export function useGetCtatRequestsOverTimeSuspenseQuery(baseOptions?: Apollo.SuspenseQueryHookOptions<GetCtatRequestsOverTimeQuery, GetCtatRequestsOverTimeQueryVariables>): Apollo.UseSuspenseQueryResult<GetCtatRequestsOverTimeQuery, GetCtatRequestsOverTimeQueryVariables>;
+export function useGetCtatRequestsOverTimeSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCtatRequestsOverTimeQuery, GetCtatRequestsOverTimeQueryVariables>): Apollo.UseSuspenseQueryResult<GetCtatRequestsOverTimeQuery | undefined, GetCtatRequestsOverTimeQueryVariables>;
+export function useGetCtatRequestsOverTimeSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<GetCtatRequestsOverTimeQuery, GetCtatRequestsOverTimeQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<GetCtatRequestsOverTimeQuery, GetCtatRequestsOverTimeQueryVariables>(GetCtatRequestsOverTimeDocument, options);
+        }
+export type GetCtatRequestsOverTimeQueryHookResult = ReturnType<typeof useGetCtatRequestsOverTimeQuery>;
+export type GetCtatRequestsOverTimeLazyQueryHookResult = ReturnType<typeof useGetCtatRequestsOverTimeLazyQuery>;
+export type GetCtatRequestsOverTimeSuspenseQueryHookResult = ReturnType<typeof useGetCtatRequestsOverTimeSuspenseQuery>;
+export type GetCtatRequestsOverTimeQueryResult = Apollo.QueryResult<GetCtatRequestsOverTimeQuery, GetCtatRequestsOverTimeQueryVariables>;
 export const GetMtoMilestoneSummaryDocument = gql`
     query GetMTOMilestoneSummary {
   modelPlanCollection(filter: INCLUDE_ALL) {
@@ -21479,6 +21741,9 @@ export const TypedUpdateSelectedWaiversDocument = {"kind":"Document","definition
 export const TypedUpdateWaiverAssessmentSurveyDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateWaiverAssessmentSurvey"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"changes"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"WaiverAssessmentSurveyChanges"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateWaiverAssessmentSurvey"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}},{"kind":"Argument","name":{"kind":"Name","value":"changes"},"value":{"kind":"Variable","name":{"kind":"Name","value":"changes"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}}]}}]} as unknown as DocumentNode<UpdateWaiverAssessmentSurveyMutation, UpdateWaiverAssessmentSurveyMutationVariables>;
 export const TypedGetAllCtatRequestsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllCTATRequests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"ctatRequests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"ctatRequests"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createdDts"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"assignedAdminUserAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"username"}},{"kind":"Field","name":{"kind":"Name","value":"givenName"}},{"kind":"Field","name":{"kind":"Name","value":"familyName"}},{"kind":"Field","name":{"kind":"Name","value":"commonName"}},{"kind":"Field","name":{"kind":"Name","value":"email"}}]}},{"kind":"Field","name":{"kind":"Name","value":"adminAssignedDts"}},{"kind":"Field","name":{"kind":"Name","value":"notes"}},{"kind":"Field","name":{"kind":"Name","value":"resolution"}},{"kind":"Field","name":{"kind":"Name","value":"requesterUserAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"givenName"}},{"kind":"Field","name":{"kind":"Name","value":"familyName"}},{"kind":"Field","name":{"kind":"Name","value":"commonName"}},{"kind":"Field","name":{"kind":"Name","value":"email"}}]}},{"kind":"Field","name":{"kind":"Name","value":"cmmiGroup"}},{"kind":"Field","name":{"kind":"Name","value":"cmmiGroupOther"}},{"kind":"Field","name":{"kind":"Name","value":"cmmiDivision"}},{"kind":"Field","name":{"kind":"Name","value":"cmmiDivisionOther"}},{"kind":"Field","name":{"kind":"Name","value":"relatedMINTModels"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modelName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"contractActivityType"}},{"kind":"Field","name":{"kind":"Name","value":"contractActivityTypeOther"}},{"kind":"Field","name":{"kind":"Name","value":"contractName"}},{"kind":"Field","name":{"kind":"Name","value":"contractNumber"}},{"kind":"Field","name":{"kind":"Name","value":"contractType"}},{"kind":"Field","name":{"kind":"Name","value":"contractTypeOther"}},{"kind":"Field","name":{"kind":"Name","value":"typeOfHelpNeeded"}},{"kind":"Field","name":{"kind":"Name","value":"typeOfHelpNeededOther"}},{"kind":"Field","name":{"kind":"Name","value":"describeHelpNeeded"}},{"kind":"Field","name":{"kind":"Name","value":"requestUrgency"}},{"kind":"Field","name":{"kind":"Name","value":"dateAssistanceNeededBy"}},{"kind":"Field","name":{"kind":"Name","value":"supportingDocuments"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"fileName"}}]}},{"kind":"Field","name":{"kind":"Name","value":"completedDts"}},{"kind":"Field","name":{"kind":"Name","value":"daysFromSubmittedToCompleted"}}]}}]}}]}}]} as unknown as DocumentNode<GetAllCtatRequestsQuery, GetAllCtatRequestsQueryVariables>;
 export const TypedGetAnalyticsSummaryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAnalyticsSummary"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"analytics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"changesPerModel"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelName"}},{"kind":"Field","name":{"kind":"Name","value":"numberOfChanges"}},{"kind":"Field","name":{"kind":"Name","value":"numberOfRecordChanges"}}]}},{"kind":"Field","name":{"kind":"Name","value":"changesPerModelBySection"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelName"}},{"kind":"Field","name":{"kind":"Name","value":"tableName"}},{"kind":"Field","name":{"kind":"Name","value":"numberOfChanges"}},{"kind":"Field","name":{"kind":"Name","value":"numberOfRecordChanges"}}]}},{"kind":"Field","name":{"kind":"Name","value":"changesPerModelOtherData"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelName"}},{"kind":"Field","name":{"kind":"Name","value":"section"}},{"kind":"Field","name":{"kind":"Name","value":"numberOfChanges"}},{"kind":"Field","name":{"kind":"Name","value":"numberOfRecordChanges"}}]}},{"kind":"Field","name":{"kind":"Name","value":"modelsByStatus"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"numberOfModels"}}]}},{"kind":"Field","name":{"kind":"Name","value":"numberOfFollowersPerModel"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelName"}},{"kind":"Field","name":{"kind":"Name","value":"numberOfFollowers"}}]}},{"kind":"Field","name":{"kind":"Name","value":"numberOfModelsOverTime"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"monthYear"}},{"kind":"Field","name":{"kind":"Name","value":"numberOfModels"}}]}}]}}]}}]} as unknown as DocumentNode<GetAnalyticsSummaryQuery, GetAnalyticsSummaryQueryVariables>;
+export const TypedGetCtatCurrentBacklogSizeDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetCTATCurrentBacklogSize"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"CTATDashboardFilter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"currentBacklogSize"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"totalOpenRequestsCount"}},{"kind":"Field","name":{"kind":"Name","value":"newCount"}},{"kind":"Field","name":{"kind":"Name","value":"assignedNotYetStartedCount"}},{"kind":"Field","name":{"kind":"Name","value":"inProgressCount"}}]}}]}}]} as unknown as DocumentNode<GetCtatCurrentBacklogSizeQuery, GetCtatCurrentBacklogSizeQueryVariables>;
+export const TypedGetCtatRequestStatusFunnelDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetCTATRequestStatusFunnel"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"CTATDashboardFilter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"requestStatusFunnelView"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"periodStartDate"}},{"kind":"Field","name":{"kind":"Name","value":"periodEndDate"}},{"kind":"Field","name":{"kind":"Name","value":"newCount"}},{"kind":"Field","name":{"kind":"Name","value":"assignedCount"}},{"kind":"Field","name":{"kind":"Name","value":"inProgressCount"}},{"kind":"Field","name":{"kind":"Name","value":"closedCount"}}]}}]}}]} as unknown as DocumentNode<GetCtatRequestStatusFunnelQuery, GetCtatRequestStatusFunnelQueryVariables>;
+export const TypedGetCtatRequestsOverTimeDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetCTATRequestsOverTime"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"CTATDashboardFilter"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"requestsOverTime"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"granularity"}},{"kind":"Field","name":{"kind":"Name","value":"data"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"periodStartDate"}},{"kind":"Field","name":{"kind":"Name","value":"count"}}]}}]}}]}}]} as unknown as DocumentNode<GetCtatRequestsOverTimeQuery, GetCtatRequestsOverTimeQueryVariables>;
 export const TypedGetMtoMilestoneSummaryDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetMTOMilestoneSummary"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelPlanCollection"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"filter"},"value":{"kind":"EnumValue","value":"INCLUDE_ALL"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modelName"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"isCollaborator"}},{"kind":"Field","name":{"kind":"Name","value":"isFavorite"}},{"kind":"Field","name":{"kind":"Name","value":"mtoMatrix"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"info"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}}]}},{"kind":"Field","name":{"kind":"Name","value":"milestones"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"mtoCommonMilestoneID"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"description"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"riskIndicator"}},{"kind":"Field","name":{"kind":"Name","value":"needBy"}},{"kind":"Field","name":{"kind":"Name","value":"responsibleComponent"}},{"kind":"Field","name":{"kind":"Name","value":"facilitatedBy"}},{"kind":"Field","name":{"kind":"Name","value":"facilitatedByOther"}},{"kind":"Field","name":{"kind":"Name","value":"assignedToPlanCollaborator"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"userAccount"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"commonName"}},{"kind":"Field","name":{"kind":"Name","value":"email"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"notes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"content"}},{"kind":"Field","name":{"kind":"Name","value":"createdDts"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetMtoMilestoneSummaryQuery, GetMtoMilestoneSummaryQueryVariables>;
 export const TypedGetAllBasicsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllBasics"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"nameHistory"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"sort"},"value":{"kind":"EnumValue","value":"DESC"}}]},{"kind":"Field","name":{"kind":"Name","value":"isCollaborator"}},{"kind":"Field","name":{"kind":"Name","value":"basics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"demoCode"}},{"kind":"Field","name":{"kind":"Name","value":"amsModelID"}},{"kind":"Field","name":{"kind":"Name","value":"modelCategory"}},{"kind":"Field","name":{"kind":"Name","value":"additionalModelCategories"}},{"kind":"Field","name":{"kind":"Name","value":"cmsCenters"}},{"kind":"Field","name":{"kind":"Name","value":"cmmiGroups"}},{"kind":"Field","name":{"kind":"Name","value":"modelType"}},{"kind":"Field","name":{"kind":"Name","value":"modelTypeOther"}},{"kind":"Field","name":{"kind":"Name","value":"problem"}},{"kind":"Field","name":{"kind":"Name","value":"goal"}},{"kind":"Field","name":{"kind":"Name","value":"testInterventions"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"createdDts"}},{"kind":"Field","name":{"kind":"Name","value":"modifiedDts"}},{"kind":"Field","name":{"kind":"Name","value":"status"}}]}}]}}]}}]} as unknown as DocumentNode<GetAllBasicsQuery, GetAllBasicsQueryVariables>;
 export const TypedGetBasicsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetBasics"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UUID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"modelPlan"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"modelName"}},{"kind":"Field","name":{"kind":"Name","value":"abbreviation"}},{"kind":"Field","name":{"kind":"Name","value":"nameHistory"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"sort"},"value":{"kind":"EnumValue","value":"DESC"}}]},{"kind":"Field","name":{"kind":"Name","value":"basics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"demoCode"}},{"kind":"Field","name":{"kind":"Name","value":"amsModelID"}},{"kind":"Field","name":{"kind":"Name","value":"modelCategory"}},{"kind":"Field","name":{"kind":"Name","value":"additionalModelCategories"}},{"kind":"Field","name":{"kind":"Name","value":"cmsCenters"}},{"kind":"Field","name":{"kind":"Name","value":"cmmiGroups"}}]}}]}}]}}]} as unknown as DocumentNode<GetBasicsQuery, GetBasicsQueryVariables>;

@@ -57,7 +57,7 @@ import NDAWrapper from 'features/NDA/NDAWrapper';
 import NotFound from 'features/NotFound';
 import { notificationsRoutes } from 'features/Notifications';
 import PrivacyPolicy from 'features/PrivacyPolicy';
-import ReportsAndAnalytics from 'features/ReportsAndAnalytics';
+import reportsAndAnalyticsRoutes from 'features/ReportsAndAnalytics';
 import Sandbox from 'features/Sandbox';
 import TermsAndConditions from 'features/TermsAndConditions';
 import UserInfo from 'features/UserDiagnostics';
@@ -571,14 +571,9 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
-      {
-        path: '/reports-and-analytics',
-        element: (
-          <ProtectedRoute>
-            <ReportsAndAnalytics />
-          </ProtectedRoute>
-        )
-      },
+
+      reportsAndAnalyticsRoutes,
+
       {
         path: '/sandbox',
         element: <Sandbox />
