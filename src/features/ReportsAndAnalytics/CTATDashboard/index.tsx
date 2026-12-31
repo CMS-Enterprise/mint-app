@@ -17,6 +17,7 @@ import UswdsReactLink from 'components/LinkWrapper';
 import MainContent from 'components/MainContent';
 import Tag from 'components/Tag';
 
+import CurrentBacklogSizeCard from './components/CurrentBacklogSizeCard';
 import FilterPanel from './components/FilterPanel';
 import {
   DashboardFilters,
@@ -178,6 +179,7 @@ const CTATDashboard = () => {
             tabIndex={0}
             className="margin-top-4"
           >
+            <CurrentBacklogSizeCard filters={filters} />
             <RequestsOverTimeChart filters={filters} />
             <RequestStatusFunnelCard filters={filters} />
           </section>

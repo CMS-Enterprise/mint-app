@@ -87,10 +87,7 @@ const RequestsOverTimeChart = ({ filters }: { filters: DashboardFilters }) => {
       <div className="ctat-dashboard__chart-body">
         {loading && <p role="status">{t('requestsOverTime.loading')}</p>}
         {error && <p role="alert">{t('requestsOverTime.error')}</p>}
-        {!loading && !error && chartData.length === 0 && (
-          <p>{t('requestsOverTime.noData')}</p>
-        )}
-        {!loading && !error && result && chartData.length > 0 && (
+        {!loading && !error && result && (
           <>
             <ResponsiveContainer width="100%" height={360}>
               <BarChart

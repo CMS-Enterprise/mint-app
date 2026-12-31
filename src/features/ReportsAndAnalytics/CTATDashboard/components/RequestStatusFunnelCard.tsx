@@ -59,10 +59,7 @@ const RequestStatusFunnelCard = ({
       <div className="ctat-dashboard__chart-body">
         {loading && <p role="status">{t('requestStatusFunnel.loading')}</p>}
         {error && <p role="alert">{t('requestStatusFunnel.error')}</p>}
-        {!loading && !error && result?.newCount === 0 && (
-          <p>{t('requestStatusFunnel.noData')}</p>
-        )}
-        {!loading && !error && result && result.newCount > 0 && (
+        {!loading && !error && result && (
           <div
             className="ctat-dashboard__funnel-layout"
             role="group"
@@ -78,7 +75,7 @@ const RequestStatusFunnelCard = ({
                   })}
                 </p>
               )}
-              <hr />
+              {result.periodStartDate && <hr />}
               <dl>
                 <div>
                   <dt>{t('requestStatusFunnel.totalNewRequests')}:</dt>

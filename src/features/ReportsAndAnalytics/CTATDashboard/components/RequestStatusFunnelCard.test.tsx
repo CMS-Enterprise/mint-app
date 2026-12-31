@@ -91,13 +91,21 @@ describe('RequestStatusFunnelCard', () => {
       dateFilter: CtatDashboardRelativeDateFilter.CURRENT_MONTH
     };
     const mocks = [mockFunnel(filters, 0), mockFunnel(selectedFilters, 4)];
-    const { rerender } = render(
+    const { container, rerender } = render(
       <MockedProvider mocks={mocks}>
         <RequestStatusFunnelCard filters={filters} />
       </MockedProvider>
     );
 
-    expect(await screen.findByText('No data')).toBeInTheDocument();
+    expect(await screen.findByText('Total new requests:')).toBeInTheDocument();
+    const summary = container.querySelector('.ctat-dashboard__funnel-summary');
+    expect(summary).toBeInTheDocument();
+    expect(
+      Array.from(summary!.querySelectorAll('dd'), item => item.textContent)
+    ).toEqual(['0', '0', '0', '0']);
+    expect(
+      container.querySelector('.ctat-dashboard__funnel-chart')
+    ).toBeInTheDocument();
 
     rerender(
       <MockedProvider mocks={mocks}>
