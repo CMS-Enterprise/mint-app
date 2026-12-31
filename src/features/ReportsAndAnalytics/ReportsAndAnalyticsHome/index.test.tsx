@@ -2,7 +2,7 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { MockedProvider } from '@apollo/client/testing';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import configureMockStore from 'redux-mock-store';
 import { analyticsSummaryMock } from 'tests/mock/general';
 import { mtoMilestoneSummaryMock } from 'tests/mock/mto';
@@ -62,9 +62,16 @@ describe('ReportsAndAnalytics', () => {
     expect(
       screen.getByText('Contract assistance requests')
     ).toBeInTheDocument();
+    expect(screen.getAllByText('Admin only')).toHaveLength(2);
+    const dashboardTitle = screen.getByRole('heading', {
+      name: 'CTAT dashboard'
+    });
+    expect(
+      within(dashboardTitle.parentElement!).getByText('Admin only')
+    ).toBeInTheDocument();
   });
 
-  it('renders without ctat report for non-assessment users', async () => {
+  it('hides the CTAT report and dashboard for non-assessment users', async () => {
     render(
       <MockedProvider
         mocks={[...analyticsSummaryMock, ...mtoMilestoneSummaryMock]}
@@ -82,5 +89,9 @@ describe('ReportsAndAnalytics', () => {
     expect(
       screen.queryByText('Contract assistance requests')
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'CTAT dashboard' })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId('ctat-dashboard-link')).not.toBeInTheDocument();
   });
 });
