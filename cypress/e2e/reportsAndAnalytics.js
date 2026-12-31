@@ -1,12 +1,14 @@
 describe('Reports and Analytics', () => {
-  beforeEach(() => {
-    cy.localLogin({ name: 'MINT' });
+  const visitReports = (role = 'MINT_USER_NONPROD') => {
+    cy.localLogin({ name: 'MINT', role });
     cy.visit('/reports-and-analytics');
-  });
+  };
 
   const downloadsFolder = Cypress.config('downloadsFolder');
 
   it('should display reports and analytics but hide the CTAT dashboard for non-admins', () => {
+    visitReports();
+
     // Verify page loads and shows expected content
     cy.get('h1').should('contain', 'Reports and analytics');
     cy.get('[data-testid="analytics-description"]').should('be.visible');
@@ -27,8 +29,7 @@ describe('Reports and Analytics', () => {
   });
 
   it('should show the CTAT dashboard for admins', () => {
-    cy.localLogin({ name: 'MINT', role: 'MINT_ASSESSMENT_NONPROD' });
-    cy.visit('/reports-and-analytics');
+    visitReports('MINT_ASSESSMENT_NONPROD');
 
     cy.get('[data-testid="ctat-dashboard-link"]').click();
     cy.get('h1').should('contain', 'CTAT dashboard');
@@ -36,6 +37,8 @@ describe('Reports and Analytics', () => {
   });
 
   it('should download MTO milestone summary Excel file successfully', () => {
+    visitReports();
+
     const expectedFilename = 'MINT-MTO_Milestone_Summary.xlsx';
 
     // Clean up any previous files
@@ -53,6 +56,7 @@ describe('Reports and Analytics', () => {
   });
 
   it('should download analytics Excel file successfully', () => {
+    visitReports();
     cy.visit('/reports-and-analytics/mint-analytics');
 
     const expectedFilename = 'MINT-Analytics.xlsx';
@@ -72,6 +76,7 @@ describe('Reports and Analytics', () => {
   });
 
   it('should display error state when no analytics data is available', () => {
+    visitReports();
     cy.visit('/reports-and-analytics/mint-analytics');
     // This test would need to be run in an environment with no analytics data
     // or with mocked empty data
@@ -79,6 +84,7 @@ describe('Reports and Analytics', () => {
   });
 
   it('should verify Excel file contains expected sheets and data', () => {
+    visitReports();
     cy.visit('/reports-and-analytics/mint-analytics');
 
     const expectedFilename = 'MINT-Analytics.xlsx';
