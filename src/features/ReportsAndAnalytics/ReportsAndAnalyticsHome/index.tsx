@@ -50,9 +50,10 @@ const ReportsAndAnalyticsHome = () => {
   const flags = useFlags();
   const { groups } = useSelector((state: AppState) => state.auth);
   const isAssessmentTeam = isAssessment(groups, flags);
+  const showCTAT = isAssessmentTeam && flags.ctatEnabled;
 
   const filteredReports = Object.keys(reports).filter(report =>
-    isAssessmentTeam && flags.ctatEnabled ? true : report !== 'ctat'
+    showCTAT ? true : report !== 'ctat'
   );
 
   const sortedReports = filteredReports.sort((a, b) => a.localeCompare(b));
@@ -307,36 +308,48 @@ const ReportsAndAnalyticsHome = () => {
               </CardBody>
             </Card>
 
-            <Card
-              gridLayout={{ col: 12 }}
-              containerProps={{
-                className: 'radius-md padding-3 margin-0 border-gray-10'
-              }}
-              className="margin-bottom-1"
-            >
-              <CardHeader className="padding-0">
-                <h3 className="line-height-normal margin-top-0 margin-bottom-05">
-                  {t('ctatDashBoard')}
-                </h3>
-              </CardHeader>
-              <CardBody className="padding-0">
-                <p className="mint-body-normal margin-top-0 margin-bottom-2">
-                  {t('ctatDashBoardDescription')}
-                </p>
+            {showCTAT && (
+              <Card
+                gridLayout={{ col: 12 }}
+                containerProps={{
+                  className: 'radius-md padding-3 margin-0 border-gray-10'
+                }}
+                className="margin-bottom-1"
+              >
+                <CardHeader className="padding-0 margin-bottom-05 display-flex flex-justify flex-align-center flex-wrap">
+                  <h3 className="line-height-normal margin-y-0">
+                    {t('ctatDashBoard')}
+                  </h3>
+                  <div className="bg-info-lighter padding-y-05 padding-x-1 radius-md display-flex flex-align-center width-fit-content margin-left-2">
+                    <Icon.Security
+                      className="text-info-darker margin-right-05"
+                      size={3}
+                      aria-hidden
+                    />
+                    <span className="text-info-darker line-height-body-1">
+                      {t('adminOnly')}
+                    </span>
+                  </div>
+                </CardHeader>
+                <CardBody className="padding-0">
+                  <p className="mint-body-normal margin-top-0 margin-bottom-2">
+                    {t('ctatDashBoardDescription')}
+                  </p>
 
-                <UswdsReactLink
-                  to="/reports-and-analytics/ctat-dashboard"
-                  className="display-flex flex-align-center"
-                  data-testid="ctat-dashboard-link"
-                >
-                  {t('goToDashboard')}
-                  <Icon.ArrowForward
-                    className="margin-left-1"
-                    aria-label="forward"
-                  />
-                </UswdsReactLink>
-              </CardBody>
-            </Card>
+                  <UswdsReactLink
+                    to="/reports-and-analytics/ctat-dashboard"
+                    className="display-flex flex-align-center"
+                    data-testid="ctat-dashboard-link"
+                  >
+                    {t('goToDashboard')}
+                    <Icon.ArrowForward
+                      className="margin-left-1"
+                      aria-label="forward"
+                    />
+                  </UswdsReactLink>
+                </CardBody>
+              </Card>
+            )}
           </CardGroup>
         </div>
       </GridContainer>
