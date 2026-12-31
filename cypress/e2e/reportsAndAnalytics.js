@@ -6,7 +6,7 @@ describe('Reports and Analytics', () => {
 
   const downloadsFolder = Cypress.config('downloadsFolder');
 
-  it('should display the reports and go to analytics page correctly', () => {
+  it('should display reports and analytics but hide the CTAT dashboard for non-admins', () => {
     // Verify page loads and shows expected content
     cy.get('h1').should('contain', 'Reports and analytics');
     cy.get('[data-testid="analytics-description"]').should('be.visible');
@@ -19,7 +19,17 @@ describe('Reports and Analytics', () => {
     // Back to Reports and Analytics page
     cy.get('[data-testid="reports-and-analytics-link"]').click();
 
-    // Go to CTAT dashboard
+    cy.get('[data-testid="ctat-dashboard-link"]').should('not.exist');
+
+    // Direct navigation is also restricted.
+    cy.visit('/reports-and-analytics/ctat-dashboard');
+    cy.location('pathname').should('eq', '/not-found');
+  });
+
+  it('should show the CTAT dashboard for admins', () => {
+    cy.localLogin({ name: 'MINT', role: 'MINT_ASSESSMENT_NONPROD' });
+    cy.visit('/reports-and-analytics');
+
     cy.get('[data-testid="ctat-dashboard-link"]').click();
     cy.get('h1').should('contain', 'CTAT dashboard');
     cy.get('[data-testid="ctat-dashboard-description"]').should('be.visible');
