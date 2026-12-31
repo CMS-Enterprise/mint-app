@@ -1,5 +1,5 @@
 -- Development data for CTAT dashboard charts. Run after migrations and after
--- creating the BTAL, BTMN, JANE, and ADMI users. Existing model plans are
+-- creating the MINT_SYSTEM user. Existing model plans are
 -- linked to some requests when available. Re-running this script does not
 -- duplicate its requests or model links.
 --
@@ -9,12 +9,12 @@ BEGIN;
 
 DO $$
 BEGIN
-    IF (
-        SELECT COUNT(*)
+    IF NOT EXISTS (
+        SELECT 1
         FROM user_account
-        WHERE username IN ('BTAL', 'BTMN', 'JANE', 'ADMI')
-    ) != 4 THEN
-        RAISE EXCEPTION 'CTAT dashboard seed requires BTAL, BTMN, JANE, and ADMI user accounts';
+        WHERE username = 'MINT_SYSTEM'
+    ) THEN
+        RAISE EXCEPTION 'CTAT dashboard seed requires the MINT_SYSTEM user account';
     END IF;
 END;
 $$;
@@ -24,13 +24,10 @@ WITH seed_clock AS (
     SELECT NOW() AS seed_at
 ),
 
-requesters AS (
-    SELECT
-        id,
-        ROW_NUMBER() OVER (ORDER BY username) - 1 AS ordinal,
-        COUNT(*) OVER () AS requester_count
+seed_user AS (
+    SELECT id
     FROM user_account
-    WHERE username IN ('BTAL', 'BTMN', 'JANE')
+    WHERE username = 'MINT_SYSTEM'
 ),
 
 group_divisions (ordinal, cmmi_group, cmmi_division) AS (
@@ -50,8 +47,8 @@ group_divisions (ordinal, cmmi_group, cmmi_division) AS (
 SELECT
     MD5('mint-ctat-dashboard-sql-seed-v1:' || series.index)::UUID AS id,
     series.index,
-    requester.id AS requester_id,
-    admin.id AS admin_id,
+    seed_user.id AS requester_id,
+    seed_user.id AS admin_id,
     group_divisions.cmmi_group,
     group_divisions.cmmi_division,
     (ARRAY[
@@ -80,9 +77,7 @@ SELECT
     * (series.index::DOUBLE PRECISION / 499) AS submitted_at
 FROM GENERATE_SERIES(0, 499) AS series(index)
 CROSS JOIN seed_clock
-CROSS JOIN (SELECT id FROM user_account WHERE username = 'ADMI') AS admin
-JOIN requesters AS requester
-    ON requester.ordinal = series.index % requester.requester_count
+CROSS JOIN seed_user
 JOIN group_divisions
     ON group_divisions.ordinal = (series.index * 3 + series.index / 10) % 10;
 
