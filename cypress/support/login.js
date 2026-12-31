@@ -282,7 +282,8 @@ Cypress.Commands.add(
         .click({ force: true });
 
       if (!nda) {
-        cy.get('#nda-check').check({ force: true }).should('be.checked');
+        cy.get('#nda-check').check({ force: true });
+        cy.get('#nda-check').should('be.checked');
 
         cy.get('#nda-submit').should('be.not.disabled').click({ force: true });
       } else {
